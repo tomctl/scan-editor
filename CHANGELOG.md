@@ -2,7 +2,7 @@
 
 One section `## 1.2.3` per version, `## 1.2.3-beta.1` for a beta. The release uses it as its text.
 
-## 1.2.3
+## 1.3.0
 
 - **Edit many**: the buttons for placeholders show their value right away, from the first document or the one you click in the preview
 - **Own document** is now called **Into one document**, and **Into single documents** is right next to it instead of behind **⋯**
