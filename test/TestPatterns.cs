@@ -57,6 +57,10 @@ partial class T
             "Lohn- und Gehaltsabrechnung 03.2018\nBitte aufbewahren. Gilt als Verdienstbescheinigung!=2018-03",
             "Lohn- und Gehaltsabrechnung 122018\nBitte aufbewahren. Gilt als Verdienstbescheinigung!=2018-12", // the dot got lost
             "Lohn- und Gehaltsabrechnung 09,2018\nBitte aufbewahren.=2018-09",
+            "Lohn- und Gehaltsabrechnung 5.2018\nBitte aufbewahren.=2018-05",
+            "Gehaltsabrechnung 5/2018=2018-05",
+            "Lohn- und Gehaltsabrechnung 052018\nBitte aufbewahren.=2018-05",
+            "Gehaltsabrechnung 52018=", // a number
             "Gehaltsabrechnung 132018=",
             "Gehaltsabrechnung 0120189=", // a number
             "Gehaltsabrechnung 122099=",
