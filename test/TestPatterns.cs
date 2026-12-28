@@ -32,6 +32,11 @@ partial class T
             "Abrechnung der Brutto/Netto-Bezüge für Januar 2025=2025-01",
             "Abrechnung der Brutto/Netto-Bezüge\nfür Januar 2025=2025-01",
             "Meldebescheinigung zur Sozialversicherung\nBeschäftigungszeit vom 01.01.2024 bis 31.12.2024=2024",
+            "Abrechnung der Brutto/Netto-Bezüge für Auqust 2025=2025-08",
+            "Abrechnung der Brutto/Netto-Bezüge für Apri1 2025=2025-04",
+            "Abrechnung der Brutto/Netto-Bezüge fur Septernber 2025=", // two letters off: rather nothing
+            "Abrechnung der Brutto/Netto-Bezüge fur September 2025=2025-09",
+            "Abrechnung der Brutto/Netto-Bezüge für Juii 2025=", // June or July
             "Meldebescheinigung der Stadt=", // of the residents' office, no rule
             "Rechnung\nAbrechnungszeitraum: 01.01.2025 bis 31.01.2025=2025-01",
             "Rechnung\nAbrechnungszeitraum 01.01.2025 - 31.03.2025=2025",

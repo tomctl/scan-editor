@@ -185,11 +185,34 @@ public class Suggestion
         return present != "" ? present : Present(l, EnglishLetters.GermanName(n));
     }
 
-    // "Herrn Max Muster" in the address: whoever keeps their own name as a correspondent would otherwise be the sender of every letter
-    static bool IsRecipient(string text, string name)
+    // The longest name in the letter, but rather not the one it is addressed to: whoever keeps their own name
+    // as a correspondent would otherwise be the sender of every letter
+    static string Sender(string text, string[] names)
     {
-        string words = Regex.Replace(Regex.Escape(name.Trim()), @"(?:\\ )+", @"\s+");
-        return Regex.IsMatch(text, @"\b(?:Herrn?|Frau)\s+(?:(?:Dr|Prof|Dipl)\S*\s+)*" + words + @"(?!\w)", I);
+        return names.OrderBy(k => IsRecipient(text, k, names)).ThenByDescending(k => k.Length).FirstOrDefault() ?? "";
+    }
+
+    // "Herrn Max Muster", or the name on a line of its own above street and town, with another name before it.
+    // Without one before it, it could be the letterhead
+    static bool IsRecipient(string text, string name, string[] names)
+    {
+        string words = Words(name);
+        if (Regex.IsMatch(text, @"\b(?:Herrn?|Frau)\s+(?:(?:Dr|Prof|Dipl)\S*\s+)*" + words + @"(?!\w)", I))
+            return true;
+        var address = Regex.Match(
+            text,
+            @"(?:^|\n)[^\S\n]*" + words + @"[^\S\n]*\n(?:[^\n]*\n){1,2}?[^\S\n]*(?:D\s?-\s?)?\d{5}\s+\p{L}",
+            I
+        );
+        return address.Success && names.Any(k => k != name && Contains(text.Substring(0, address.Index), k));
+    }
+
+    static string Words(string name)
+    {
+        return string.Join(
+            @"[^\p{L}\d\n]{1,4}",
+            Regex.Matches(name, @"[\p{L}\d]+").Cast<Match>().Select(m => Regex.Escape(m.Value))
+        );
     }
 
     // What the letter is about in its own words, if no rule knows it: the subject, otherwise the line above "Sehr geehrte ..."
@@ -285,12 +308,10 @@ public class Suggestion
             v.Korrespondent = ExistingOrNew(correspondent, defaults.Korrespondent);
         else if (defaults.KorrespondentArt != Defaults.Empty)
             v.Korrespondent =
-                v.Regeln.Select(x => Present(correspondent, x.Korrespondent)).FirstOrDefault(x => x != "") ?? correspondent
-                    .Where(k => Contains(first, k))
-                    .OrderBy(k => IsRecipient(first, k))
-                    .ThenByDescending(k => k.Length)
-                    .FirstOrDefault()
-                ?? "";
+                v.Regeln.Select(x => Present(correspondent, x.Korrespondent)).FirstOrDefault(x => x != "") ?? Sender(
+                    first,
+                    correspondent.Where(k => Contains(first, k)).ToArray()
+                );
         if (defaults.TypArt == Defaults.Fixed)
             v.Typ = ExistingOrNew(types, defaults.Typ);
         else if (defaults.TypArt != Defaults.Empty)

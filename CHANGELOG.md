@@ -7,6 +7,7 @@ One section `## 1.2.3` per version, `## 1.2.3-beta.1` for a beta. The release us
 - **Edit many**: the buttons for placeholders show their value right away, from the first document or the one you click in the preview
 - **Own document** is now called **Into one document**, and **Into single documents** is right next to it instead of behind **⋯**
 - Payslips headed “Abrechnung der Brutto/Netto-Bezüge” and the notice to the social insurance (“Meldebescheinigung zur Sozialversicherung”) are recognized
+- The month of a bill or payslip is also found with one misread letter (“Auqust”)
 - Your own name in the address is no longer taken as the correspondent if another one is in the letter
 - Pages can be rotated, straightened and left out while the scan is still running, also several at once
 

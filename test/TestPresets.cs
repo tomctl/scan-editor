@@ -101,11 +101,15 @@ partial class T
         const string Me = "Erika Mustermann";
         Ok(
             "recipient: not the correspondent",
-            sender("Muster AG\nFrau\nErika  Mustermann\nRechnung", Me, "Muster AG") == "Muster AG"
+            sender("Muster AG\nFrau\nErika Mustermann\nRechnung", Me, "Muster AG") == "Muster AG"
         );
         Ok("  with a title", sender("Muster AG\nFrau Dr. Erika Mustermann\nRechnung", Me, "Muster AG") == "Muster AG");
         Ok("  on its own as before", sender("Frau\nErika Mustermann\nRechnung", Me, "Muster AG") == Me);
         Ok("  as the sender as before", sender("Erika Mustermann\nMuster AG\nRechnung", Me, "Muster AG") == Me);
+
+        const string Town = "\nMusterweg 1\n12345 Musterstadt\n";
+        Ok("  only the address", sender("Muster AG, Postfach 1\n" + Me + Town + "Rechnung", Me, "Muster AG") == "Muster AG");
+        Ok("  letterhead first: stays the sender", sender(Me + Town + "Rechnung\nMuster AG", Me, "Muster AG") == Me);
 
         // patterns
         string n = ConnName(InvoiceLetter, "{Datum} {Korrespondent} {Art}");

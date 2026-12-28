@@ -193,6 +193,55 @@ public static class Period
         }
     }
 
+    static readonly string[] MonthNames =
+    {
+        "Januar",
+        "Februar",
+        "März",
+        "April",
+        "Mai",
+        "Juni",
+        "Juli",
+        "August",
+        "September",
+        "Oktober",
+        "November",
+        "Dezember",
+    };
+
+    // "Gehaltsabrechnung fur Auqust 2025": one misread letter in the month or a misread "für" right after the kind.
+    // Only there, and only if exactly one month fits
+    static string RepairMonth(string text, Rule kind)
+    {
+        if (!Regex.IsMatch(kind.Art, "abrechnung", I))
+            return text;
+        return Regex.Replace(
+            text,
+            @"(?<!\p{L})(" + kind.Pattern() + @"\W{1,10})(?:f\S{1,3}\s+)?(\p{L}[\p{L}\d]{2,9})(\s+(?:19|20)\d\d)(?!\d)",
+            m =>
+            {
+                string word = m.Groups[2].Value;
+                var fitting = MonthNames.Where(x => string.Equals(x, word, StringComparison.OrdinalIgnoreCase)).ToArray();
+                if (fitting.Length == 0)
+                    fitting = MonthNames.Where(x => OneLetterOff(x.ToLowerInvariant(), word.ToLowerInvariant())).ToArray();
+                return fitting.Length == 1 ? m.Groups[1].Value + "für " + fitting[0] + m.Groups[3].Value : m.Value;
+            },
+            I
+        );
+    }
+
+    // One letter different, missing or too many. "Mai" is too short for the last two
+    static bool OneLetterOff(string month, string word)
+    {
+        if (month.Length == word.Length)
+            return month.Where((x, i) => x != word[i]).Count() == 1;
+        string longer = month.Length > word.Length ? month : word;
+        string shorter = month.Length > word.Length ? word : month;
+        return longer.Length == shorter.Length + 1
+            && shorter.Length > 3
+            && Enumerable.Range(0, longer.Length).Any(i => longer.Remove(i, 1) == shorter);
+    }
+
     // Item1 = year, Item2 = month; both empty = nothing certain found
     static Tuple<string, string> Decide(ICollection<Hit> all)
     {
@@ -217,6 +266,7 @@ public static class Period
             "abrechnung|bescheid|bescheinigung|service charge statement|annual statement|pension statement|tax",
             I
         );
+        first = RepairMonth(first, kind);
         var named = Find(subject, alsoYears);
         named.AddRange(After(first, new Regex(@"(?<!\p{L})" + kind.Pattern() + @"(?!\p{L})", I), alsoYears));
         named.AddRange(After(everything, Named, alsoYears));
