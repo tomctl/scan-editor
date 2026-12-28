@@ -67,6 +67,7 @@ No scanner at hand? **Open PDF** lets you try everything.
 - **Scanners:** the only real device tested so far is an HP. Other makers, and scanning both sides in one pass, have only been simulated so far. [Tell us](https://github.com/tomctl/scan-editor/issues/new?template=feedback.yml) how it works for you.
 - **Existing PDFs** are turned into images (300 dpi) when you open them. Selectable text is lost, Paperless reads it again.
 - **Suggestions** work for English and German letters. Windows needs the text recognition for that language.
+- **Built with AI:** the program and its guides were written with a lot of help from AI. Automatic tests check every change.
 
 ## Guides
 

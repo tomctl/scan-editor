@@ -67,6 +67,7 @@ Kein Scanner zur Hand? Mit „PDF öffnen“ kannst du alles ausprobieren.
 - **Scanner:** Mit einem echten Gerät getestet ist bisher nur ein HP, andere Hersteller und das Scannen beider Seiten in einem Durchgang bisher nur simuliert. [Sag gern Bescheid](https://github.com/tomctl/scan-editor/issues/new?template=feedback.yml), wie es bei dir läuft.
 - **Vorhandene PDFs** werden beim Öffnen zu Bildern (300 dpi). Markierbarer Text geht dabei verloren, Paperless liest ihn beim Einlesen neu.
 - **Vorschläge** gibt es für deutsche und englische Briefe. Dafür braucht Windows die Texterkennung für die jeweilige Sprache.
+- **Mit KI entwickelt:** Programm und Anleitungen sind mit viel Hilfe von KI entstanden. Automatische Tests prüfen jede Änderung.
 
 ## Anleitungen
 
