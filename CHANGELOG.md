@@ -2,6 +2,12 @@
 
 One section `## 1.2.3` per version, `## 1.2.3-beta.1` for a beta. The release uses it as its text.
 
+## 1.2.3
+
+- **Edit many**: the buttons for placeholders show their value right away, from the first document or the one you click in the preview
+- **Own document** is now called **Into one document**, and **Into single documents** is right next to it instead of behind **⋯**
+- Pages can be rotated, straightened and left out while the scan is still running, also several at once
+
 ## 1.2.2
 
 - A Paperless connection can be saved without connecting, for example if the server is off right now: **Save** is now always there, not only after a failed attempt

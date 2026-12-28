@@ -42,7 +42,7 @@ Switch to **List** at the bottom right (Ctrl+L). It shows one row per document w
 
 ![Edit many documents: pattern for name and title, common fields and preview](../assets/en/bulk-edit.png)
 
-Name and title may contain [placeholders](#placeholders), for example `{Date} {Correspondent} {Title}` or `Folder 3 {No}`. Buttons insert them.
+Name and title may contain [placeholders](#placeholders), for example `{Date} {Correspondent} {Title}` or `Folder 3 {No}`. Buttons insert them and show the value they have in the first document, or in the one you click in the preview.
 
 - **Remembered:** the pattern you used last is there again next time, **Recent ▾** shows the ones before. If a document was already changed with it and something would be repeated, a warning appears.
 - **Default** inserts the pattern from the suggestions, **Save as default** makes yours the default.

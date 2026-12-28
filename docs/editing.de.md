@@ -43,13 +43,13 @@ Gesucht wird in allen offenen Dokumenten, oder nur in denen mit markierten Seite
 | alle Dokumente | „Alle markieren“ rechts oben oder zweimal Strg+A |
 | Auswahl aufheben | Esc |
 
-Oben steht dann, was für die Auswahl geht, zum Beispiel „Drehen“, „Eigenes Dokument“ oder „Weglassen“. Selteneres ist hinter „⋯“.
+Oben steht dann, was für die Auswahl geht, zum Beispiel „Drehen“, „Zu einem Dokument“ oder „Weglassen“. Selteneres ist hinter „⋯“. Drehen, Begradigen und Weglassen geht auch schon während des Scans.
 
 ## Seiten ändern
 
 - **Von Hand einsortieren:** Seite mit der Maus an die richtige Stelle ziehen, auch in ein anderes Dokument. Sind mehrere markiert, kommen alle mit.
 - **Reihenfolge umkehren:** Seiten markieren, dann oben „⋯“ → „Reihenfolge umkehren“.
-- **Eigenes Dokument:** Seiten markieren, auch aus mehreren Dokumenten, dann oben „Eigenes Dokument“. „⋯“ → „In einzelne Dokumente“ macht aus jeder Seite eins.
+- **Eigenes Dokument:** Seiten markieren, auch aus mehreren Dokumenten, dann oben „Zu einem Dokument“. „In einzelne Dokumente“ daneben macht aus jeder Seite eins.
 - **Groß ansehen:** Seite anklicken. Dort kannst du auch blättern, trennen, weglassen, drehen, begradigen und die Seite um eine Stelle verschieben.
 - **Drehen und begradigen:** „↻“ an der Seite. Schiefe Seiten begradigt der Editor beim Scannen von selbst, wenn es unter „Einstellungen“ → „Scannen“ an ist.
 - **Weglassen:** „✕“ an der Seite oder Entf. Die Seite bleibt blass sichtbar und kommt nicht ins PDF, „Behalten“ holt sie zurück. Umschalt+Entf löscht sie ganz.

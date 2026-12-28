@@ -55,7 +55,7 @@ partial class T
         {
             await Open(o + @"\v.pdf", ImportKind.Finished);
             await Open(o + @"\v.pdf", ImportKind.Finished);
-            foreach (int width in new[] { 1240, 900 })
+            foreach (int width in new[] { 1240, 1080, 1079, 900 })
             {
                 Width = width;
                 SelectNothing();
@@ -68,6 +68,42 @@ partial class T
                 Ok(width + ": buttons in one row", rows == 1, rows);
                 Ok("the pages do not jump", Math.Abs(PageTop() - before) < 1, before + " " + PageTop());
             }
+            Func<string> shown = () =>
+                string.Join(
+                    ",",
+                    Buttons(selectionBar).Where(x => x.IsVisible).Select(x => x.Content as string).Where(x => x != null)
+                );
+            Func<bool> singleInMenu = () =>
+                SelectionMenu(this).Items.OfType<MenuItem>().Any(x => "In einzelne Dokumente".Equals(x.Header));
+            Ok("narrow: single documents are in the menu", !shown().Contains("In einzelne") && singleInMenu(), shown());
+            Width = 1240;
+            UpdateLayout();
+            Ok("wide: not in the menu as well", !singleInMenu());
+            Ok("bar", shown() == "✕,Drehen,Zu einem Dokument,In einzelne Dokumente,Weglassen,Löschen", shown());
+            foreach (int width in new[] { 1240, 900 })
+            {
+                Width = width;
+                IsScanning = true;
+                Draw();
+                int rows = SelectionRows();
+                Ok(width + ": while scanning in one row", rows == 1, rows);
+                Ok("  only what moves no pages, and stop", shown() == "Anhalten,✕,Drehen,Begradigen,Weglassen", shown());
+                Photo(this, o + @"\y" + (width == 900 ? 9 : 8) + ".png");
+                IsScanning = false;
+                Draw();
+            }
+            IsScanning = true;
+            Draw();
+            Click(this, "Weglassen");
+            Ok("  leaving out while scanning", Selection.Length == 2 && Selection.All(x => x.Omitted));
+            Click(this, "Behalten");
+            Ok("  and keeping", Selection.All(x => !x.Omitted));
+            stopRequested = false;
+            Buttons(selectionBar).First(x => "Anhalten".Equals(x.Content)).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            Ok("  stop works in the bar, too", stopRequested);
+            stopRequested = false;
+            IsScanning = false;
+            Draw();
             Width = 1240;
             selected.UnionWith(workspace.Pages);
             Draw();

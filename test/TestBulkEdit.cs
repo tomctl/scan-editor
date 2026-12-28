@@ -7,6 +7,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 
 public partial class T
@@ -139,7 +140,36 @@ public partial class T
                 line.New + " / " + line.Title
             );
             await Task.Delay(200);
+            Func<string, string> onButton = x =>
+                string.Join(
+                    "|",
+                    Children<TextBlock>(Children<Button>(f).First(y => AutomationProperties.GetName(y) == "{" + x + "}"))
+                        .Select(y => y.Text)
+                );
+            Ok("values on the buttons: first document", onButton("Datum") == "Datum|2024-12-16", onButton("Datum"));
+            Ok("  empty = dash", onButton("Korrespondent") == "Korrespondent|–", onButton("Korrespondent"));
             Photo(f, o + @"\e5.png");
+            Func<string> places = () =>
+                string.Join(
+                    ",",
+                    Children<Button>(f).Select(x => (int)x.TranslatePoint(new Point(), f).X + "/" + (int)x.ActualWidth)
+                );
+            string placesBefore = places();
+            var rows = Children<ListView>(f).First();
+            rows.SelectedIndex = 2;
+            f.UpdateLayout();
+            Ok(
+                "  clicked document",
+                onButton("Datum") == "Datum|2023-01-05" && onButton("Korrespondent") == "Korrespondent|Erika Muster",
+                onButton("Datum") + " " + onButton("Korrespondent")
+            );
+            Ok("  the buttons do not move", places() == placesBefore, placesBefore + " -> " + places());
+            fields[0].Text = "{Datum} {Titel}";
+            Ok(
+                "  typing keeps the document",
+                rows.SelectedIndex == 2 && onButton("Datum") == "Datum|2023-01-05",
+                rows.SelectedIndex
+            );
             f.Close();
 
             var help = HelpWindow();

@@ -43,13 +43,13 @@ It searches all open documents, or only those with selected pages. For a single 
 | all documents | **Select all** at the top right, or Ctrl+A twice |
 | clear the selection | Esc |
 
-The top then shows what you can do with the selection, for example **Rotate**, **Own document** or **Leave out**. Less common things are behind **⋯**.
+The top then shows what you can do with the selection, for example **Rotate**, **Into one document** or **Leave out**. Less common things are behind **⋯**. While scanning you can already rotate, straighten and leave out.
 
 ## Change pages
 
 - **Sort by hand:** drag the page to the right place with the mouse, also into another document. If several are selected, all of them come along.
 - **Reverse the order:** select pages, then **⋯** → **Reverse order** at the top.
-- **Own document:** select pages, also from several documents, then **Own document** at the top. **⋯** → **Into single documents** turns every page into one.
+- **Own document:** select pages, also from several documents, then **Into one document** at the top. **Into single documents** next to it turns every page into one.
 - **View large:** click the page. There you can also turn pages, split, leave out, rotate, straighten and move the page by one place.
 - **Rotate and straighten:** **↻** at the page. Crooked pages are straightened while scanning if this is on under **Settings** → **Scanning**.
 - **Leave out:** **✕** at the page or Del. The page stays visible in pale and does not go into the PDF, **Keep** brings it back. Shift+Del deletes it completely.

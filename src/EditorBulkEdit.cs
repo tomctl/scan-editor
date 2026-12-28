@@ -283,6 +283,31 @@ public partial class Editor
         return where + ": " + (value == "" ? Lang.T("empty") : value);
     }
 
+    // The value right on the button, small and gray behind the name
+    static TextBlock ValueOnButton(Button button)
+    {
+        var value = new TextBlock
+        {
+            FontSize = 12,
+            Foreground = Hue("#6B7482"),
+            Margin = new Thickness(5, 0, 0, 0),
+            MaxWidth = 130,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        var both = new StackPanel { Orientation = Orientation.Horizontal };
+        both.Children.Add(new TextBlock { Text = (string)button.Content, VerticalAlignment = VerticalAlignment.Center });
+        both.Children.Add(value);
+        button.Content = both;
+        return value;
+    }
+
+    static string PlaceholderValue(BulkEdit what, string placeholder, Doc d, int number, int origin)
+    {
+        string value = what.Value(placeholder.Trim('{', '}'), d, number, origin);
+        return value == "" ? "–" : value;
+    }
+
     // ---------- Window ----------
 
     // As freshly read, with the settings of now
@@ -322,6 +347,7 @@ public partial class Editor
         window.MinHeight = 460;
         window.ResizeMode = ResizeMode.CanResize;
         Action show = () => { };
+        Action newValues = () => { };
         string reported = null; // stays at the bottom until the next change
 
         // header, to the right of it "Neu auslesen"
@@ -341,6 +367,7 @@ public partial class Editor
                 what.Fresh = what.Fresh == null ? ReadAgain(docs) : null;
                 fresh.Content = what.Fresh == null ? readOutAgain : notNew;
                 show();
+                newValues();
             }
         );
         fresh.VerticalAlignment = VerticalAlignment.Top;
@@ -488,6 +515,44 @@ public partial class Editor
         var numbers = group(BulkEdit.Numbers);
         line(Lang.T("Numbers"), numbers, 1);
         var counter = CounterField(numbers);
+        var valuesOn = buttonsFor.ToDictionary(x => x.Key, x => ValueOnButton(x.Value));
+        int chosen = -1; // row in the preview, its values are on the buttons. -1 = none, then the first
+        Action showValues = () =>
+        {
+            int i = Math.Max(0, chosen);
+            foreach (var k in buttonsFor)
+            {
+                string full = k.Key.Trim('{', '}');
+                string x = full.Replace(" ausgelesen", "");
+                valuesOn[k.Key].Text = PlaceholderValue(what, k.Key, docs[i], i + 1, docs.Length);
+                k.Value.ToolTip =
+                    PlaceholderTip(x, full != x)
+                    + "\n\n"
+                    + ValueText(
+                        chosen < 0 ? Lang.T("First document") : Lang.T("Selected document"),
+                        what,
+                        x,
+                        full != x,
+                        docs[i],
+                        i + 1,
+                        docs.Length
+                    );
+            }
+        };
+        // Room for the longest value: otherwise the buttons shift with every row that is clicked
+        Action fixValues = () =>
+        {
+            foreach (var k in valuesOn)
+            {
+                k.Value.MinWidth = 0;
+                k.Value.Text = docs.Select((d, i) => PlaceholderValue(what, k.Key, d, i + 1, docs.Length))
+                    .OrderByDescending(x => x.Length)
+                    .First();
+                k.Value.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                k.Value.MinWidth = Math.Min(k.Value.MaxWidth, Math.Ceiling(k.Value.DesiredSize.Width - k.Value.Margin.Left));
+            }
+            showValues();
+        };
         bool byItself = false;
         Action readCounter = () =>
         {
@@ -598,7 +663,21 @@ public partial class Editor
             column(Lang.T("New title"), "Title", 0.85);
             column(Lang.T("New fields"), "Fields", 0.95);
         }
-        var table = new ListView { View = columns, Margin = new Thickness(0, 6, 0, 0) };
+        var table = new ListView
+        {
+            View = columns,
+            Margin = new Thickness(0, 6, 0, 0),
+            SelectionMode = SelectionMode.Single,
+            ToolTip = Lang.T("Click a document: the buttons above show its values"),
+        };
+        bool filling = false;
+        table.SelectionChanged += (s, e) =>
+        {
+            if (filling || table.SelectedIndex < 0)
+                return;
+            chosen = table.SelectedIndex;
+            showValues();
+        };
         table.SizeChanged += (s, e) =>
         {
             double space = Math.Max(200, table.ActualWidth - 30); // scroll bar and margin
@@ -676,6 +755,7 @@ public partial class Editor
                 return; // the last valid preview stays
             }
             var afterwards = docs.Select((d, i) => what.For(d, i + 1, docs.Length)).ToArray();
+            filling = true;
             table.ItemsSource = docs.Select(
                     (d, i) =>
                     {
@@ -695,15 +775,9 @@ public partial class Editor
                     }
                 )
                 .ToArray();
-            foreach (var k in buttonsFor)
-            {
-                string full = k.Key.Trim('{', '}');
-                string x = full.Replace(" ausgelesen", "");
-                k.Value.ToolTip =
-                    PlaceholderTip(x, full != x)
-                    + "\n\n"
-                    + ValueText(Lang.T("First document"), what, x, full != x, docs[0], 1, docs.Length);
-            }
+            table.SelectedIndex = chosen;
+            filling = false;
+            showValues();
             var notices = new List<string>();
             if (waiting)
                 notices.Add(Lang.T("The text is still being read, just a moment."));
@@ -756,12 +830,16 @@ public partial class Editor
         {
             int current = unread();
             if (current != lastUnread)
+            {
                 show();
+                newValues();
+            }
             lastUnread = current;
             if (current == 0 && !DrawDue)
             {
                 clock.Stop();
                 show();
+                newValues();
             }
         };
         if (lastUnread > 0 || DrawDue)
@@ -778,6 +856,8 @@ public partial class Editor
         window.Loaded += (s, e) =>
         {
             FixWidth(fresh, readOutAgain, notNew);
+            newValues = fixValues;
+            newValues();
             nameField.Focus();
             nameField.CaretIndex = nameField.Text.Length;
         };

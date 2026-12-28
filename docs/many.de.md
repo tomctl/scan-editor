@@ -42,7 +42,7 @@ Unten rechts auf „Liste“ umschalten. Dann stehen die Dokumente untereinander
 
 ![Mehrere bearbeiten: Muster für Namen und Titel, gemeinsame Felder und Vorschau](../assets/de/bulk-edit.png)
 
-Name und Titel dürfen [Platzhalter](#platzhalter) enthalten, zum Beispiel `{Datum} {Korrespondent} {Titel}` oder `Ordner 3 {Nr}`. Knöpfe setzen sie ein.
+Name und Titel dürfen [Platzhalter](#platzhalter) enthalten, zum Beispiel `{Datum} {Korrespondent} {Titel}` oder `Ordner 3 {Nr}`. Knöpfe setzen sie ein und zeigen den Wert im ersten Dokument, oder in dem, das du in der Vorschau anklickst.
 
 - **Gemerkt:** Das zuletzt benutzte Muster steht beim nächsten Mal wieder da, „Letzte ▾“ zeigt die davor. Wurde ein Dokument schon damit geändert und würde etwas doppelt, steht unten eine Warnung.
 - **Standard** setzt das Muster aus den Vorschlägen ein, **Als Standard speichern** macht deines dazu.

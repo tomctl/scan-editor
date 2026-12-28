@@ -129,7 +129,7 @@ public partial class Editor
     // Ctrl+arrow: the selected pages, otherwise the one under the mouse
     protected void RotateHere(int angle)
     {
-        if (asList || IsScanning)
+        if (asList)
             return;
         var pages = selected.Count > 0 ? Selection : new[] { pageUnderMouse };
         Rotate(pages.Where(x => x != null && workspace.DocOf(x) != null).ToArray(), angle, null);
@@ -338,11 +338,18 @@ public partial class Editor
     {
         selected.IntersectWith(Docs.SelectMany(Shown)); // what is not visible is not selected either
         var a = Selection;
-        selectionBar.Visibility = a.Length > 0 && !IsScanning ? Visibility.Visible : Visibility.Collapsed;
+        selectionBar.Visibility = a.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         if (a.Length == 0)
             return;
         selectionText.Text = Lang.N("{0} page selected", "{0} pages selected", a.Length);
         selectionOmit.Content = a.All(x => x.Omitted) ? Lang.T("Keep") : Lang.T("Leave out");
+        // While scanning only what leaves the pages where they are. Straightening is in the menu otherwise
+        ShowButton(selectionStop, IsScanning, true, loading != null ? Lang.T("Cancel") : Lang.T("Stop"), "#B8323F");
+        selectionStraight.Visibility = IsScanning ? Visibility.Visible : Visibility.Collapsed;
+        selectionStraight.Content = a.All(x => x.Before != null) ? Lang.T("Undo straightening") : Lang.T("Straighten");
+        foreach (var x in onlyAfterScanning)
+            x.Visibility = IsScanning ? Visibility.Collapsed : Visibility.Visible;
+        ShowSelectionSingle();
     }
 
     // before = null: to the end. If s belongs to the selection, the whole selection comes along

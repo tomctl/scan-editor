@@ -44,7 +44,7 @@ public partial class Editor : Window
 
     public Scanner Device;
     public bool IsScanning;
-    volatile bool stopRequested;
+    protected volatile bool stopRequested;
     bool dragging;
     bool catchUp;
     protected readonly PageWorker images = new PageWorker(); // set upright, straighten, rotate
@@ -96,6 +96,10 @@ public partial class Editor : Window
     protected Grid buttonRow;
     TextBlock selectionText;
     Button selectionOmit;
+    Button selectionStop; // the bar covers the real one
+    Button selectionStraight;
+    Button selectionSingle;
+    Button[] onlyAfterScanning; // what moves or removes pages
     Button straightButton;
     ProgressBar bar;
     int stillToRead; // pages still being read in the background
@@ -492,6 +496,12 @@ public partial class Editor : Window
             Visibility = Visibility.Collapsed,
         };
         buttonRow.Children.Add(selectionBar);
+        selectionStop = AddButton(
+            wl,
+            "",
+            null,
+            () => stopButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent))
+        );
         var gone = AddButton(wl, "✕", Lang.T("Clear selection") + " (Esc)", SelectNothing);
         AutomationProperties.SetName(gone, Lang.T("Clear selection"));
         Flat(gone).Padding = new Thickness(8, 7, 8, 7);
@@ -505,15 +515,29 @@ public partial class Editor : Window
         };
         wl.Children.Add(selectionText);
         WithIcon(AddButton(wl, Lang.T("Rotate"), Lang.T("Rotate right"), () => RotateSelection(90)), "\uE7AD");
-        WithIcon(
-            AddButton(
-                wl,
-                Lang.T("Own document"),
-                Lang.T("Put the selected pages, also from several documents, together into a document of their own"),
-                () => IntoNew(Selection)
-            ),
-            "\uE8C6"
+        selectionStraight = AddButton(wl, Lang.T("Straighten"), null, () => StraightenSelection(Selection, null));
+        WithIcon(selectionStraight, "\uE7A8");
+        selectionStraight.Loaded += (s, e) =>
+        {
+            var now = selectionStraight.Visibility;
+            selectionStraight.Visibility = Visibility.Visible; // otherwise it measures nothing
+            FixWidth(selectionStraight, Lang.T("Straighten"), Lang.T("Undo straightening"));
+            selectionStraight.Visibility = now;
+        };
+        var together = AddButton(
+            wl,
+            Lang.T("Into one document"),
+            Lang.T("Put the selected pages, also from several documents, together into a document of their own"),
+            () => IntoNew(Selection)
         );
+        WithIcon(together, "\uE8A5");
+        selectionSingle = AddButton(
+            wl,
+            Lang.T("Into single documents"),
+            Lang.T("Every selected page becomes its own document"),
+            () => SplitUp(Selection)
+        );
+        WithIcon(selectionSingle, "\uE8C6");
         selectionOmit = AddButton(
             wl,
             Lang.T("Leave out"),
@@ -522,11 +546,24 @@ public partial class Editor : Window
         );
         WithIcon(selectionOmit, "\uED1A");
         selectionOmit.Loaded += (s, e) => FixWidth(selectionOmit, Lang.T("Leave out"), Lang.T("Keep"));
-        WithIcon(AddButton(wl, Lang.T("Delete"), Lang.T("Delete completely (Shift+Delete)"), () => Delete(Selection)), "\uE74D");
+        var delete = AddButton(wl, Lang.T("Delete"), Lang.T("Delete completely (Shift+Delete)"), () => Delete(Selection));
+        WithIcon(delete, "\uE74D");
         var more = AddButton(wl, null, Lang.T("More for the selection"), null);
         more.Click += (s, e) => SelectionMenu(more).IsOpen = true;
         WithIcon(more, "\uE712");
         AutomationProperties.SetName(more, Lang.T("More for the selection"));
+        onlyAfterScanning = new[] { together, delete, more };
+    }
+
+    // Everything would not fit on one line, then the pages below would jump
+    bool SelectionNarrow
+    {
+        get { return ActualWidth < 1080; }
+    }
+
+    void ShowSelectionSingle()
+    {
+        selectionSingle.Visibility = IsScanning || SelectionNarrow ? Visibility.Collapsed : Visibility.Visible;
     }
 
     void RotateSelection(int angle)
@@ -539,9 +576,10 @@ public partial class Editor : Window
     {
         var menu = Menu(below);
         var a = Selection;
-        DocMenuItem(menu, "\uE8C6", Lang.T("Into single documents"), true, () => SplitUp(Selection)).ToolTip = Lang.T(
-            "Every selected page becomes its own document"
-        );
+        if (SelectionNarrow)
+            DocMenuItem(menu, "\uE8C6", Lang.T("Into single documents"), true, () => SplitUp(Selection)).ToolTip = Lang.T(
+                "Every selected page becomes its own document"
+            );
         DocMenuItem(menu, "\uE8C6", Lang.T("Split before each"), true, SplitHere).ToolTip =
             Lang.T("Each of these pages becomes the first page of a new document") + " (" + Lang.T("Ctrl+T") + ")";
         DocMenuItem(menu, "\uE721", Lang.T("Select pages") + " …", true, SelectByRule).ToolTip = RuleTip();
@@ -575,6 +613,7 @@ public partial class Editor : Window
     void WireEvents()
     {
         SizeChanged += (s, e) => ShowUpdate();
+        SizeChanged += (s, e) => ShowSelectionSingle();
         Loaded += async (s, e) =>
         {
             var scanner = AskCapabilities();
@@ -723,7 +762,7 @@ public partial class Editor : Window
             e.Handled = true;
             Delete(Selection);
         }
-        if (Keyboard.Modifiers == ModifierKeys.None && !inField && !IsScanning && selected.Count > 0)
+        if (Keyboard.Modifiers == ModifierKeys.None && !inField && selected.Count > 0)
         {
             if (e.Key == Key.Delete)
             {
