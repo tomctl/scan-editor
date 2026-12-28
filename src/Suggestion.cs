@@ -161,25 +161,33 @@ public class Suggestion
             : (DateTime?)null;
     }
 
-    // The birthday often stands in a table, far from its heading: whoever gets letters is at least 14 years older than the letter
-    static bool Birthday(DateTime d, string t)
+    // The birthday often stands in a table, far from its heading: whoever gets letters is at least 14 years older than the letter.
+    // On payslips the date beside it is the one of joining the company
+    static bool AboutThePerson(DateTime d, string t, int start)
     {
-        if (!Regex.IsMatch(t, @"\bgeb(?:urts|oren|\b)", I) && !ToEmployee.IsMatch(t))
+        bool payslip = ToEmployee.IsMatch(t);
+        if (!payslip && !Regex.IsMatch(t, @"\bgeb(?:urts|oren|\b)", I))
             return false;
-        int latest = Regex
-            .Matches(t, @"(?<!\d)(?:19|20)\d\d(?!\d)")
-            .Cast<Match>()
-            .Select(m => int.Parse(m.Value))
-            .Where(x => x <= DateTime.Today.Year)
-            .DefaultIfEmpty(d.Year)
-            .Max();
-        return d.Year <= latest - 14;
+        Func<string, int[]> years = x =>
+            Regex
+                .Matches(x, @"(?<!\d)(?:19|20)\d\d(?!\d)")
+                .Cast<Match>()
+                .Select(m => int.Parse(m.Value))
+                .Where(y => y <= DateTime.Today.Year)
+                .ToArray();
+        int old = years(t).DefaultIfEmpty(d.Year).Max() - 14;
+        if (d.Year <= old || !payslip)
+            return d.Year <= old;
+        int from = t.LastIndexOf('\n', start) + 1;
+        int to = t.IndexOf('\n', start);
+        return years(t.Substring(from, (to < 0 ? t.Length : to) - from)).Any(y => y <= old);
     }
 
     // earliest: what is before it does not count, for example when somebody joined the company
     static DateTime? LetterDate(string t, DateTime? earliest = null)
     {
-        Func<DateTime?, bool> fits = d => d != null && !Birthday(d.Value, t) && (earliest == null || d >= earliest);
+        Func<DateTime?, Group, bool> fits = (d, g) =>
+            d != null && (earliest == null || d >= earliest) && !AboutThePerson(d.Value, t, g.Index);
         foreach (
             var pattern in new[]
             {
@@ -191,7 +199,7 @@ public class Suggestion
         foreach (Match m in Regex.Matches(t, pattern, I))
         {
             var d = Time(m.Groups[1].Value);
-            if (fits(d))
+            if (fits(d, m.Groups[1]))
                 return d;
         }
         foreach (Match m in Regex.Matches(t, Tag, I))
@@ -203,7 +211,7 @@ public class Suggestion
             )
                 continue;
             var d = Time(m.Groups[1].Value);
-            if (fits(d))
+            if (fits(d, m.Groups[1]))
                 return d;
         }
         return null;
@@ -453,11 +461,13 @@ public class Suggestion
             var exact = global::Period.Read(first, everything, subject, kind);
             v.ZeitraumJahr = exact.Item1;
             v.ZeitraumMonat = exact.Item2;
-            // A payslip is never from long before its month; without a fitting date better none
-            if (presets.Datum != Presets.DateScan && v.Datum != "" && v.ZeitraumJahr != "" && ToEmployee.IsMatch(first))
+            // A payslip is never from long before its month. Some have no date at all, then the last day of the month counts
+            if (presets.Datum == Presets.DateText && v.ZeitraumJahr != "" && ToEmployee.IsMatch(first))
             {
                 int month = v.ZeitraumMonat == "" ? 1 : int.Parse(v.ZeitraumMonat);
                 var date = LetterDate(first, new DateTime(int.Parse(v.ZeitraumJahr), month, 1).AddDays(-31));
+                if (date == null && v.ZeitraumMonat != "")
+                    date = new DateTime(int.Parse(v.ZeitraumJahr), month, 1).AddMonths(1).AddDays(-1);
                 v.Datum = date == null ? "" : date.Value.ToString("dd.MM.yyyy");
             }
         }

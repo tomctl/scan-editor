@@ -54,6 +54,13 @@ partial class T
             "Musterstadt, 05.02.2025\nRechnung=", // the date of the letter is not a period
             "Musterstadt, 05.02.2025\nMahnung=",
             "Gehaltsabrechnung 13/2025=",
+            "Lohn- und Gehaltsabrechnung 03.2018\nBitte aufbewahren. Gilt als Verdienstbescheinigung!=2018-03",
+            "Lohn- und Gehaltsabrechnung 122018\nBitte aufbewahren. Gilt als Verdienstbescheinigung!=2018-12", // the dot got lost
+            "Lohn- und Gehaltsabrechnung 09,2018\nBitte aufbewahren.=2018-09",
+            "Gehaltsabrechnung 132018=",
+            "Gehaltsabrechnung 0120189=", // a number
+            "Gehaltsabrechnung 122099=",
+            "Rechnung 122018=",
             "Rechnung Nr. 01/2025=",
         };
         foreach (var x in cases)
@@ -73,7 +80,18 @@ partial class T
         );
         Ok("  from the end of the month before", dated(Table + "29.08.2025") == "29.08.2025");
         Ok("  printed again later", dated(Table + "15.01.2026") == "15.01.2026");
-        Ok("  better none than a wrong one", dated(Table) == "", dated(Table));
+        Ok("  none printed: the last day of the month", dated(Table) == "30.09.2025", dated(Table));
+        const string Beside = "\nGeburtsdatum Eintrittsdatum\n12.03.1980 01.09.2017\nMonat\n1.234,56";
+        string none = dated("Lohn- und Gehaltsabrechnung 022018" + Beside);
+        Ok("  birthday and entry in one line, month without a dot", none == "28.02.2018", none);
+        none = dated("Lohn- und Gehaltsabrechnung unlesbar" + Beside);
+        Ok("  month unreadable: better no date than the entry", none == "", none);
+        none = dated("Lohn- und Gehaltsabrechnung unlesbar" + Beside.Replace("12.03.1980", "12 03.1980"));
+        Ok("  also if the birthday is misread", none == "", none);
+        Ok(
+            "  the date as it should be stays",
+            dated("Lohn- und Gehaltsabrechnung unlesbar" + Beside + "\n20.12.2018") == "20.12.2018"
+        );
         Ok(
             "  an old one keeps its date",
             dated("Gehaltsabrechnung\nfür Mai 2009\nGeburtsdatum\n12.03.1980\n20.05.2009") == "20.05.2009"

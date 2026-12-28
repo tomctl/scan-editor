@@ -220,6 +220,16 @@ public static class Period
     {
         if (!Regex.IsMatch(kind.Art, "abrechnung", I))
             return text;
+        // "Gehaltsabrechnung 012025" or "01,2025": the dot is easily lost
+        text = Regex.Replace(
+            text,
+            @"(?<!\p{L})(" + kind.Pattern() + @"[^\S\n]+)" + Z + @"[^\S\n]?[.,]?[^\S\n]?" + J + @"(?=[^\S\n]*(?:\r?\n|$))",
+            m =>
+                int.Parse(m.Groups[3].Value) > DateTime.Today.Year + 1
+                    ? m.Value
+                    : m.Groups[1].Value + m.Groups[2].Value + "/" + m.Groups[3].Value,
+            I
+        );
         MatchEvaluator repair = m =>
         {
             string month = MonthFrom(m.Groups[2].Value + (m.Groups["rest"].Success ? m.Groups["rest"].Value : ""));
