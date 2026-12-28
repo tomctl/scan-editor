@@ -29,6 +29,10 @@ partial class T
             "Gehaltsabrechnung Januar 2025=2025-01",
             "Gehaltsabrechnung für den Monat März 2025=2025-03",
             "Gehaltsabrechnung 01/2025=2025-01",
+            "Abrechnung der Brutto/Netto-Bezüge für Januar 2025=2025-01",
+            "Abrechnung der Brutto/Netto-Bezüge\nfür Januar 2025=2025-01",
+            "Meldebescheinigung zur Sozialversicherung\nBeschäftigungszeit vom 01.01.2024 bis 31.12.2024=2024",
+            "Meldebescheinigung der Stadt=", // of the residents' office, no rule
             "Rechnung\nAbrechnungszeitraum: 01.01.2025 bis 31.01.2025=2025-01",
             "Rechnung\nAbrechnungszeitraum 01.01.2025 - 31.03.2025=2025",
             "Nebenkostenabrechnung 2023=2023",
@@ -321,7 +325,7 @@ partial class T
             "tooltips explain the difference and show the value",
             Tip(Space(f, "{Name}")).Contains("gerade als Name")
                 && Tip(Space(f, "{Name ausgelesen}")).Contains("aus dem Text")
-                && Tip(Space(f, "{Zeitraum Monat ausgelesen}")).EndsWith("Erstes Dokument: 01")
+                && Tip(Space(f, "{Zeitraum Monat ausgelesen}")).EndsWith("Ausgewähltes Dokument: 01")
                 && Tip(Space(f, "{Typ ausgelesen}")).EndsWith(": Abrechnung")
                 && Tip(Space(f, "{Lage ausgelesen}")).EndsWith("leer"),
             Tip(Space(f, "{Zeitraum Monat ausgelesen}")) + Tip(Space(f, "{Typ ausgelesen}"))

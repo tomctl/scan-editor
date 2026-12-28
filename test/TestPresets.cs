@@ -54,6 +54,10 @@ partial class T
             "Stromabrechnung=Stromabrechnung|Abrechnung|Wohnung",
             "Lohnabrechnung=Gehaltsabrechnung|Abrechnung|Arbeit",
             "Verdienstabrechnung=Gehaltsabrechnung|Abrechnung|Arbeit",
+            "Abrechnung der Brutto/Netto-Bezüge=Gehaltsabrechnung|Abrechnung|Arbeit",
+            "Abrechnung der Brutto / Netto - Bezüge=Gehaltsabrechnung|Abrechnung|Arbeit",
+            "Meldebescheinigung zur Sozialversicherung=Meldebescheinigung Sozialversicherung|Bescheinigung|Arbeit",
+            "Meldung zur Sozialversicherung=Meldebescheinigung Sozialversicherung|Bescheinigung|Arbeit",
             "Jahresabrechnung=Jahresabrechnung|Abrechnung|",
             "Mietvertrag=Mietvertrag|Vertrag|Wohnung",
             "Arbeitsvertrag=Arbeitsvertrag|Vertrag|Arbeit",
@@ -90,6 +94,18 @@ partial class T
             .Select(x => x[0])
             .ToArray();
         Ok("without settings as always", different.Length == 0, string.Join(", ", different));
+
+        // The recipient is not the sender, even with the longer name
+        Func<string, string, string, string> sender = (text, a, b) =>
+            Suggestion.Make(new[] { text }, new[] { a, b }, new string[0], new string[0]).Korrespondent;
+        const string Me = "Erika Mustermann";
+        Ok(
+            "recipient: not the correspondent",
+            sender("Muster AG\nFrau\nErika  Mustermann\nRechnung", Me, "Muster AG") == "Muster AG"
+        );
+        Ok("  with a title", sender("Muster AG\nFrau Dr. Erika Mustermann\nRechnung", Me, "Muster AG") == "Muster AG");
+        Ok("  on its own as before", sender("Frau\nErika Mustermann\nRechnung", Me, "Muster AG") == Me);
+        Ok("  as the sender as before", sender("Erika Mustermann\nMuster AG\nRechnung", Me, "Muster AG") == Me);
 
         // patterns
         string n = ConnName(InvoiceLetter, "{Datum} {Korrespondent} {Art}");
@@ -448,7 +464,7 @@ partial class T
         );
         Click(f, "←");
         Ok("the preview says what is by hand", Has(f, "von Hand geändert und bleibt so: Name, Tags"));
-        Click(f, "Mitgelieferte Regeln (27) ▾");
+        Click(f, "Mitgelieferte Regeln (28) ▾");
         f.UpdateLayout();
         Ok("built-in ones visible", Children<TextBox>(f).Any(x => x.Text == "kontoauszug"));
         await Task.Delay(100);

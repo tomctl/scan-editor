@@ -76,6 +76,15 @@ public partial class Editor
     </ControlTemplate.Triggers>
   </ControlTemplate></Setter.Value></Setter>
 </Style>
+<Style x:Key='vorschauzeile' TargetType='ListViewItem'>
+  <Setter Property='FocusVisualStyle' Value='{x:Null}'/>
+  <Setter Property='Template'><Setter.Value><ControlTemplate TargetType='ListViewItem'>
+    <Border x:Name='r' Background='Transparent' BorderBrush='Transparent' BorderThickness='3,0,0,0' Padding='0,3'><GridViewRowPresenter VerticalAlignment='Center'/></Border>
+    <ControlTemplate.Triggers>
+      <Trigger Property='IsSelected' Value='True'><Setter TargetName='r' Property='Background' Value='#E8F0FD'/><Setter TargetName='r' Property='BorderBrush' Value='#2F6FDE'/></Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate></Setter.Value></Setter>
+</Style>
 <Style x:Key='zeile' TargetType='RadioButton'>
   <Setter Property='FocusVisualStyle' Value='{x:Null}'/>
   <Setter Property='Template'><Setter.Value><ControlTemplate TargetType='RadioButton'>

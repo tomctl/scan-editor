@@ -95,7 +95,7 @@ public class Rule
 betriebskostenabrechnung|Nebenkostenabrechnung|Abrechnung|Wohnung
 heizkostenabrechnung|Heizkostenabrechnung|Abrechnung|Wohnung
 stromabrechnung|Stromabrechnung|Abrechnung|Wohnung
-gehaltsabrechnung, lohnabrechnung, entgeltabrechnung, verdienstabrechnung|Gehaltsabrechnung|Abrechnung|Arbeit
+gehaltsabrechnung, lohnabrechnung, entgeltabrechnung, verdienstabrechnung, bezügeabrechnung, abrechnung der brutto…bezüge|Gehaltsabrechnung|Abrechnung|Arbeit
 jahresabrechnung|Jahresabrechnung|Abrechnung|
 mietvertrag|Mietvertrag|Vertrag|Wohnung
 arbeitsvertrag|Arbeitsvertrag|Vertrag|Arbeit
@@ -105,6 +105,7 @@ beitragsrechnung|Beitragsrechnung||Versicherung,Rechnung
 einkommensteuer*bescheid|Einkommensteuerbescheid|Bescheid|Steuern
 bescheid für … einkommensteuer, bescheid über … einkommensteuer|Einkommensteuerbescheid|Bescheid|Steuern
 lohnsteuerbescheinigung|Lohnsteuerbescheinigung||Steuern
+meldebescheinigung … sozialversicherung, meldung … sozialversicherung|Meldebescheinigung Sozialversicherung|Bescheinigung|Arbeit
 kindergeld|Kindergeld|Bescheid|Kindergeld
 rentenbescheid|Rentenbescheid|Bescheid|Rente
 renteninformation|Renteninformation||Rente

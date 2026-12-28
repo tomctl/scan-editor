@@ -391,9 +391,7 @@ New name => Name neu
 New title => Titel neu
 New fields => Felder neu
 # Placeholders
-First document => Erstes Dokument
 Selected document => Ausgewähltes Dokument
-Click a document: the buttons above show its values => Dokument anklicken: die Knöpfe oben zeigen seine Werte
 In the preview => In der Vorschau
 empty => leer
 The name as it is now, even if changed by hand or by a pattern => Was gerade als Name dasteht, auch von Hand oder durch ein Muster geändert

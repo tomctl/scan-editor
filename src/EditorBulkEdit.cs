@@ -516,10 +516,10 @@ public partial class Editor
         line(Lang.T("Numbers"), numbers, 1);
         var counter = CounterField(numbers);
         var valuesOn = buttonsFor.ToDictionary(x => x.Key, x => ValueOnButton(x.Value));
-        int chosen = -1; // row in the preview, its values are on the buttons. -1 = none, then the first
+        int chosen = 0; // row in the preview, its values are on the buttons
         Action showValues = () =>
         {
-            int i = Math.Max(0, chosen);
+            int i = chosen;
             foreach (var k in buttonsFor)
             {
                 string full = k.Key.Trim('{', '}');
@@ -528,15 +528,7 @@ public partial class Editor
                 k.Value.ToolTip =
                     PlaceholderTip(x, full != x)
                     + "\n\n"
-                    + ValueText(
-                        chosen < 0 ? Lang.T("First document") : Lang.T("Selected document"),
-                        what,
-                        x,
-                        full != x,
-                        docs[i],
-                        i + 1,
-                        docs.Length
-                    );
+                    + ValueText(Lang.T("Selected document"), what, x, full != x, docs[i], i + 1, docs.Length);
             }
         };
         // Room for the longest value: otherwise the buttons shift with every row that is clicked
@@ -668,7 +660,7 @@ public partial class Editor
             View = columns,
             Margin = new Thickness(0, 6, 0, 0),
             SelectionMode = SelectionMode.Single,
-            ToolTip = Lang.T("Click a document: the buttons above show its values"),
+            ItemContainerStyle = (Style)Application.Current.FindResource("vorschauzeile"),
         };
         bool filling = false;
         table.SelectionChanged += (s, e) =>

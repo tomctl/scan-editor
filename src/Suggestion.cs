@@ -185,6 +185,13 @@ public class Suggestion
         return present != "" ? present : Present(l, EnglishLetters.GermanName(n));
     }
 
+    // "Herrn Max Muster" in the address: whoever keeps their own name as a correspondent would otherwise be the sender of every letter
+    static bool IsRecipient(string text, string name)
+    {
+        string words = Regex.Replace(Regex.Escape(name.Trim()), @"(?:\\ )+", @"\s+");
+        return Regex.IsMatch(text, @"\b(?:Herrn?|Frau)\s+(?:(?:Dr|Prof|Dipl)\S*\s+)*" + words + @"(?!\w)", I);
+    }
+
     // What the letter is about in its own words, if no rule knows it: the subject, otherwise the line above "Sehr geehrte ..."
     static string Heading(string text, string subject)
     {
@@ -280,7 +287,8 @@ public class Suggestion
             v.Korrespondent =
                 v.Regeln.Select(x => Present(correspondent, x.Korrespondent)).FirstOrDefault(x => x != "") ?? correspondent
                     .Where(k => Contains(first, k))
-                    .OrderByDescending(k => k.Length)
+                    .OrderBy(k => IsRecipient(first, k))
+                    .ThenByDescending(k => k.Length)
                     .FirstOrDefault()
                 ?? "";
         if (defaults.TypArt == Defaults.Fixed)
