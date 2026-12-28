@@ -639,7 +639,7 @@ partial class T
         Ok("settings show it", Has(f, "Gehaltsabrechnung → " + sender + "  ·  2×") && Has(f, "Mietvertrag → " + sender));
         Children<ScrollViewer>(f).First(x => x.IsVisible && x.Content is StackPanel).ScrollToEnd();
         await Task.Delay(100);
-        Photo(f, o + @"\w8.png");
+        Photo(f, o + @"\z-learned.png");
         Action deleteFirst = () =>
         {
             Children<Button>(f)
