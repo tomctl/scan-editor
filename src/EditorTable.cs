@@ -666,7 +666,7 @@ public partial class Editor
     }
 
     // Build rows in the visible area and a bit beyond, take down distant ones again
-    void FillRows(bool refresh)
+    protected void FillRows(bool refresh)
     {
         double high = view.ViewportHeight > 0 ? view.ViewportHeight : 800;
         double origin = view.VerticalOffset - high / 2;
@@ -674,7 +674,9 @@ public partial class Editor
         double top = list.Margin.Top;
         foreach (Border edge in list.Children)
         {
-            var z = (ListRow)edge.Tag;
+            var z = edge.Tag as ListRow;
+            if (z == null)
+                return; // still the pages: switched while a menu was open, redrawn when it closes
             bool near = top + RowHeight > origin && top < until;
             top += RowHeight;
             if (near || z == openRow || edge.IsKeyboardFocusWithin)

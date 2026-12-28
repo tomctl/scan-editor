@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -60,12 +61,24 @@ public partial class Editor
             e.Handled = true;
         };
         // On the far right, so it stays in place no matter how many imports there are
-        ruleButton = AddButton(filterBar, Lang.T("Select pages") + " …", RuleTip(), SelectByRule);
-        Flat(ruleButton).Padding = new Thickness(10, 0, 10, 0);
-        ruleButton.Height = 28;
-        ruleButton.Margin = new Thickness(8, 0, 0, 0);
-        ruleButton.VerticalAlignment = VerticalAlignment.Top;
-        DockPanel.SetDock(ruleButton, Dock.Right);
+        ruleButton = AddButton(filterBar, null, Lang.T("Select pages by number or by words"), null);
+        ruleButton.Click += (s, e) => RuleMenu(ruleButton).IsOpen = true;
+        WithIcon(ruleButton, "\uE70D").FontSize = 11;
+        AutomationProperties.SetName(ruleButton, (string)ruleButton.ToolTip);
+        allButton = AddButton(
+            filterBar,
+            Lang.T("Select all"),
+            Lang.T("All pages of all documents (Ctrl+A twice)"),
+            SelectEverything
+        );
+        foreach (var x in new[] { ruleButton, allButton })
+        {
+            Flat(x).Padding = new Thickness(6, 0, 6, 0);
+            x.Height = 28;
+            x.Margin = new Thickness(0);
+            x.VerticalAlignment = VerticalAlignment.Top;
+            DockPanel.SetDock(x, Dock.Right);
+        }
         DockPanel.SetDock(scroll, Dock.Right);
         filterBar.Children.Add(scroll);
         filterFrame = new Border { Padding = new Thickness(18, 8, 18, 0), Child = filterBar };
@@ -123,7 +136,7 @@ public partial class Editor
         if (filter == Filter.OnlyOmitted && gone == 0 || filter == Filter.Duplicates && duplicates == 0)
             filter = filterBefore; // nothing left, for example just deleted
         filterFrame.Visibility = all > 0 ? Visibility.Visible : Visibility.Collapsed;
-        ruleButton.Visibility = asList ? Visibility.Collapsed : Visibility.Visible;
+        ruleButton.Visibility = allButton.Visibility = asList ? Visibility.Collapsed : Visibility.Visible;
         importScroller.Visibility = asList ? Visibility.Collapsed : Visibility.Visible; // pages get marked, there the source is in a column
         filterFrame.Padding = new Thickness(18, asList ? 3 : 8, 18, 0);
         viewChoice.Visibility = filterFrame.Visibility;
@@ -172,7 +185,7 @@ public partial class Editor
         toDelete.Padding = new Thickness(10, 0, 10, 0);
         toDelete.Margin = new Thickness(0);
         toDelete.VerticalAlignment = VerticalAlignment.Top;
-        toDelete.Visibility = works ? Visibility.Visible : Visibility.Hidden; // keeps its place, otherwise it jumps
+        toDelete.Visibility = works ? Visibility.Visible : Visibility.Collapsed; // what is on the right stays there anyway
     }
 
     void FilterButton(string text, int total, string tip, Filter value)

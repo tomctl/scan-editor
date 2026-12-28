@@ -272,14 +272,21 @@ public partial class Editor
         if (d == null || !Docs.Contains(d))
             d = Docs.FirstOrDefault(x => x.Pages.Contains(last)) ?? Docs[0];
         if (WhollySelected(d))
-            foreach (var x in Docs)
-                selected.UnionWith(x.Pages);
-        else
         {
-            selected.Clear();
-            selected.UnionWith(d.Pages);
+            SelectEverything();
+            return;
         }
+        selected.Clear();
+        selected.UnionWith(d.Pages);
         last = Shown(d).FirstOrDefault();
+        Draw();
+    }
+
+    void SelectEverything()
+    {
+        foreach (var x in Docs)
+            selected.UnionWith(x.Pages);
+        Keyboard.Focus(this);
         Draw();
     }
 

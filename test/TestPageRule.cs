@@ -4,6 +4,7 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Controls;
 
 partial class T
@@ -62,15 +63,40 @@ partial class T
         await WaitFor(() => !images.Pending(workspace.Pages) && !texts.Pending(workspace.Pages));
         SelectNothing();
         var all = workspace.Pages.ToArray();
-        Func<System.Windows.Window> open = () =>
+        Func<Window> open = () =>
         {
             Preview = null;
             SelectByRule();
             Preview.UpdateLayout();
             return Preview;
         };
-        Func<System.Windows.Window, int, TextBox> field = (w, i) => Children<TextBox>(w).ElementAt(i);
-        Func<System.Windows.Window, string, bool> says = (w, t) => Children<TextBlock>(w).Any(x => x.Text == t);
+        Func<Window, int, TextBox> field = (w, i) => Children<TextBox>(w).ElementAt(i);
+        Func<Window, string, bool> says = (w, t) => Children<TextBlock>(w).Any(x => x.Text == t);
+
+        var menu = RuleMenu(this);
+        Click(this, "Alle markieren");
+        Ok("select all: every page of every document", Selection.Length == all.Length, Selection.Length);
+        menu.IsOpen = true;
+        await Task.Delay(300);
+        MenuPhoto(menu, o + @"\y7.png");
+        menu.IsOpen = false;
+        menuOpen = false; // Closed only comes later
+        SelectNothing();
+        Omit(all[1]);
+        Width = 900;
+        UpdateLayout();
+        var imports = Children<ScrollViewer>(filterBar).First();
+        var button = Buttons(filterBar).First(x => "Alle markieren".Equals(x.Content));
+        double left = button.TranslatePoint(new Point(), this).X;
+        double endOfFilter = filterChoice.TranslatePoint(new Point(filterChoice.ActualWidth, 0), this).X;
+        Ok(
+            "narrow and with filter: buttons fit, imports stay visible",
+            filterChoice.IsVisible && left >= endOfFilter + 150 && left + button.ActualWidth < ActualWidth,
+            left + " " + endOfFilter + " " + imports.ScrollableWidth
+        );
+        Photo(this, o + @"\y0.png");
+        Width = 1240;
+        Undo();
 
         var f = open();
         Ok("window: every 2nd page, 4 fit", says(f, "4 Seiten passen"));
@@ -102,6 +128,11 @@ partial class T
         Ok("only documents with selected pages: no word there", says(f, "0 Seiten passen"));
         f.Close();
         SelectNothing();
+        menuOpen = true;
+        SetView(true);
+        FillRows(false);
+        Ok("list chosen while a menu is open: no crash", asList);
+        menuOpen = false;
         SetView(true);
         f = open();
         Click(f, "Markieren");

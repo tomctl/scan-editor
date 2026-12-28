@@ -31,14 +31,15 @@ Orange pages may be duplicates. Click the note or press Ctrl+D to compare both s
 | Shift+click | everything up to there |
 | Click on **Document 1** or Ctrl+A | whole document, Ctrl+A again = all documents |
 | Click on an import in the bar | all its pages, several imports work, too |
-| **Select pages …** at the top right or Ctrl+F | by a rule, see below |
+| **Select all** at the top right | all pages of all documents |
+| the arrow beside it → **By number or words …** or Ctrl+F | by a rule, see below |
 | Del | leave out the selection |
 | Shift+Del | delete the selection completely |
 | Esc | clear the selection |
 
 A bar with everything you can do with the selection then takes the place of the other buttons at the top, for example **Rotate** or **Own document**. Less common things such as **Into single documents** are behind **⋯**.
 
-**Select pages …** (Ctrl+F) finds pages by itself: **By number**, for example every 2nd page, or **By words in the text**, for example `invoice number, insur*`. It works in all open documents, or only in those with selected pages, and each document is counted on its own. Left out pages count, too, so blank back pages do not shift anything. **Select them** marks the pages, **Split before them** starts a new document at each of them right away: a stack of two-page letters is split in one step.
+**By number or words …** (Ctrl+F) finds pages by itself: **By number**, for example every 2nd page, or **By words in the text**, for example `invoice number, insur*`. It works in all open documents, or only in those with selected pages, and each document is counted on its own. Left out pages count, too, so blank back pages do not shift anything. **Select them** marks the pages, **Split before them** starts a new document at each of them right away: a stack of two-page letters is split in one step.
 
 Reorder pages by dragging, with **⋯** → **Reverse order** for the selection, or in the large view with **One place forward** and **One place back**. As soon as pages are left out or may be duplicates, a filter for them appears at the top.
 

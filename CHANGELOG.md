@@ -4,7 +4,8 @@ One section `## 1.2.3` per version, `## 1.2.3-beta.1` for a beta. The release us
 
 ## 1.5.0
 
-- Select pages by a rule (**Select pages …** or Ctrl+F): every second page, for example, or all with certain words in the text. **Split before them** makes a new document at each of them in one step
+- Select pages by a rule (arrow beside **Select all** at the top right, or Ctrl+F): every second page, for example, or all with certain words in the text. **Split before them** makes a new document at each of them in one step
+- **Select all** at the top right selects all pages of all documents
 - **Split before each** in the menu of the selection, the same as Ctrl+T
 - Guides, help and tooltips checked against the program: wrong, missing and unnecessary statements corrected, above all about back pages, undo, titles and privacy
 

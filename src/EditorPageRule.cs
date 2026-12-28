@@ -11,7 +11,17 @@ using System.Windows.Threading;
 public partial class Editor
 {
     protected readonly PageRule pageRule = new PageRule(); // stays until the program is closed
-    Button ruleButton;
+    Button allButton;
+    Button ruleButton; // the arrow beside it
+
+    protected ContextMenu RuleMenu(UIElement below)
+    {
+        var menu = Menu(below);
+        var byRule = DocMenuItem(menu, "\uE721", Lang.T("By number or words …"), true, SelectByRule);
+        byRule.InputGestureText = Lang.T("Ctrl+F");
+        byRule.ToolTip = RuleTip();
+        return menu;
+    }
 
     static string RuleTip()
     {

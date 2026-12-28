@@ -33,14 +33,15 @@ Gleicht ein ganzes Dokument einem anderen, Seite für Seite in derselben Reihenf
 | Umschalt+Klick | alle bis dorthin |
 | Klick auf „Dokument 1“ oder Strg+A | ganzes Dokument, nochmal Strg+A = alle Dokumente |
 | Klick auf einen Import in der Leiste | alle Seiten daraus, auch mehrere Importe |
-| „Seiten markieren …“ rechts oben oder Strg+F | nach einer Regel, siehe unten |
+| „Alle markieren“ rechts oben | alle Seiten aller Dokumente |
+| der Pfeil daneben → „Nach Anzahl oder Wörtern …“ oder Strg+F | nach einer Regel, siehe unten |
 | Entf | Auswahl weglassen |
 | Umschalt+Entf | Auswahl ganz löschen |
 | Esc | Auswahl aufheben |
 
 Oben, an der Stelle der übrigen Knöpfe, erscheint dann eine Leiste mit allem, was für die Auswahl geht, zum Beispiel „Drehen“ oder „Eigenes Dokument“. Selteneres wie „In einzelne Dokumente“ steht hinter „⋯“.
 
-„Seiten markieren …“ (Strg+F) findet Seiten von selbst: „Nach Anzahl“, zum Beispiel jede 2. Seite, oder „Nach Wörtern im Text“, zum Beispiel `Rechnungsnummer, Versicher*`. Das gilt für alle offenen Dokumente oder nur für die mit markierten Seiten, gezählt wird in jedem für sich. Weggelassene Seiten zählen mit, leere Rückseiten verschieben also nichts. „Markieren“ wählt die Seiten aus, „Davor trennen“ beginnt gleich bei jeder ein neues Dokument: So ist ein Stapel zweiseitiger Briefe in einem Schritt getrennt.
+„Nach Anzahl oder Wörtern …“ (Strg+F) findet Seiten von selbst: „Nach Anzahl“, zum Beispiel jede 2. Seite, oder „Nach Wörtern im Text“, zum Beispiel `Rechnungsnummer, Versicher*`. Das gilt für alle offenen Dokumente oder nur für die mit markierten Seiten, gezählt wird in jedem für sich. Weggelassene Seiten zählen mit, leere Rückseiten verschieben also nichts. „Markieren“ wählt die Seiten aus, „Davor trennen“ beginnt gleich bei jeder ein neues Dokument: So ist ein Stapel zweiseitiger Briefe in einem Schritt getrennt.
 
 Umsortieren geht durch Ziehen, mit „⋯“ → „Reihenfolge umkehren“ für die Auswahl oder in der großen Ansicht mit „Eine Stelle nach vorn“ und „Eine Stelle nach hinten“. Sobald es weggelassene oder vielleicht doppelte Seiten gibt, erscheint oben ein Filter dafür.
 

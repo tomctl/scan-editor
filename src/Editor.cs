@@ -536,7 +536,7 @@ public partial class Editor : Window
         );
         DocMenuItem(menu, "\uE8C6", Lang.T("Split before each"), true, SplitHere).ToolTip =
             Lang.T("Each of these pages becomes the first page of a new document") + " (" + Lang.T("Ctrl+T") + ")";
-        DocMenuItem(menu, "\uE8B3", Lang.T("Select pages") + " …", true, SelectByRule).ToolTip = RuleTip();
+        DocMenuItem(menu, "\uE721", Lang.T("Select pages") + " …", true, SelectByRule).ToolTip = RuleTip();
         DocMenuItem(menu, "\uE8CB", Lang.T("Reverse order"), Reversible(a), InvertSelection).ToolTip = Lang.T(
             "The selected pages in reverse order, each document on its own"
         );
@@ -933,6 +933,7 @@ public partial class Editor : Window
         clearButton.IsEnabled = free && present;
         bulkButton.IsEnabled = free && !IsScanning && Docs.Any(d => !d.IsSent);
         ruleButton.IsEnabled = bulkButton.IsEnabled;
+        allButton.IsEnabled = free && !IsScanning && present;
         undoButton.IsEnabled = free && workspace.Elapsed.Count > 0;
         redoButton.IsEnabled = free && workspace.TakenBack.Count > 0;
     }
