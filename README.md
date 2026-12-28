@@ -1,6 +1,6 @@
 # <img src="assets/icon.png" width="40" align="top" alt=""> Scan-Editor
 
-**Scan, split and file. Works great with Paperless-ngx.**
+**Scan stacks of paper, split them into documents and file them. Works great with Paperless-ngx.**
 
 [![Version](https://img.shields.io/github/v/release/tomctl/scan-editor?sort=semver&label=Version)](https://github.com/tomctl/scan-editor/releases)
 [![Checks](https://github.com/tomctl/scan-editor/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/tomctl/scan-editor/actions/workflows/check.yml)
@@ -10,48 +10,74 @@
 
 **English** · [Deutsch](README.de.md)
 
-Scan stacks of paper, split them into documents and send them straight to [Paperless-ngx](https://github.com/paperless-ngx/paperless-ngx). A small Windows program, no installation. Saving as PDF works without Paperless, too.
+Many printers with a document feeder only scan one side of the sheet and turn the whole stack into a single file. Scan-Editor sorts in the back pages by itself. You split the stack into documents on screen, check the suggested names, dates and tags, and send everything to [Paperless-ngx](https://github.com/paperless-ngx/paperless-ngx). Or you save PDFs, without any Paperless.
 
-The program is available in English and German. It follows the language of Windows; choose another one under **Settings** → **General** → **Language**. Name, date and tags are suggested for letters in both languages; with other languages you fill them in yourself.
+A small program for Windows, no installation, in English and German.
 
-**[⬇ Download](https://github.com/tomctl/scan-editor/releases/latest)** · [Report a problem](https://github.com/tomctl/scan-editor/issues/new/choose) · [What is new?](CHANGELOG.md)
-
-> Keep the paper until you have checked the documents in Paperless.
+**[⬇ Download](https://github.com/tomctl/scan-editor/releases/latest)** · [Guides](#guides) · [Report a problem](https://github.com/tomctl/scan-editor/issues/new/choose) · [What is new?](CHANGELOG.md)
 
 ![Two separate documents with suggested name, date, correspondent, type and tags](assets/en/editor.png)
 
-## What for?
+## What it does
 
-Many printers with a document feeder only scan one side of the sheet and turn the whole stack into a single file. Scan-Editor merges front and back pages, and you split the stack into documents on screen before anything ends up in Paperless.
+**Scan**
+- Front and back pages, even with a single-sided feeder, or single pages from the glass
+- Blank pages are left out, crooked ones straightened, upside-down ones turned
+- A note if a page is there twice or you forgot to turn the stack over
+- Open existing PDFs, append them, or mix two of them into front and back pages
 
-- **Scan:** both sides, even with a single-sided feeder, or single pages from the glass. Blank pages from the feeder do not go into the PDF, crooked ones are straightened, upside-down ones turned
-- **Edit:** split, merge, move, rotate, leave out or rescan pages, also many at once. Open existing PDFs, or mix two PDFs into front and back pages
-- **Rename in bulk:** change name, title, date, correspondent, type and tags of many documents at once, with placeholders and a preview
-- **Send:** in the background, with a log and a question if Paperless already has the document. Continues after a short outage or a restart
-- **Private:** name, date and tags are suggested by reading the text on your own PC only
+**Sort and split**
+- Drag pages to the right place with the mouse, also into another document and several at once
+- Split with ✂ between two pages, or many at once: for example before every 2nd page or before certain words
+- Rotate, leave out, join, rescan a bad page, or insert something anywhere
+- Almost everything can be undone, and open pages even survive a crash
 
-## Requirements
+**Fill in**
+- Name, date, correspondent, type and tags are suggested, also by your own patterns and rules
+- Rename many documents at once, with placeholders, running numbers and a preview
+- A list view for large archives, shortcuts for all frequent steps
 
-- Windows 10 or 11, for suggestions with text recognition for the language of your letters
-- A network scanner with eSCL (also called "AirScan" or "AirPrint scan"). Tested with an HP; devices of other makers have only been simulated so far. Existing PDFs can be edited without a scanner
-- For sending: Paperless-ngx, tested with 3.6, 2.20 and 2.10
+**File**
+- Send to Paperless in the background while you go on working. If a document is already there, the program asks
+- After an outage or a restart it continues on its own, a log shows what was sent and when
+- Several Paperless servers to switch between
+- Or save as PDF, without any Paperless
+
+**Private:** the text is only read on your own PC.
 
 ## Quick start
 
-1. Download `Scan-Editor.exe` and start it. Windows may warn about an unknown publisher, because the program is [not signed yet](https://github.com/tomctl/scan-editor/issues/2): **More info** → **Run anyway**.
-2. Put the stack into the feeder and click **Scan feeder**. If there are back pages: turn the whole stack over and click **Scan back pages**. Or open PDFs you already have.
-3. Click ✂ between pages to split them into documents, and check the suggestions.
-4. Click **Send to Paperless**, or **Save** for PDFs. To send, [connect your Paperless](docs/paperless.md#connect-paperless) once.
+1. [Download](https://github.com/tomctl/scan-editor/releases/latest) `Scan-Editor.exe` and start it. Windows may warn you because the program is [not signed yet](https://github.com/tomctl/scan-editor/issues/2): **More info** → **Run anyway**.
+2. Put the stack into the feeder and click **Scan feeder**. If there are back pages: turn the whole stack over and click **Scan back pages**.
+3. Click ✂ between pages to split them, and check the suggestions.
+4. Click **Send to Paperless** ([connect](docs/paperless.md#connect-paperless) it once before) or **Save** for PDFs.
+
+No scanner at hand? **Open PDF** lets you try everything.
+
+## Requirements
+
+- Windows 10 or 11
+- For scanning: a printer or scanner **in your network** (Wi-Fi or cable) that can scan with AirPrint, also called "eSCL" or "AirScan". Many all-in-one printers can: [Does my printer work?](docs/scanning.md#does-my-printer-work)
+- Devices connected only by USB do not work directly. But you can open and edit the PDFs you scan with them
+- For sending: Paperless-ngx, tested with 3.6, 2.20 and 2.10
+
+## Good to know
+
+- **Keep the paper** until you have checked the documents in Paperless.
+- **Scanners:** the only real device tested so far is an HP. Other makers, and scanning both sides in one pass, have only been simulated so far. [Tell us](https://github.com/tomctl/scan-editor/issues/new?template=feedback.yml) how it works for you.
+- **Existing PDFs** are turned into images (300 dpi) when you open them. Selectable text is lost, Paperless reads it again.
+- **Suggestions** work for English and German letters. Windows needs the text recognition for that language.
 
 ## Guides
 
-| | |
+| Guide | Content |
 |---|---|
-| [Scanning](docs/scanning.md) | feeder, back pages, glass, opening PDFs |
-| [Editing](docs/editing.md) | splitting, many documents at once, placeholders, suggestions, list, shortcuts |
-| [Paperless](docs/paperless.md) | connecting, permissions, several servers, outbox, saving, language, reset |
-| [Updates](docs/updates.md) | updating, trying a beta, going back |
-| [Development](docs/development.md) | building, tests, releases, what each file is for |
+| [Scanning](docs/scanning.md) | does my printer work? Feeder, back pages, glass, opening PDFs |
+| [Editing](docs/editing.md) | splitting, selecting and changing pages, shortcuts |
+| [Many documents](docs/many.md) | large archives, list, names by pattern, your own suggestions |
+| [Paperless](docs/paperless.md) | connecting, sending, saving, outbox, language, reset |
+| [Updates](docs/updates.md) | updating, trying a beta |
+| [Development](docs/development.md) | building, tests, releases |
 
 ## Contributing
 
@@ -59,7 +85,7 @@ Ideas, problem reports, translations and code are welcome, see [Contributing](CO
 
 ## Privacy
 
-Your documents stay on your PC and only go to the Paperless you enter. Details: [Privacy](docs/privacy.md), also in the program under **Settings** → **Info**.
+Your documents stay on your PC and only go to the Paperless you enter. Details: [Privacy](docs/privacy.md).
 
 ## License
 

@@ -1,12 +1,13 @@
 # Paperless, Speichern und Einstellungen
 
-[← Startseite](../README.de.md) · [Scannen](scanning.de.md) · [Bearbeiten](editing.de.md) · **Paperless** · [Updates](updates.de.md)
+[← Startseite](../README.de.md) · [Scannen](scanning.de.md) · [Bearbeiten](editing.de.md) · [Viele Dokumente](many.de.md) · **Paperless** · [Updates](updates.de.md)
 
 [English](paperless.md) · **Deutsch**
 
 - [Paperless verbinden](#paperless-verbinden)
 - [Mehrere Paperless](#mehrere-paperless)
 - [Senden oder speichern](#senden-oder-speichern)
+- [Postausgang](#postausgang)
 - [Sprache](#sprache)
 - [Zurücksetzen](#zurücksetzen)
 - [Fehlerbericht](#fehlerbericht)
@@ -32,13 +33,26 @@ Was im Postausgang wartet, geht immer an das Paperless, an das du es gesendet ha
 
 ## Senden oder speichern
 
-Der kleine Pfeil neben „Speichern“ zeigt die letzten Ordner und „Anderer Ordner …“. Der gewählte bleibt, bis du einen anderen nimmst. Fehlt der Ordner, zum Beispiel ein USB-Stick, fragt der Editor nach einem anderen, und nichts geht verloren.
+**Alles auf einmal:** „An Paperless senden“ oder „Speichern“ oben. Danach ist das Fenster leer und bereit für den nächsten Stapel. „Rückgängig“ holt die Dokumente zurück, schon Gesendetes bleibt gesendet.
 
-Danach ist das Fenster leer und bereit für den nächsten Stapel. „Rückgängig“ holt die Dokumente ins Fenster zurück. Schon Gesendetes bleibt gesendet.
+**Einzeln, während du am Rest weiterarbeitest:**
 
-Bei großen Stapeln schickst du fertige Dokumente schon einzeln los und arbeitest am Rest weiter: „Senden“ rechts am Dokument (in der Liste das Symbol am Ende der Zeile) oder Strg+Enter, das springt gleich zum nächsten. Einzelne fertige Dokumente kannst du auch senden, während noch ein PDF lädt. Mehrere auf einmal: Seiten darin markieren, dann oben „⋯“ → „Dokumente senden“. Ist „Speichern“ der große Knopf oder kein Paperless eingerichtet, wird stattdessen gespeichert. Hinter „⋯“ daneben oder mit der rechten Maustaste, auch in der Liste: dieses eine Dokument anders ablegen („Als PDF speichern“), neu auslesen oder löschen.
+- „Senden“ rechts am Dokument, in der Liste das Symbol am Ende der Zeile.
+- Strg+Enter sendet das aktuelle und springt zum nächsten.
+- Mehrere: Seiten darin markieren, dann oben „⋯“ → „Dokumente senden“.
+- Einmal anders ablegen: „⋯“ am Dokument → „Als PDF speichern“.
 
-Gesendet wird im Hintergrund. Was noch unterwegs ist oder deine Hilfe braucht, steht unten rechts im Postausgang. Schließt du den Editor oder ist Paperless nicht erreichbar, geht es später von selbst weiter. Nach mehreren Fehlern hintereinander oder bei ungültigem Token wartet er auf dich. „Protokoll öffnen“ (dort oder unter „Einstellungen“ → „Paperless“) zeigt jeden Schritt als Tabelle.
+Ist „Speichern“ der große Knopf oder kein Paperless eingerichtet, wird hier gespeichert statt gesendet.
+
+**Ordner für PDFs:** Der kleine Pfeil neben „Speichern“ zeigt die letzten Ordner und „Anderer Ordner …“. Der gewählte bleibt. Fehlt er, zum Beispiel ein USB-Stick, fragt der Editor nach einem anderen, und nichts geht verloren.
+
+## Postausgang
+
+Gesendet wird im Hintergrund. Was noch unterwegs ist oder deine Hilfe braucht, steht unten rechts im Postausgang.
+
+Schließt du den Editor oder ist Paperless nicht erreichbar, geht es später von selbst weiter. Nach mehreren Fehlern hintereinander oder bei ungültigem Token wartet er auf dich.
+
+„Protokoll öffnen“ (dort oder unter „Einstellungen“ → „Paperless“) zeigt jeden Schritt als Tabelle.
 
 ## Sprache
 

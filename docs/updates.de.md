@@ -1,6 +1,6 @@
 # Updates
 
-[← Startseite](../README.de.md) · [Scannen](scanning.de.md) · [Bearbeiten](editing.de.md) · [Paperless](paperless.de.md) · **Updates**
+[← Startseite](../README.de.md) · [Scannen](scanning.de.md) · [Bearbeiten](editing.de.md) · [Viele Dokumente](many.de.md) · [Paperless](paperless.de.md) · **Updates**
 
 [English](updates.md) · **Deutsch**
 
@@ -13,7 +13,7 @@ Klick unten auf die Version, zum Beispiel „v1.0.0“ (oder „Einstellungen“
 
 Das Programm sucht einmal am Tag und sagt Bescheid, eingesetzt wird nichts ohne deinen Klick. Ändern unter „Einstellungen“ → „Updates“:
 
-| Neue Versionen | |
+| Neue Versionen | Bedeutung |
 |---|---|
 | Nur suchen, wenn ich es anklicke | sonst keine Anfrage ins Internet |
 | Einmal am Tag suchen und Bescheid sagen | Standard, Hinweis unten mit „Jetzt aktualisieren“ |
@@ -24,8 +24,6 @@ Während gescannt, geladen oder gesendet wird, wird nichts heruntergeladen oder 
 **Startet die neue Version nicht?** Beendet sie sich gleich nach dem Start, kommt die vorherige von selbst zurück, nach einem automatischen Update beim dritten Versuch. Startet sie gar nicht oder hängt sie, doppelklicke daneben `Scan-Editor (vorherige Version).exe`. Fehler, die erst beim Arbeiten auffallen, erkennt das Programm nicht.
 
 **Sicherheit:** Geladen wird nur über https aus den Releases dieses Projekts, und die SHA-256-Prüfsumme muss stimmen. Sie liegt im selben Release: Das schützt vor Fehlern beim Laden, nicht davor, dass jemand das GitHub-Konto übernimmt. Dagegen hilft erst eine Signatur, die ist geplant.
-
-Auch der Weg zurück zu einer Version mit nur einem Paperless geht: Sie kennt die erste Verbindung, was für andere wartet, bleibt liegen.
 
 **Prüfen, woher eine Datei kommt:** GitHub bestätigt zu jeder `Scan-Editor.exe`, dass sie aus dem Quelltext dieses Projekts gebaut wurde. Mit der [GitHub CLI](https://cli.github.com):
 

@@ -131,6 +131,7 @@ partial class T
             fresh.Language = File.ReadAllText(o + @"\language.txt");
             Apply(fresh);
             ChangeLanguage();
+            versionButton.Content = "v1.0.0"; // self-built is 0.0.0
             status.Text = Lang.T("Ready.");
             Func<string[], SortedDictionary<string, int>> l = n => new SortedDictionary<string, int>(
                 n.ToDictionary(x => x, x => 1),
@@ -164,6 +165,11 @@ partial class T
                 await Task.Delay(20);
             Picture(this, o, "backs");
             await t;
+            var rule = PageRuleWindow();
+            Show(rule);
+            rule.UpdateLayout();
+            Picture(rule, o, "select");
+            rule.Close();
             Split(Docs[0].Pages[2]);
             Split(Docs[1].Pages[2]);
             await WaitFor(() => Docs.All(d => d.Pages.All(s => s.Omitted || s.Content != null)));

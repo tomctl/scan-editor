@@ -1,6 +1,6 @@
 # Updates
 
-[← Start page](../README.md) · [Scanning](scanning.md) · [Editing](editing.md) · [Paperless](paperless.md) · **Updates**
+[← Start page](../README.md) · [Scanning](scanning.md) · [Editing](editing.md) · [Many documents](many.md) · [Paperless](paperless.md) · **Updates**
 
 **English** · [Deutsch](updates.de.md)
 
@@ -24,8 +24,6 @@ While scanning, loading or sending, nothing is downloaded or installed. If it do
 **The new version does not start?** If it closes right after starting, the previous one comes back by itself, after an automatic update on the third attempt. If it does not start at all or hangs, double-click `Scan-Editor (vorherige Version).exe` next to it. Bugs that only show up while working are not detected.
 
 **Security:** Downloads come only via https from the releases of this project, and the SHA-256 checksum must match. It is part of the same release: this protects against download errors, not against somebody taking over the GitHub account. Only a signature helps there, it is planned.
-
-Going back to a version with only one Paperless works, too: it knows the first connection, what waits for others stays where it is.
 
 **Check where a file comes from:** GitHub confirms for every `Scan-Editor.exe` that it was built from the source code of this project. With the [GitHub CLI](https://cli.github.com):
 

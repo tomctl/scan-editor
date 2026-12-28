@@ -1,12 +1,13 @@
 # Paperless, saving and settings
 
-[← Start page](../README.md) · [Scanning](scanning.md) · [Editing](editing.md) · **Paperless** · [Updates](updates.md)
+[← Start page](../README.md) · [Scanning](scanning.md) · [Editing](editing.md) · [Many documents](many.md) · **Paperless** · [Updates](updates.md)
 
 **English** · [Deutsch](paperless.de.md)
 
 - [Connect Paperless](#connect-paperless)
 - [Several Paperless servers](#several-paperless-servers)
 - [Send or save](#send-or-save)
+- [Outbox](#outbox)
 - [Language](#language)
 - [Reset](#reset)
 - [Error report](#error-report)
@@ -32,13 +33,26 @@ Documents waiting in the outbox always go to the Paperless you sent them to, eve
 
 ## Send or save
 
-The small arrow next to **Save** shows the last folders and **Another folder …**. The chosen one stays until you pick another. If the folder is missing, for example a USB stick, the editor asks for another one and nothing is lost.
+**Everything at once:** **Send to Paperless** or **Save** at the top. The window is empty afterwards and ready for the next stack. **Undo** brings the documents back, what was sent stays sent.
 
-The window is empty afterwards and ready for the next stack. **Undo** brings the documents back into the window. What was sent stays sent.
+**One by one, while you go on with the rest:**
 
-With large stacks you can send finished documents one by one and go on with the rest: **Send** at the document (the arrow in the list), or Ctrl+Enter, which also jumps to the next one. You can send single finished documents even while a PDF is still loading. For several at once, select pages in them and click **⋯** → **Send documents** at the top. Without Paperless, or if saving is your main button, the document is saved as PDF instead. With **⋯** next to it or a right click, also in the list, you can file just this document the other way (**Save as PDF**), read it again or delete it.
+- **Send** at the document, in the list the arrow at the end of the row.
+- Ctrl+Enter sends the current one and jumps to the next.
+- Several: select pages in them, then **⋯** → **Send documents** at the top.
+- File one differently: **⋯** at the document → **Save as PDF**.
 
-Sending runs in the background. Whatever is still on its way or needs your help is in the outbox at the bottom right. If you close the editor or Paperless cannot be reached, it continues later on its own. After several errors in a row or with an invalid token it waits for you. **Open log** (there or under **Settings** → **Paperless**) shows every step as a table.
+Without Paperless, or if **Save** is the big button, these save instead of sending.
+
+**Folder for PDFs:** The small arrow next to **Save** shows the last folders and **Another folder …**. The chosen one stays. If it is missing, for example a USB stick, the editor asks for another one and nothing is lost.
+
+## Outbox
+
+Sending runs in the background. Whatever is still on its way or needs your help is in the outbox at the bottom right.
+
+If you close the editor or Paperless cannot be reached, it continues later on its own. After several errors in a row or with an invalid token it waits for you.
+
+**Open log** (there or under **Settings** → **Paperless**) shows every step as a table.
 
 ## Language
 

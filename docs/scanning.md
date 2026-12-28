@@ -1,12 +1,43 @@
 # Scanning and opening PDFs
 
-[← Start page](../README.md) · **Scanning** · [Editing](editing.md) · [Paperless](paperless.md) · [Updates](updates.md)
+[← Start page](../README.md) · **Scanning** · [Editing](editing.md) · [Many documents](many.md) · [Paperless](paperless.md) · [Updates](updates.md)
 
 **English** · [Deutsch](scanning.de.md)
 
+- [Does my printer work?](#does-my-printer-work)
 - [Scan the feeder](#scan-the-feeder)
 - [Back pages](#back-pages)
 - [Open PDFs](#open-pdfs)
+- [Quality](#quality)
+
+## Does my printer work?
+
+The quickest way: just try it. The program needs no installation. **Settings** → **Scanning** lists every device it finds.
+
+**What it must be able to do:**
+
+- It is in the same network as your PC, by Wi-Fi or cable.
+- It can scan over the network with the protocol **eSCL**. The data sheet often calls it "AirPrint" (also for scanning), "AirScan" or "Mopria".
+
+**Check it yourself:** open `http://<IP address of the printer>/eSCL/ScannerCapabilities` in the browser. If a page full of technical details appears, it speaks eSCL. Some devices use another address for it, so an error message does not prove anything.
+
+| Maker | State |
+|---|---|
+| HP | tested with a real device |
+| Brother, Epson, Ricoh, Xerox | peculiarities of some devices are taken into account, only simulated so far |
+| Canon, Kyocera, Lexmark, OKI, Pantum, Sharp and others | some models have eSCL, not tested here yet |
+
+It depends on the model, not only on the maker. The Linux project sane-airscan keeps a long [list of single models](https://github.com/alexpevzner/sane-airscan#compatibility), look at the column "eSCL mode".
+
+**It is not found?**
+
+- Is it on, in the same network, and is a VPN on the PC off?
+- On some devices, for example from Canon, scanning with AirPrint must first be switched on at the printer's own web page.
+- Enter its IP address under **Settings** → **Scanning**.
+
+**It cannot do it, or is only connected by USB?** Scan to a PDF with the maker's program and [open it here](#open-pdfs). Sorting, splitting and sending work just the same.
+
+[Tell us](https://github.com/tomctl/scan-editor/issues/new?template=feedback.yml) whether yours works. It helps everybody with the same device.
 
 ## Scan the feeder
 
@@ -16,7 +47,7 @@ Put the stack into the feeder and click **Scan feeder**. Single-sided mail is do
 
 The editor asks the scanner what it can do and only shows the buttons that fit:
 
-| Scanner | |
+| Scanner | Buttons |
 |---|---|
 | Feeder, one side | **Scan feeder**, then **Scan back pages** if there are any |
 | Feeder, both sides in one pass | **Scan feeder** gets front and back pages, blank ones do not go into the PDF. Switch it off: **Settings** → **Scanning** → **Scan both sides** |
@@ -42,8 +73,24 @@ Forgot to turn it over? The editor usually notices from the text when the front 
 
 ## Open PDFs
 
-Every PDF you open becomes its own document. If the last stack has no back pages yet, the editor asks about a single PDF whether it contains them. Blank pages do not go into the new PDF here either. **Join with document 1** at the document appends it; if the page count matches, a menu also offers **Sort in as back pages**. Both already work while the PDF is loading, and one undo takes them back. In the list, use the right-click menu. You can also drag a PDF onto a document or a row in the list: the target is marked in blue and the pages go to its end. Dropped anywhere else, for example on the buttons at the top, it becomes its own document. Ctrl+H appends several PDFs you just opened at once.
+Click **Open PDF** or drag PDFs into the window. Each one becomes its own document, blank pages do not go into the new PDF.
 
-**Already scanned to a PDF?** A PDF with all front pages first, then all back pages: **⋯** at the document, then **Sort in back pages**. The PDF must not be split yet and needs an even number of pages (at least 4). This also works with two imports of the same length: click both at the top right, then **⋯** at the top; the first one is the front pages. **Reverse back pages** in the same place reverses the back pages, undo restores the old order.
+Existing PDFs are turned into images (300 dpi). Selectable text is lost, Paperless reads it again.
 
-The scanner's images go into the PDF unchanged. Only straightened or rotated pages are saved again. Pages of existing PDFs are turned into images (300 dpi). Selectable text is lost, Paperless reads it again.
+**Does a PDF belong to another document?**
+
+- To the one before: **Join with document 1** at the document. If the page count matches, a menu also offers **Sort in as back pages**.
+- To a certain one: drag the PDF onto it. The target turns blue and the pages go to its end.
+- Several you just opened at once: Ctrl+H.
+
+This already works while loading, and one **Undo** takes it back. In the list, use the right-click menu. If the last stack has no back pages yet, the editor asks about a single PDF whether it contains them.
+
+**Front and back pages already scanned, but not sorted?**
+
+- All in one PDF, first all fronts, then all backs: **⋯** at the document → **Sort in back pages**. It must not be split yet and needs an even number of pages (at least 4).
+- Two PDFs with the same number of pages: click both imports at the top right, then **⋯** at the top → **Sort in back pages**. The first one is the front pages.
+- The wrong way round? **Reverse back pages** in the same place.
+
+## Quality
+
+The scanner's images go into the PDF unchanged. Only straightened or rotated pages are saved again.

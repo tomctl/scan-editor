@@ -1,12 +1,43 @@
 # Scannen und PDFs öffnen
 
-[← Startseite](../README.de.md) · **Scannen** · [Bearbeiten](editing.de.md) · [Paperless](paperless.de.md) · [Updates](updates.de.md)
+[← Startseite](../README.de.md) · **Scannen** · [Bearbeiten](editing.de.md) · [Viele Dokumente](many.de.md) · [Paperless](paperless.de.md) · [Updates](updates.de.md)
 
 [English](scanning.md) · **Deutsch**
 
+- [Geht mein Drucker?](#geht-mein-drucker)
 - [Einzug scannen](#einzug-scannen)
 - [Rückseiten](#rückseiten)
 - [PDFs öffnen](#pdfs-öffnen)
+- [Qualität](#qualität)
+
+## Geht mein Drucker?
+
+Am schnellsten: einfach ausprobieren. Das Programm braucht keine Installation. Unter „Einstellungen“ → „Scannen“ stehen alle Geräte, die es findet.
+
+**Das muss er können:**
+
+- Er hängt im selben Netzwerk wie dein PC, per WLAN oder Kabel.
+- Er kann über das Netzwerk scannen, nach dem Verfahren **eSCL**. Im Datenblatt steht dafür oft „AirPrint“ (auch fürs Scannen), „AirScan“ oder „Mopria“.
+
+**Selbst nachsehen:** `http://<IP-Adresse des Druckers>/eSCL/ScannerCapabilities` im Browser öffnen. Kommt eine Seite voller technischer Angaben, spricht er eSCL. Manche Geräte benutzen dafür eine andere Adresse, dann sagt eine Fehlermeldung noch nichts.
+
+| Hersteller | Stand |
+|---|---|
+| HP | mit einem echten Gerät getestet |
+| Brother, Epson, Ricoh, Xerox | Besonderheiten einzelner Geräte sind eingebaut, bisher nur simuliert |
+| Canon, Kyocera, Lexmark, OKI, Pantum, Sharp und andere | einzelne Modelle können eSCL, hier noch nicht getestet |
+
+Es kommt auf das Modell an, nicht nur auf den Hersteller. Eine lange [Liste einzelner Modelle](https://github.com/alexpevzner/sane-airscan#compatibility) führt das Linux-Projekt sane-airscan, dort zählt die Spalte „eSCL mode“.
+
+**Er wird nicht gefunden?**
+
+- Ist er an, im selben Netz, und ist ein VPN am PC aus?
+- Bei manchen Geräten, zum Beispiel von Canon, muss das Scannen per AirPrint erst auf der Webseite des Druckers eingeschaltet werden.
+- Seine IP-Adresse unter „Einstellungen“ → „Scannen“ eintragen.
+
+**Er kann es nicht oder hängt nur am USB-Kabel?** Scanne mit dem Programm des Herstellers in ein PDF und [öffne es hier](#pdfs-öffnen). Sortieren, trennen und senden geht genauso.
+
+[Sag gern Bescheid](https://github.com/tomctl/scan-editor/issues/new?template=feedback.yml), ob deiner klappt. Das hilft allen mit demselben Gerät.
 
 ## Einzug scannen
 
@@ -16,7 +47,7 @@ Stapel in den Einzug legen und „Einzug scannen“ anklicken. Einseitige Post i
 
 Der Editor fragt den Scanner, was er kann, und zeigt nur die passenden Knöpfe:
 
-| Scanner | |
+| Scanner | Knöpfe |
 |---|---|
 | Einzug, eine Seite | „Einzug scannen“, danach bei Bedarf „Rückseiten scannen“ |
 | Einzug, beide Seiten in einem Durchgang | „Einzug scannen“ holt Vorder- und Rückseiten, leere kommen nicht ins PDF. Abschalten: „Einstellungen“ → „Scannen“ → „Beide Seiten scannen“ |
@@ -42,10 +73,24 @@ Umdrehen vergessen? Der Editor merkt es meist am Text, wenn nochmal die Vorderse
 
 ## PDFs öffnen
 
-Jedes geöffnete PDF wird ein eigenes Dokument, auch wenn du mehrere auf einmal öffnest. Fehlen beim letzten Stapel noch die Rückseiten, fragt der Editor bei einem einzelnen PDF, ob es die Rückseiten sind. Leere Seiten kommen auch hier nicht ins neue PDF. Gehört es zum Dokument davor, klickst du dort auf „Mit Dokument 1 verbinden“. Könnten es die Rückseiten dazu sein (gleich viele Seiten), fragt ein Menü: „Hinten anhängen“ oder „Als Rückseiten einsortieren“. Das geht schon, während es noch lädt, und mit einem „Rückgängig“ zurück. In der Liste steht dasselbe im Menü der rechten Maustaste. Strg+H hängt mehrere gerade geöffnete PDFs auf einmal an.
+„PDF öffnen“ anklicken oder PDFs ins Fenster ziehen. Jedes wird ein eigenes Dokument, leere Seiten kommen nicht ins neue PDF.
 
-Du kannst ein PDF auch auf ein Dokument oder eine Zeile der Liste ziehen: Das Ziel wird blau markiert, die Seiten kommen dort ans Ende. Daneben fallen gelassen, zum Beispiel oben auf die Knöpfe, wird es ein eigenes Dokument.
+Vorhandene PDFs werden dabei zu Bildern (300 dpi). Markierbarer Text geht verloren, Paperless liest ihn beim Einlesen neu.
 
-**Schon als PDF da?** Sind darin erst alle Vorder-, dann alle Rückseiten: am Dokument „⋯“ → „Rückseiten einsortieren“. Das PDF muss noch ungetrennt sein und eine gerade Seitenzahl haben (mindestens 4). Dasselbe geht mit zwei Importen, die gleich viele Seiten haben: rechts oben beide anklicken, dann oben „⋯“ → „Rückseiten einsortieren“, der erste sind die Vorderseiten. „Rückseiten umdrehen“ an derselben Stelle ordnet sie andersherum zu, „Rückgängig“ stellt die alte Reihenfolge wieder her.
+**Gehört ein PDF zu einem anderen Dokument?**
 
-Die Bilder des Scanners kommen unverändert ins PDF. Nur begradigte oder gedrehte Seiten werden neu gespeichert. Beim Öffnen vorhandener PDFs werden die Seiten zu Bildern (300 dpi), markierbarer Text geht dabei verloren. Paperless liest ihn beim Einlesen neu.
+- An das Dokument davor: dort „Mit Dokument 1 verbinden“. Hat es gleich viele Seiten, fragt ein Menü: „Hinten anhängen“ oder „Als Rückseiten einsortieren“.
+- An ein bestimmtes: das PDF darauf ziehen. Das Ziel wird blau, die Seiten kommen ans Ende.
+- Mehrere gerade geöffnete auf einmal: Strg+H.
+
+Das geht schon, während noch geladen wird, und mit einem „Rückgängig“ zurück. In der Liste steht es im Menü der rechten Maustaste. Fehlen beim letzten Stapel noch die Rückseiten, fragt der Editor bei einem einzelnen PDF, ob es die Rückseiten sind.
+
+**Sind Vorder- und Rückseiten schon gescannt, aber nicht sortiert?**
+
+- Alles in einem PDF, erst alle Vorder-, dann alle Rückseiten: „⋯“ am Dokument → „Rückseiten einsortieren“. Es muss noch ungetrennt sein und eine gerade Seitenzahl haben (mindestens 4).
+- Zwei PDFs mit gleich vielen Seiten: rechts oben beide Importe anklicken, dann oben „⋯“ → „Rückseiten einsortieren“. Der erste sind die Vorderseiten.
+- Falsch herum? „Rückseiten umdrehen“ an derselben Stelle.
+
+## Qualität
+
+Die Bilder des Scanners kommen unverändert ins PDF. Nur begradigte oder gedrehte Seiten werden neu gespeichert.

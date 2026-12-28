@@ -57,7 +57,8 @@ Tests pass, `CHANGELOG.md` is updated, the guides are right in English and Germa
 | Changed | Guide |
 |---|---|
 | Scanning, back pages, opening PDFs | `docs/scanning` |
-| Pages, documents, list, Edit many, suggestions, keys | `docs/editing` |
+| Pages, splitting, selecting, keys | `docs/editing` |
+| List, Edit many, placeholders, suggestions, large archives | `docs/many` |
 | Connections, sending, outbox, saving, language, reset | `docs/paperless` |
 | Updates, betas | `docs/updates` |
 | Files, build, tests, release | `docs/development.md` (English only) |
