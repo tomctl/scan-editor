@@ -57,7 +57,16 @@ class FakeScanner
                 {
                     Answer(c);
                 }
-                catch { }
+                catch (Exception e)
+                {
+                    // Without an answer the editor would wait 90 seconds, and nobody would know why
+                    Console.WriteLine("  fake scanner: " + c.Request.Url.AbsolutePath + " " + e);
+                    try
+                    {
+                        c.Response.Abort();
+                    }
+                    catch (Exception) { }
+                }
             }
         })
         {

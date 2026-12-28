@@ -40,6 +40,8 @@ class FakePaperless
     public volatile bool Omitted; // 503 to everything
     public volatile string Wrong; // it rejects documents whose title starts like this
     public volatile int Swallow; // accept this many uploads, but do not answer any more
+    public volatile int Reading = 2; // this many times the task of a new document reports "in progress"
+    public volatile int Asked; // questions about tasks
     public volatile bool Hanging; // does not answer
     public string Token = "geheim";
     public string Title; // own name of this Paperless
@@ -178,7 +180,7 @@ class FakePaperless
                         Correspondent = k,
                         FilePath = title + ".pdf",
                         Task = Guid.NewGuid().ToString(),
-                        Pending = 2,
+                        Pending = Reading,
                     };
                     using (var sha = SHA256.Create())
                         d.Checksum = BitConverter
@@ -197,6 +199,7 @@ class FakePaperless
             }
             else if (path == "tasks")
             {
+                Asked++;
                 var matches = Documents
                     .Where(d => q["task_id"] != null ? d.Task == q["task_id"] : d.Pending > 0 && q["status"] == "started")
                     .ToArray();
@@ -297,6 +300,25 @@ partial class T
             string folder = o + @"\ausgang-a";
             var p = NewOutbox(folder, at.Url, tok);
             Func<int> files = () => Directory.GetFiles(folder, "*.json").Length + Directory.GetFiles(folder, "*.pdf").Length;
+
+            // Paperless takes long to read: the uploads do not wait for that
+            at.Reading = 1000000;
+            ItemCount(p, "langsam", 30);
+            Func<int> reads = () => p.All().Count(x => x.Stand == OutboxItem.Reading);
+            Ok("uploads do not wait until Paperless has read them", await Until(() => reads() == 30), reads());
+            Ok("  hardly asks meanwhile", at.Asked <= 20, at.Asked);
+            lock (at.Documents)
+                foreach (var d in at.Documents)
+                    d.Pending = 0;
+            at.Reading = 2;
+            Ok(
+                "  afterwards all are done, exactly once",
+                await Until(() => p.All().All(x => x.Stand == OutboxItem.Finished)) && ExactlyOnce(at, "langsam", 30),
+                p.All().Count(x => x.Stand == OutboxItem.Finished)
+            );
+            p.HideFinished();
+            lock (at.Documents)
+                at.Documents.Clear();
 
             var clock = Stopwatch.StartNew();
             int many = Many(200, 40);

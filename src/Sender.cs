@@ -11,7 +11,8 @@ using System.Web.Script.Serialization;
 
 public class Sender
 {
-    const int ParallelAtPaperless = 10;
+    const int ParallelAtPaperless = 100; // Paperless queues them itself
+    const int ChecksAtOnce = 10;
     const int ErrorsUntilPause = 5;
 
     public readonly string Connection; // id, see Connection.Id
@@ -35,6 +36,8 @@ public class Sender
     volatile string problem;
     DateTime next = DateTime.MinValue;
     DateTime nextReadIn = DateTime.MinValue;
+    DateTime nextCheck = DateTime.MinValue;
+    readonly Dictionary<string, DateTime> checkedAt = new Dictionary<string, DateTime>();
     int pauses;
     int errorsInRow;
 
@@ -478,16 +481,42 @@ public class Sender
             Running();
         }
         bool doneActions = false;
-        foreach (var s in pending.Where(x => x.Stand == OutboxItem.Reading))
-            doneActions |= Check(s);
+        // Uploading comes first, in between only ask now and then what has become of the others
+        if (Turn(pending) == null || DateTime.UtcNow >= nextCheck)
+        {
+            foreach (var s in LongestUnchecked(pending))
+            {
+                checkedAt[s.Id] = DateTime.UtcNow;
+                doneActions |= Check(s);
+            }
+            nextCheck = DateTime.UtcNow.AddSeconds(5);
+        }
         Running();
-        var turn =
-            pending.FirstOrDefault(x => x.Stand == OutboxItem.Loading)
-            ?? pending.FirstOrDefault(x => x.Stand == OutboxItem.Waiting && !SameOnTheWay(x, pending));
-        if (turn == null || end || pending.Count(x => x.Stand == OutboxItem.Reading) >= ParallelAtPaperless)
+        var turn = Turn(pending);
+        if (turn == null || end)
             return doneActions;
         Upload(turn);
         return true;
+    }
+
+    // The next one to upload, null = none right now
+    static OutboxItem Turn(OutboxItem[] pending)
+    {
+        if (pending.Count(x => x.Stand == OutboxItem.Reading) >= ParallelAtPaperless)
+            return null;
+        return pending.FirstOrDefault(x => x.Stand == OutboxItem.Loading)
+            ?? pending.FirstOrDefault(x => x.Stand == OutboxItem.Waiting && !SameOnTheWay(x, pending));
+    }
+
+    // Only a few at a time, so many of them neither hold up the uploads nor burden Paperless
+    OutboxItem[] LongestUnchecked(OutboxItem[] pending)
+    {
+        DateTime at;
+        return pending
+            .Where(x => x.Stand == OutboxItem.Reading)
+            .OrderBy(x => checkedAt.TryGetValue(x.Id, out at) ? at : DateTime.MinValue)
+            .Take(ChecksAtOnce)
+            .ToArray();
     }
 
     // Paperless is still reading a sibling with the same fields: wait, otherwise it would look like a foreign one that was already there
