@@ -35,6 +35,7 @@ public partial class Editor
     StackPanel updateNotice;
     protected TextBlock updateNoticeText;
     protected Button updateButton;
+    protected Button newsButton;
     protected Button versionButton;
 
     public bool UpdateRestarts { get; private set; }
@@ -151,7 +152,20 @@ public partial class Editor
         updateNotice.Children.Add(updateNoticeText);
         updateButton = FooterButton(Lang.T("Update now"), UpdateTip, async () => await UpdateNow(updateFound));
         updateNotice.Children.Add(updateButton);
+        newsButton = FooterButton(Lang.T("What’s new?"), NewsTip, () => ShowNews(updateFound.Nummer));
+        updateNotice.Children.Add(newsButton);
         footer.Children.Add(updateNotice);
+    }
+
+    static string NewsTip
+    {
+        get { return Lang.T("Opens the list of changes in the browser"); }
+    }
+
+    // The whole file instead of the release: whoever skipped versions sees those as well
+    void ShowNews(string numberText)
+    {
+        InBrowser(ProjectUrl + "/blob/v" + numberText + "/CHANGELOG.md");
     }
 
     static string UpdateTip
@@ -172,7 +186,7 @@ public partial class Editor
         updateButton.IsEnabled = !updateDownloading;
         // When narrow, the space for the messages on the left matters more
         bool narrow = ActualWidth < 1150;
-        updateNoticeText.Visibility = narrow ? Visibility.Collapsed : Visibility.Visible;
+        updateNoticeText.Visibility = newsButton.Visibility = narrow ? Visibility.Collapsed : Visibility.Visible;
         updateButton.Content = narrow ? Lang.T("Update") : Lang.T("Update now");
         updateButton.ToolTip = updateNoticeText.Text + "\n" + UpdateTip;
     }

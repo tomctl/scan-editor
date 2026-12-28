@@ -141,6 +141,9 @@ public partial class Editor
         );
         downloadButton.Visibility = Visibility.Collapsed;
         var download = downloadButton;
+        string newest = null;
+        var news = AddButton(buttons, Lang.T("What’s new?"), NewsTip, () => ShowNews(newest));
+        news.Visibility = Visibility.Collapsed;
         searchButton = AddButton(buttons, Lang.T("Check for updates"), null, () => { });
         var find = searchButton;
         buttons.Children.Remove(find); // first search, beside it download
@@ -148,7 +151,7 @@ public partial class Editor
         find.Click += async (s, e) =>
         {
             find.IsEnabled = false;
-            download.Visibility = Visibility.Collapsed;
+            download.Visibility = news.Visibility = Visibility.Collapsed;
             say(Lang.T("Searching …"), "#5B6472");
             try
             {
@@ -156,6 +159,11 @@ public partial class Editor
                 var n = AppVersion.Read(found.Nummer);
                 here = found.Ladbar && !own.SelfBuilt ? found : null;
                 download.ToolTip = here == null ? inBrowser : UpdateTip;
+                if (n != null && n.CompareTo(own) > 0)
+                {
+                    newest = n.ToString();
+                    news.Visibility = Visibility.Visible;
+                }
                 // a beta is not under "latest"
                 page =
                     n != null ? "/releases/tag/v" + n

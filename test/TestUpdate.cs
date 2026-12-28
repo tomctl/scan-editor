@@ -470,6 +470,8 @@ partial class T
             a.updateText.Text
         );
         Photo(info, up + @"\..\j7.png");
+        Click(info, "Was ist neu?");
+        Ok("the changes of the new version open in the browser", a.browser.EndsWith("/blob/v1.2.0/CHANGELOG.md"), a.browser);
         Ok("searching downloads nothing", a.UpNotice() == "" && gh.Figure == 1);
         info.Close();
 
@@ -502,7 +504,20 @@ partial class T
         await WaitFor(() => a.UpNotice() != "");
         Ok("changing it searches at once", a.UpNotice() == "Version 1.2.0 ist da" && gh.Figure == before + 1, a.UpNotice());
         a.Width = 1240;
+        a.UpdateLayout();
         Photo(a, o + @"\j8.png");
+        a.browser = "";
+        Ok("changes linked at the bottom", a.newsButton.IsVisible);
+        a.newsButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        Ok(
+            "  opens them, updates nothing",
+            a.browser.EndsWith("/blob/v1.2.0/CHANGELOG.md") && !a.Updates.Ready("1.2.0"),
+            a.browser
+        );
+        a.Width = 1000;
+        a.UpdateLayout();
+        Ok("  not when narrow", !a.newsButton.IsVisible && a.updateButton.IsVisible);
+        a.Width = 1240;
         await a.UpdateTick();
         await a.UpdateTick();
         Ok("while it stays open at most once a day, downloads nothing", gh.Figure == before + 1, gh.Figure - before);

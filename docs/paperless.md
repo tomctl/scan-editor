@@ -15,7 +15,7 @@
 ## Connect Paperless
 
 1. In Paperless, click your user at the top right → "My Profile" and copy the API token ([guide](https://docs.paperless-ngx.com/api/#authorization)).
-2. In Scan-Editor open **Settings** → **Paperless** → **Connect Paperless**, enter address and token and click **Connect**. Without a name, the editor uses the title of your Paperless, otherwise the address.
+2. In Scan-Editor open **Settings** → **Paperless** → **Connect Paperless**, enter address and token and click **Connect**. Without a name, the editor uses the title of your Paperless, otherwise the address. If Paperless is off right now, **Save** keeps it without checking.
 
 The user needs permission to add and view documents, and to view tags, document types and correspondents. With permission to add those as well, new ones are created when sending, after asking you.
 

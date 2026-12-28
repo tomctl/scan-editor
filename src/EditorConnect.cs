@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 tomctl and contributors
-// Window "Paperless verbinden": enter address, token and name, check and save in one step
+// Window "Paperless verbinden": enter address, token and name, then check and save in one step or only save
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -207,7 +207,7 @@ public partial class Editor
         name.TextChanged += (s, e) => showName();
 
         Button ok = null;
-        Button nevertheless = null;
+        Button save = null;
         // What can be said without a network. true = fine
         Func<bool> prerelease = () =>
         {
@@ -257,9 +257,9 @@ public partial class Editor
             window.Tag = true;
             window.Close();
         };
-        nevertheless = AddButton(
+        save = AddButton(
             buttons,
-            Lang.T("Save anyway"),
+            Lang.T("Save"),
             Lang.T("Without checking, for example if Paperless is off right now"),
             () =>
             {
@@ -267,7 +267,6 @@ public partial class Editor
                     saveThem(new ConnectionCheck());
             }
         );
-        nevertheless.Visibility = Visibility.Hidden; // the space stays free
         ok = AddButton(
             buttons,
             Lang.T("Connect"),
@@ -276,7 +275,7 @@ public partial class Editor
             {
                 if (!prerelease())
                     return;
-                var fields = new UIElement[] { url, token, name, fetch, ok, nevertheless };
+                var fields = new UIElement[] { url, token, name, fetch, ok, save };
                 foreach (var x in fields)
                     x.IsEnabled = false;
                 ok.Content = Lang.T("Checking …");
@@ -305,7 +304,6 @@ public partial class Editor
                 else
                     set(tokenText, null, trial.AtToken);
                 (trial.AtAddress != null ? (Control)url : token).Focus();
-                nevertheless.Visibility = Visibility.Visible;
             }
         );
         AsMainButton(ok);

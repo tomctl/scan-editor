@@ -421,22 +421,19 @@ partial class T
         f.UpdateLayout();
         string statuses = Statuses(f);
         Photo(f, o + @"\t2.png");
-        var nevertheless = WithText(f, "Trotzdem speichern");
-        Ok("„Trotzdem speichern“ only after an error", !nevertheless.IsVisible);
+        Ok("„Speichern“ is there from the start", WithText(f, "Speichern").IsVisible);
+        Click(f, "Speichern");
+        Ok(
+            "only save, empty address: shown at the field, nothing saved",
+            f.IsVisible && Shows(f, "Die Paperless-Adresse stimmt nicht") && NoneYetText(),
+            Visible(f)
+        );
 
         await Merge(f);
-        Ok(
-            "empty address: shown at the field",
-            Shows(f, "Die Paperless-Adresse stimmt nicht") && !nevertheless.IsVisible,
-            Visible(f)
-        );
+        Ok("empty address: shown at the field", Shows(f, "Die Paperless-Adresse stimmt nicht"), Visible(f));
         From(f, "ht tp:/x", "x", null);
         await Merge(f);
-        Ok(
-            "wrong address: shown at the field",
-            Shows(f, "Die Paperless-Adresse stimmt nicht") && !nevertheless.IsVisible,
-            Visible(f)
-        );
+        Ok("wrong address: shown at the field", Shows(f, "Die Paperless-Adresse stimmt nicht"), Visible(f));
         From(f, home.Url, "", null);
         Click(f, "Token holen");
         Ok("„Token holen“ opens the entered Paperless", browser == home.Url, browser);
@@ -444,11 +441,7 @@ partial class T
         Ok("without a token: shown at the token", Shows(f, "Bitte noch den Token eintragen."), Visible(f));
         From(f, null, "falsch", null);
         await Merge(f);
-        Ok(
-            "wrong token: shown at the token",
-            Shows(f, "Der Paperless-Token ist ungültig.") && nevertheless.IsVisible,
-            Visible(f)
-        );
+        Ok("wrong token: shown at the token", Shows(f, "Der Paperless-Token ist ungültig."), Visible(f));
         Photo(f, o + @"\t3.png");
         Ok("nothing jumps", statuses.Split(' ').All(x => Statuses(f).Contains(x)), statuses + "\n" + Statuses(f));
         home.Omitted = true;
@@ -476,7 +469,7 @@ partial class T
         Ok("name on the button", Children<Button>(this).Any(x => "An Zuhause senden".Equals(x.Content)));
         Ok("address on hover", ((string)sendButton.ToolTip).Contains(home.Url), sendButton.ToolTip);
 
-        // second one, server off: save anyway
+        // second one, server off: only save, without trying to connect first
         e = OpenSettings(SectionPaperless);
         Click(e, "Paperless verbinden");
         f = Preview;
@@ -485,10 +478,9 @@ partial class T
         await Merge(f);
         Ok("same name: shown at the name", Shows(f, "So heißt schon eine andere Verbindung."), Visible(f));
         From(f, null, null, "");
-        await Merge(f);
-        Click(f, "Trotzdem speichern");
+        Click(f, "Speichern");
         Ok(
-            "saved anyway, without a name the address",
+            "saved without connecting, without a name the address",
             !f.IsVisible && Connections.All.Length == 2 && Connections.All[1].DisplayName == "localhost:18964"
         );
         test.Omitted = false;

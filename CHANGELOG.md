@@ -2,6 +2,11 @@
 
 One section `## 1.2.3` per version, `## 1.2.3-beta.1` for a beta. The release uses it as its text.
 
+## 1.2.2
+
+- A Paperless connection can be saved without connecting, for example if the server is off right now: **Save** is now always there, not only after a failed attempt
+- **What’s new?** next to an available update opens the list of changes
+
 ## 1.2.1
 
 - PDF properties: the preview always shows what is in the file, also while they are off. Tags are no longer written unless you add them, because whoever gets the file could read them

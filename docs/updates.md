@@ -9,7 +9,7 @@
 
 ## Update
 
-Click the version at the bottom, for example **v1.0.0** (or **Settings** → **Updates** → **Check for updates**), then **Update now**. The editor downloads and checks the new version and restarts, settings and open pages are kept. Replacing the old `Scan-Editor.exe` by hand still works.
+Click the version at the bottom, for example **v1.0.0** (or **Settings** → **Updates** → **Check for updates**), then **Update now**. The editor downloads and checks the new version and restarts, settings and open pages are kept. **What’s new?** next to it shows the changes in the browser. Replacing the old `Scan-Editor.exe` by hand still works.
 
 The program checks at every start (and once a day while it stays open) and tells you, nothing is installed without your click. Change it under **Settings** → **Updates**:
 

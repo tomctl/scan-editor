@@ -15,7 +15,7 @@
 ## Paperless verbinden
 
 1. In Paperless oben rechts auf den Benutzer → „Mein Profil“ und dort den API-Token kopieren ([Anleitung](https://docs.paperless-ngx.com/api/#authorization)).
-2. Im Scan-Editor „Einstellungen“ → „Paperless“ → „Paperless verbinden“: Adresse und Token eintragen und „Verbinden“ anklicken. Ohne Namen nimmt der Editor den Titel deines Paperless, sonst die Adresse.
+2. Im Scan-Editor „Einstellungen“ → „Paperless“ → „Paperless verbinden“: Adresse und Token eintragen und „Verbinden“ anklicken. Ohne Namen nimmt der Editor den Titel deines Paperless, sonst die Adresse. Ist Paperless gerade aus, geht auch „Speichern“ ohne Prüfung.
 
 Der Benutzer muss Dokumente hinzufügen und ansehen dürfen, außerdem Tags, Dokumenttypen und Korrespondenten ansehen. Darf er diese auch hinzufügen, legt der Editor neue beim Senden nach Rückfrage an.
 

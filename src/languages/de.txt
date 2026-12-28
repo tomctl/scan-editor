@@ -151,7 +151,6 @@ Another connection already has this name. => So heißt schon eine andere Verbind
 Another connection already has this name. Please give this one a name. => So heißt schon eine andere Verbindung. Bitte gib ihr einen Namen.
 Token => Token
 Get token => Token holen
-Save anyway => Trotzdem speichern
 Connect your Paperless and finished documents go straight there. Without it you can save them as PDF. => Verbinde dein Paperless, dann gehen fertige Dokumente direkt dorthin. Ohne lassen sie sich als PDF speichern.
 Connect => Verbinden
 Edit connection => Verbindung bearbeiten
@@ -190,6 +189,8 @@ The folder {0} is not writable. To update, put Scan-Editor.exe into a folder of 
 Scan-Editor.exe could not be replaced, maybe a cloud program is holding it right now. You keep your version. => Scan-Editor.exe ließ sich nicht ersetzen, vielleicht hält ein Cloud-Programm sie gerade fest. Es bleibt bei deiner Version.
 Version {0} did not start. You have the previous one again. => Version {0} ließ sich nicht starten. Du hast wieder die vorherige.
 Update now => Jetzt aktualisieren
+What’s new? => Was ist neu?
+Opens the list of changes in the browser => Öffnet die Liste der Änderungen im Browser
 Downloads and checks the new version and restarts the editor. Settings and open pages are kept => Lädt und prüft die neue Version und startet den Editor neu. Einstellungen und offene Seiten bleiben
 Downloading version {0} … => Version {0} wird geladen …
 Version {0} is available => Version {0} ist da
