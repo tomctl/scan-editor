@@ -335,6 +335,8 @@ public partial class Editor
         var all = backsAsScanned.ToArray();
         var blank = all.Where(x => x.Omitted).ToArray();
         int surplus = Backs - Fronts.Count;
+        if (surplus < 0 && all.Length == Backs && all.All(x => workspace.DocOf(x) != null))
+            WithoutBlankFronts(all);
         if (surplus <= 0 || blank.Length != surplus || all.Length != Backs || all.Any(x => workspace.DocOf(x) == null))
             return;
         if (
@@ -352,6 +354,34 @@ public partial class Editor
         Remember(Lang.T("Back pages sorted in"));
         workspace.RemoveStack(stackFront);
         foreach (var s in all.Except(blank))
+            workspace.BackOf(Fronts[Fronts.Count - 1 - Backs++], s);
+    }
+
+    // The same when scanning the fronts: then there is a sheet too many
+    void WithoutBlankFronts(Page[] backs)
+    {
+        var last = lastStackNumber.Where(Fronts.Contains).ToArray();
+        var blank = last.Where(x => x.Omitted).ToArray();
+        if (blank.Length == 0 || blank.Length != last.Length - backs.Length)
+            return;
+        if (
+            !Ask(
+                Lang.T(
+                    "Only {0} of {1} back pages\n\nBlank front pages: {2}. Without them the numbers match. Did all sheets go through? Then the scanner delivered too many front pages, and the back pages can be sorted in correctly.\n\nIf there are sheets left: “Cancel”.",
+                    backs.Length,
+                    last.Length,
+                    blank.Length
+                ),
+                Lang.T("Leave out and sort in")
+            )
+        )
+            return;
+        Remember(Lang.T("Back pages sorted in"));
+        foreach (var s in blank)
+            workspace.DocOf(s).Pages.Remove(s);
+        workspace.RemoveStack(stackFront);
+        workspace.NewNumbers();
+        foreach (var s in backs)
             workspace.BackOf(Fronts[Fronts.Count - 1 - Backs++], s);
     }
 

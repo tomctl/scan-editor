@@ -240,6 +240,26 @@ partial class T
                 Ok("  cancel: as before", Backs == 3 && Docs.Count == 2 && Last.StartsWith("3 Rückseiten"), Sequence() + Last);
         }
 
+        // The same with the fronts
+        Newer("s");
+        Put(o, "v1", "r1", "v2"); // r1 is blank
+        await ScanFeeder();
+        Put(o, "r2", "r3");
+        Last = "";
+        Answer.Enqueue(true);
+        await ScanBacks();
+        Ok(
+            "blank front page too many: left out, the backs are sorted in",
+            Sequence() == "1v,1h,2v,2h"
+                && Backs == 0
+                && Fronts.Count == 0
+                && backsAsScanned[0] == Docs[0].Pages[3]
+                && backsAsScanned[1] == Docs[0].Pages[1],
+            Sequence() + Last
+        );
+        Undo();
+        Ok("  can be undone", Backs == 2 && Fronts.Count == 3, Sequence());
+
         // paused and resumed
         Newer("s");
         Put(o, "v1", "v2", "v3");
