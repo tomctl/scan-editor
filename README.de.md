@@ -1,4 +1,4 @@
-# <img src="assets/icon.png" width="40" align="top" alt=""> Scan-Editor
+# <picture><img src="assets/icon.png" width="40" align="top" alt=""></picture> Scan-Editor
 
 **Papierstapel scannen, in Dokumente trennen und ablegen. Ideal zusammen mit Paperless-ngx.**
 
@@ -16,7 +16,67 @@ Ein kleines Programm für Windows, ohne Installation, auf Deutsch und Englisch.
 
 **[⬇ Herunterladen](https://github.com/tomctl/scan-editor/releases/latest)** · [Anleitungen](#anleitungen) · [Problem melden](https://github.com/tomctl/scan-editor/issues/new/choose) · [Was ist neu?](CHANGELOG.md)
 
-![Zwei getrennte Dokumente mit vorgeschlagenem Namen, Datum, Korrespondent, Typ und Tags](assets/de/editor.png)
+<picture><img src="assets/de/editor.png" alt="Zwei getrennte Dokumente mit vorgeschlagenem Namen, Datum, Korrespondent, Typ und Tags"></picture>
+
+## Bilder
+
+Antippen klappt das Bild auf.
+
+<details>
+<summary>Scannen: der Start</summary>
+
+<picture><img src="assets/de/start.png" alt="Startfenster mit dem großen Knopf zum Scannen"></picture>
+
+</details>
+
+<details>
+<summary>Rückseiten: Stapel umdrehen und wieder einlegen</summary>
+
+<picture><img src="assets/de/flip.png" alt="Nach den Vorderseiten: umdrehen und wieder einlegen"></picture>
+
+</details>
+
+<details>
+<summary>Rückseiten werden von selbst einsortiert</summary>
+
+<picture><img src="assets/de/backs.png" alt="Rückseiten werden beim Scannen einsortiert, die neueste ist blau markiert"></picture>
+
+</details>
+
+<details>
+<summary>Eine Seite groß ansehen</summary>
+
+<picture><img src="assets/de/preview.png" alt="Große Ansicht einer Seite mit Knöpfen zum Trennen, Weglassen, Drehen, Begradigen und Umsortieren"></picture>
+
+</details>
+
+<details>
+<summary>Viele Seiten auf einmal markieren</summary>
+
+<picture><img src="assets/de/select.png" alt="Seiten markieren: nach Anzahl oder nach Wörtern im Text"></picture>
+
+</details>
+
+<details>
+<summary>Listenansicht für viele Dokumente</summary>
+
+<picture><img src="assets/de/list.png" alt="Listenansicht mit Titel, Datum, Korrespondent, Typ, Tags und Seiten, rechts die Vorschau"></picture>
+
+</details>
+
+<details>
+<summary>Mehrere Dokumente auf einmal bearbeiten</summary>
+
+<picture><img src="assets/de/bulk-edit.png" alt="Mehrere bearbeiten: Muster für Namen und Titel, gemeinsame Felder und Vorschau"></picture>
+
+</details>
+
+<details>
+<summary>Eigene Muster für Namen und Titel</summary>
+
+<picture><img src="assets/de/settings.png" alt="Einstellungen, Vorschläge: Muster für Name und Titel, unten die Vorschau"></picture>
+
+</details>
 
 ## Was es kann
 
