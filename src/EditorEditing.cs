@@ -26,7 +26,7 @@ public partial class Editor
         var pages = Selection;
         if (!Reversible(pages))
             return;
-        Remember();
+        Remember(Lang.T("Order reversed"));
         workspace.Reverse(pages);
         Draw();
         Report(Lang.T("Reversed the order of {0} pages. Click again to restore it.", pages.Length));
@@ -52,7 +52,7 @@ public partial class Editor
         var neighbor = Neighbor(s, direction);
         if (neighbor == null || IsScanning)
             return;
-        Remember();
+        Remember(Lang.N("{0} page moved", "{0} pages moved", 1));
         workspace.Reverse(new[] { s, neighbor });
         Draw();
     }
@@ -61,7 +61,7 @@ public partial class Editor
     {
         if (workspace.LastBacks().Count == 0)
             return;
-        Remember();
+        Remember(Lang.T("Back pages reversed"));
         workspace.ReverseBacks();
         Draw();
         Report(Lang.T("Back pages assigned in reverse order. Click again to restore it."));
@@ -71,7 +71,7 @@ public partial class Editor
     {
         if (workspace.DocOf(s).Pages[0] == s)
             return;
-        Remember();
+        Remember(Lang.T("Split"));
         workspace.Split(s);
         Draw();
     }
@@ -94,7 +94,7 @@ public partial class Editor
             .ToArray();
         if (pages.Length == 0)
             return false;
-        Remember();
+        Remember(Lang.T("Split"));
         foreach (var x in pages)
             workspace.Split(x);
         selected.Clear();
@@ -139,7 +139,7 @@ public partial class Editor
     {
         if (Docs.IndexOf(d) < 1)
             return;
-        Remember();
+        Remember(Lang.T("Joined"));
         workspace.JoinWithPrevious(d);
         Draw();
     }
@@ -148,8 +148,12 @@ public partial class Editor
     {
         if (pages.Length == 0)
             return;
-        Remember();
         bool gone = pages.Any(x => !x.Omitted);
+        Remember(
+            gone
+                ? Lang.N("{0} page left out", "{0} pages left out", pages.Length)
+                : Lang.N("{0} page kept", "{0} pages kept", pages.Length)
+        );
         foreach (var s in pages)
         {
             s.Omitted = gone;
@@ -175,7 +179,7 @@ public partial class Editor
             )
         )
             return;
-        Remember();
+        Remember(Lang.N("{0} page deleted", "{0} pages deleted", pages.Length));
         workspace.Delete(pages);
         Unsaved = Docs.Any(d => !d.IsSent);
         Draw();
@@ -198,7 +202,7 @@ public partial class Editor
             Report(Lang.T("These pages already are a document of their own."));
             return;
         }
-        Remember();
+        Remember(Lang.T("Put into a document of their own"));
         workspace.IntoNew(WithHidden(pages));
         selected.Clear();
         Draw();
@@ -208,7 +212,7 @@ public partial class Editor
     public void SplitUp(Page[] pages)
     {
         int before = Docs.Count;
-        if (!workspace.SplitUp(pages, () => Remember()))
+        if (!workspace.SplitUp(pages, () => Remember(Lang.T("Split"))))
         {
             Report(Lang.T("There is nothing to split up here."));
             return;
@@ -347,7 +351,7 @@ public partial class Editor
         var pages = selected.Contains(s) ? Selection : new[] { s };
         if (pages.Length == 1 && s == before)
             return;
-        Remember();
+        Remember(Lang.N("{0} page moved", "{0} pages moved", pages.Length));
         workspace.Move(WithHidden(pages), target, before);
         Draw();
     }

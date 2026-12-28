@@ -54,7 +54,7 @@ partial class T
         string text = File.ReadAllText(file);
         object old = js.DeserializeObject(text);
         object now = js.DeserializeObject(Again<X>(text));
-        string lost = Lost(old, now, "") ?? Lost(now, old, New);
+        string lost = Lost(old, now, "") ?? Lost(now, old, Added);
         Ok(typeof(X).Name + " of the beta reads and writes the same", lost == null, lost);
     }
 
@@ -67,7 +67,7 @@ partial class T
         Ok(typeof(X).Name + " from before 1.0.0 is read completely", lost == null, lost);
     }
 
-    const string New = "new: ";
+    const string Added = "new: ";
 
     static string Lost(object old, object now, string path)
     {
@@ -77,7 +77,7 @@ partial class T
             var other = now as Dictionary<string, object>;
             return other == null
                 ? path
-                : d.Where(x => x.Value != null || other.ContainsKey(x.Key) || !path.StartsWith(New))
+                : d.Where(x => x.Value != null || other.ContainsKey(x.Key) || !path.StartsWith(Added))
                     .Select(x => other.ContainsKey(x.Key) ? Lost(x.Value, other[x.Key], path + "/" + x.Key) : path + "/" + x.Key)
                     .FirstOrDefault(x => x != null);
         }

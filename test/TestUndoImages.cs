@@ -10,6 +10,13 @@ using System.Web.Script.Serialization;
 
 partial class T
 {
+    // 1 = undo, 2 = redo
+    string Tip(int which)
+    {
+        string start = which == 1 ? "Rückgängig:" : "Wiederherstellen:";
+        return Buttons(this).Select(x => x.ToolTip as string).FirstOrDefault(x => x != null && x.StartsWith(start)) ?? "";
+    }
+
     async Task UndoImagesTest(string o)
     {
         Clear();
@@ -28,12 +35,17 @@ partial class T
         await Task.Delay(100);
         string rotated = p[0].Jpg;
         Ok("rotated: one step", changed() == "1 0 0" && workspace.Elapsed.Count == steps + 1, changed());
+        Ok("  the tooltip says what", (Tip(1) + "").Contains("Rückgängig: 1 Seite gedreht"), Tip(1));
         bool across = p[0].Image.PixelWidth > p[0].Image.PixelHeight;
         Undo();
         await ready();
         await Task.Delay(100);
         Ok("  undo: the original file", changed() == "0 0 0" && workspace.Elapsed.Count == steps, changed());
         Ok("  and its picture", across && p[0].Image.PixelWidth < p[0].Image.PixelHeight);
+        Ok(
+            "  so do the message and redo",
+            status.Text.Contains("1 Seite gedreht") && Tip(2).StartsWith("Wiederherstellen: 1 Seite gedreht")
+        );
         Redo();
         await ready();
         Ok("  redo: rotated again", p[0].Jpg == rotated, p[0].Jpg);
@@ -71,6 +83,7 @@ partial class T
         later.BringBack(js.Deserialize<SavedState>(js.Serialize(workspace.Accept(1))), folder, PageImage.Small);
         var step = later.Elapsed.Peek();
         var page = later.Pages.ElementAt(1);
+        Ok("after a restart: the step still has its name", step.What == "1 Seite gedreht", step.What);
         Ok("after a restart: the step still knows the file", step.Files != null && step.Files.ContainsKey(page));
         later.Undo();
         step.Files[page].Swap(page);

@@ -14,7 +14,7 @@ The first public version.
 - A note if the stack was not turned over, or if pages or whole documents are there twice
 
 **Edit**
-- Split, join, move, rotate, straighten and leave out pages, also many at once, with undo and redo. The open pages survive a crash
+- Split, join, move, rotate, straighten and leave out pages, also many at once, with undo and redo that tell you what they take back. The open pages survive a crash
 - Select every second page, for example, or all with certain words in the text, and split before them in one step
 - Open PDFs, append them, insert them anywhere, or mix two into front and back pages
 - “Edit many” changes names, titles, correspondent, type and tags of many documents at once, with placeholders and a preview

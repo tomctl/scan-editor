@@ -167,6 +167,8 @@ public partial class Editor : Window
         ((Panel)status.Parent).Children.Remove(status);
         stepTips.Clear();
         done = null; // is in the old language
+        foreach (var x in workspace.Elapsed.Concat(workspace.TakenBack))
+            x.What = null; // so are they
         BuildContent(size.Value);
         Draw();
         if (outbox != null)
@@ -283,7 +285,7 @@ public partial class Editor : Window
             Lang.T("This stack is finished, even without more back pages"),
             () =>
             {
-                Remember();
+                Remember(Lang.T("Finished without back pages"));
                 workspace.BacksDone();
                 Draw();
                 Report(Lang.T("Kept without more back pages."));
@@ -936,6 +938,11 @@ public partial class Editor : Window
         allButton.ToolTip = EverythingSelected ? Lang.T("Clear selection") : Lang.T("All pages of all documents (Ctrl+A twice)");
         undoButton.IsEnabled = free && workspace.Elapsed.Count > 0;
         redoButton.IsEnabled = free && workspace.TakenBack.Count > 0;
+        string undo = StepName(workspace.Elapsed);
+        string redo = StepName(workspace.TakenBack);
+        undoButton.ToolTip = undo == null ? Lang.T("Undo: take back the last step (Ctrl+Z)") : Lang.T("Undo: {0} (Ctrl+Z)", undo);
+        redoButton.ToolTip =
+            redo == null ? Lang.T("Redo: bring back what was undone (Ctrl+Y)") : Lang.T("Redo: {0} (Ctrl+Y)", redo);
     }
 
     void Report(string t, bool error = false)
@@ -969,6 +976,7 @@ public partial class Editor : Window
             return;
         done = null;
         workspace.ClearWithHistory();
+        workspace.Elapsed.Peek().What = Lang.T("Everything cleared");
         Draw();
         Report(Lang.T("Cleared. “Undo” brings the pages back."));
     }
@@ -984,7 +992,7 @@ public partial class Editor : Window
             return;
         }
         workspace.Elapsed.Clear();
-        Remember();
+        Remember(Lang.N("{0} document filed", "{0} documents filed", gone.Count));
         Docs.RemoveAll(d => gone.Contains(d) || d.Visible.Length == 0);
         Fronts.Clear();
         Backs = 0;

@@ -143,7 +143,7 @@ public partial class Editor
         foreach (var d in Docs.Where(x => x.Pages.Any(list.Contains)))
             d.Sent = null;
         Unsaved = true;
-        var files = RememberFiles(list);
+        var files = RememberFiles(list, takeBack ? Lang.T("Straightening undone") : Lang.T("Straightened"));
         stillToRead += rest;
         ShowStep();
         foreach (var x in list)
@@ -242,7 +242,7 @@ public partial class Editor
     {
         if (pages.Length == 0)
             return;
-        var files = RememberFiles(pages);
+        var files = RememberFiles(pages, Lang.N("{0} page rotated", "{0} pages rotated", pages.Length));
         foreach (var d in Docs.Where(x => x.Pages.Any(pages.Contains)))
             d.Sent = null;
         Unsaved = true;

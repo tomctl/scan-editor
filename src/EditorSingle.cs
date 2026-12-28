@@ -284,7 +284,7 @@ public partial class Editor
     void TakeOut(ICollection<Doc> gone, string text)
     {
         double scroll = ScrollWithout(gone);
-        Remember();
+        Remember(Lang.N("{0} document filed", "{0} documents filed", gone.Count));
         workspace.ForgetStack(gone.SelectMany(d => d.Pages).ToArray());
         Docs.RemoveAll(gone.Contains);
         // Leftovers in which everything is omitted disappear with the last document, as with the large button

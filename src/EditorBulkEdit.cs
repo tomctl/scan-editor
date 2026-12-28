@@ -69,7 +69,7 @@ public partial class Editor
             what.Counter = numbers.Von;
             what.Digits = numbers.Stellen;
         }
-        RememberWithFields();
+        RememberWithFields(Lang.T("Edited many documents"));
         if (numbers != null)
             workspace.Elapsed.Peek().NumberBlock = numbers.Id;
         for (int i = 0; i < docs.Length; i++)

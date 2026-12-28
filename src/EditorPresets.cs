@@ -216,7 +216,7 @@ public partial class Editor
         var pendingOnes = OpenDocs();
         if (pendingOnes.Length == 0)
             return;
-        RememberWithFields();
+        RememberWithFields(Lang.T("Suggestions applied"));
         foreach (var d in pendingOnes)
             d.Presets = null;
         Draw();

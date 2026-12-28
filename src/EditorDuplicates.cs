@@ -90,7 +90,7 @@ public partial class Editor
         Doc others;
         if (!workspace.WholeDuplicates().TryGetValue(d, out others))
             return;
-        Remember();
+        Remember(Lang.T("Both kept"));
         // what is itself duplicated in the other document stays reported
         var same = workspace.Duplicates();
         foreach (var s in d.Visible.Concat(others.Visible.Where(x => !same.ContainsKey(x))).ToArray())
@@ -103,7 +103,7 @@ public partial class Editor
         Page others;
         if (!workspace.Duplicates().TryGetValue(s, out others))
             return;
-        Remember();
+        Remember(Lang.T("Both kept"));
         s.NoDuplicate = others.NoDuplicate = true;
         Draw();
     }

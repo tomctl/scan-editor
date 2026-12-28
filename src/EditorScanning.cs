@@ -479,7 +479,7 @@ public partial class Editor
             )
         )
             return;
-        Remember();
+        Remember(Lang.T("Back pages removed"));
         workspace.RemoveStack(stackFront);
         Draw();
         Report(Lang.T("Removed. Now turn the stack over and scan the back pages."));
@@ -524,7 +524,7 @@ public partial class Editor
         string error = null;
         bool before = Unsaved;
         var beforeOld = workspace.TakenBack.Reverse().ToArray();
-        Remember(Lang.T("Take back the last scan?\n\nThe pages scanned last will be removed."));
+        Remember(Lang.T("Scanned"), Lang.T("Take back the last scan?\n\nThe pages scanned last will be removed."));
         Draw();
         Report(Lang.T("Preparing the scanner …"));
         try

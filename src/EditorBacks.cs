@@ -37,7 +37,7 @@ public partial class Editor
     {
         if (pairs == null)
             return;
-        Remember();
+        Remember(Lang.T("Back pages sorted in"));
         workspace.Interleave(pairs);
         interleaved = workspace.Stack; // so that "Rückseiten umdrehen" is in the menu
         Draw();

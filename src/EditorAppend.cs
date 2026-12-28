@@ -284,6 +284,7 @@ public partial class Editor
             return false;
         done = null;
         workspace.Join(after, pdfs);
+        workspace.Elapsed.Peek().What = Lang.T("Appended");
         Draw();
         Report(Lang.T("Appended to document {0}. “Undo” separates it again.", Docs.IndexOf(workspace.DocOf(after)) + 1));
         return true;
@@ -294,7 +295,7 @@ public partial class Editor
         var loaded = TogetherInterleavable(front, atEnd);
         if (loaded == null)
             return false;
-        Remember();
+        Remember(Lang.T("Back pages sorted in"));
         workspace.Interleave(loaded);
         interleaved = workspace.Stack; // so that "Rückseiten umdrehen" is in the menu
         Draw();

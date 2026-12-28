@@ -47,7 +47,7 @@ Reorder pages by dragging, with **⋯** → **Reverse order** for the selection,
 
 If **Settings** → **Scanning** → **Straighten crooked pages** is off, you can still do it later: for all pages, for the selection, with **↻** at the page or in the large view.
 
-**＋** between the pages rescans a page or inserts a PDF there. **Undo** and **Redo** work for splitting, joining, moving, leaving out, deleting, rotating, straightening and **Edit many**, not for typing in the fields. The open pages survive closing and even a crash.
+**＋** between the pages rescans a page or inserts a PDF there. **Undo** and **Redo** work for splitting, joining, moving, leaving out, deleting, rotating, straightening and **Edit many**, not for typing in the fields. Point at them to see which step comes next. The open pages survive closing and even a crash.
 
 ## Large archives
 

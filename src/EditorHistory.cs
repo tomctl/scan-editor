@@ -62,21 +62,25 @@ public partial class Editor
     }
 
     // Call before every change, so "Rückgängig" can take it back
-    void Remember(string question = null)
+    // what: short, for the tooltip of "Rückgängig"
+    void Remember(string what, string question = null)
     {
         done = null;
         // Steps during scanning belong to the scan, otherwise the later pages would be missing when taking it back
         if (IsScanning && question == null)
             Unsaved = true;
         else
+        {
             workspace.Remember(question);
+            workspace.Elapsed.Peek().What = what;
+        }
     }
 
     // Before images are changed: every page gets a place for its current files, filled in once its turn comes
-    Dictionary<Page, Workspace.PageFiles> RememberFiles(IEnumerable<Page> pages)
+    Dictionary<Page, Workspace.PageFiles> RememberFiles(IEnumerable<Page> pages, string what)
     {
         var files = pages.Distinct().ToDictionary(x => x, x => new Workspace.PageFiles());
-        Remember();
+        Remember(what);
         if (!IsScanning)
             workspace.Elapsed.Peek().Files = files;
         return files;
@@ -129,10 +133,17 @@ public partial class Editor
     }
 
     // For changes to names and fields of many documents
-    void RememberWithFields()
+    void RememberWithFields(string what)
     {
         done = null;
         workspace.Remember(null, true);
+        workspace.Elapsed.Peek().What = what;
+    }
+
+    // null = nothing there, or a step saved by an older version
+    static string StepName(Stack<Workspace.Step> steps)
+    {
+        return steps.Count == 0 ? null : steps.Peek().What;
     }
 
     public void Undo()
@@ -144,13 +155,18 @@ public partial class Editor
             return;
         done = null;
         string numberBlock = workspace.Elapsed.Peek().NumberBlock;
+        string what = StepName(workspace.Elapsed);
         var files = workspace.Elapsed.Peek().Files;
         workspace.Undo();
         SwapFiles(files);
         Draw();
         if (numberBlock != null)
             ReturnNumbers(numberBlock);
-        Report(Lang.T("Last step undone. “Redo” brings it back."));
+        Report(
+            what == null
+                ? Lang.T("Last step undone. “Redo” brings it back.")
+                : Lang.T("Undone: {0}. “Redo” brings it back.", what)
+        );
     }
 
     // Counterpart: brings back what "Rückgängig" removed
@@ -162,10 +178,11 @@ public partial class Editor
         if (numberBlock != null && !RetakeNumbers(numberBlock))
             return;
         done = null;
+        string what = StepName(workspace.TakenBack);
         var files = workspace.TakenBack.Peek().Files;
         workspace.Redo();
         SwapFiles(files);
         Draw();
-        Report(Lang.T("Restored."));
+        Report(what == null ? Lang.T("Restored.") : Lang.T("Restored: {0}.", what));
     }
 }

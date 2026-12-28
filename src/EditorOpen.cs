@@ -309,7 +309,7 @@ public partial class Editor
             );
             if (!pending || !verify(pdfs.Sum(x => x.Count)))
                 return false;
-            Remember();
+            Remember(Lang.T("PDF opened"));
             started = IsScanning = true;
             int total = pdfs.Sum(x => x.Count);
             int present = 0;

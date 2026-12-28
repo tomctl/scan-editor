@@ -49,7 +49,7 @@ Umsortieren geht durch Ziehen, mit „⋯“ → „Reihenfolge umkehren“ für
 
 Ist „Einstellungen“ → „Scannen“ → „Schiefe Seiten begradigen“ aus, geht es auch nachträglich: für alle, für die Auswahl, über „↻“ an der Seite oder in der großen Ansicht.
 
-Mit „＋“ zwischen den Seiten scannst du dort eine Seite nach oder fügst ein PDF ein. „Rückgängig“ und „Wiederherstellen“ gelten für Trennen, Verbinden, Verschieben, Weglassen, Löschen, Drehen, Begradigen und „Mehrere bearbeiten“, nicht für Tippen in den Feldern. Die offenen Seiten überstehen das Schließen und sogar einen Absturz.
+Mit „＋“ zwischen den Seiten scannst du dort eine Seite nach oder fügst ein PDF ein. „Rückgängig“ und „Wiederherstellen“ gelten für Trennen, Verbinden, Verschieben, Weglassen, Löschen, Drehen, Begradigen und „Mehrere bearbeiten“, nicht für Tippen in den Feldern. Zeig auf den Knopf, dann steht dort, welcher Schritt dran ist. Die offenen Seiten überstehen das Schließen und sogar einen Absturz.
 
 ## Großer Bestand
 

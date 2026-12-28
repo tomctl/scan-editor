@@ -67,6 +67,7 @@ public class Workspace
         public Page[] Fronts;
         public int Backs;
         public string Question;
+        public string What; // name of the step, null in states of older versions
         public bool Cleared; // "Alles leeren" with unsaved pages: stays even after closing
         public string NumberBlock; // numbers of {Zähler} this step used up, see Remembered; null = none or already used
         public Dictionary<Page, PageFiles> Files; // only if the step rotated or straightened pages, otherwise null
@@ -185,6 +186,7 @@ public class Workspace
         var current = Record(step.Question, withFields.Contains);
         current.Cleared = step.Cleared;
         current.NumberBlock = step.NumberBlock;
+        current.What = step.What;
         current.Files = step.Files; // the window swaps them in the background
         target.Push(current);
         Establish(step);
@@ -826,6 +828,7 @@ public class Workspace
         {
             R = x.Backs,
             Frage = x.Question,
+            Was = x.What,
             Geleert = x.Cleared,
             Vergabe = x.NumberBlock,
             Bilder =
@@ -976,6 +979,7 @@ public class Workspace
                     {
                         Backs = x.R,
                         Question = x.Frage,
+                        What = x.Was,
                         Cleared = x.Geleert,
                         NumberBlock = x.Vergabe,
                         Files = files(x.Bilder),

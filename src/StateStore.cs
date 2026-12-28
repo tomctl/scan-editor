@@ -69,6 +69,7 @@ public class SavedState
         public int[] V;
         public int R;
         public string Frage;
+        public string Was; // missing in states of older versions
         public bool Geleert;
         public string Vergabe;
         public PictureData[] Bilder; // missing in states of older versions
