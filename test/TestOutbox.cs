@@ -547,7 +547,10 @@ partial class T
             await Until(() => Outbox.All().Any(x => x.Stand == OutboxItem.Error) && done() > 30),
             done()
         );
-        int before = done();
+        // Uploads come first, results are only asked for every few seconds: both count as progress
+        Func<string> progress = () =>
+            done() + " done, " + Outbox.All().Count(x => x.Stand == OutboxItem.Reading) + " at Paperless";
+        string before = progress();
         // while sending, the window must not stutter
         double longest = 0;
         for (int i = 0; i < 100; i++)
@@ -559,7 +562,9 @@ partial class T
         Console.WriteLine(
             "  " + many + " documents: window open " + open + " ms, longest stutter while sending " + longest + " ms"
         );
-        Ok("it was really sending meanwhile", done() > before && Outbox.All().Any(x => x.Offen), before + " " + done());
+        string after = progress();
+        Console.WriteLine("  " + before + " -> " + after);
+        Ok("it was really sending meanwhile", after != before && Outbox.All().Any(x => x.Offen), before + " " + after);
         Ok("the window stays smooth with many documents", open < 1500 && longest < 250, open + " " + longest);
         Photo(outboxWindow, o + @"\j1.png");
         Photo(this, o + @"\j2.png");
