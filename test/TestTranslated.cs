@@ -144,6 +144,7 @@ partial class T
             await TranslatedWindow("preview", OpenPreview(page), o + @"\y4.png");
             BulkEdit what;
             await TranslatedWindow("edit many", BulkWindow(BulkDocs(), out what), o + @"\y5.png");
+            await TranslatedWindow("select pages", PageRuleWindow(), o + @"\y0.png");
             await TranslatedWindow("help", HelpWindow(), o + @"\y6.png");
             await TranslatedWindow("privacy", PrivacyWindow(this), o + @"\y7.png");
             await TranslatedWindow("glass", FlatbedWindow(), o + @"\y8.png");

@@ -38,6 +38,7 @@ The source code is in `src/`:
 | `Columns.cs` | Columns of the list: choice, order, width |
 | `BulkEdit.cs`, `Remembered.cs` | Change many documents at once, placeholders; recently used patterns and folders, counter |
 | `Suggestion.cs`, `Period.cs`, `FileNames.cs` | Text recognition and suggestions; what a bill is for; titles and file names |
+| `PageRule.cs` | Finds pages by number or by words |
 | `Presets.cs` | What suggestions are made with: patterns, fixed values, rules |
 | `Pdf.cs`, `PdfReader.cs` | Create PDFs; open existing ones |
 | `Rotation.cs`, `PageImage.cs` | Straighten pages and set them upright; load images, detect blank pages |

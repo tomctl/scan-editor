@@ -82,20 +82,26 @@ public partial class Editor
         if (asList)
             return;
         var pages = selected.Count > 0 ? Selection : new[] { pageUnderMouse };
+        if (!SplitBefore(pages))
+            Report(Lang.T("To split, point at the first page of the new document or select it."));
+    }
+
+    protected bool SplitBefore(Page[] pages)
+    {
         // Omitted ones stay with the page before them, otherwise documents without content would result
         pages = pages
             .Where(x => x != null && !x.Omitted && workspace.DocOf(x) != null && Splittable(workspace.DocOf(x), x))
             .ToArray();
         if (pages.Length == 0)
-        {
-            Report(Lang.T("To split, point at the first page of the new document or select it."));
-            return;
-        }
+            return false;
         Remember();
         foreach (var x in pages)
             workspace.Split(x);
         selected.Clear();
         Draw();
+        if (pages.Length > 1)
+            Report(Lang.T("Split up, {0} more documents.", pages.Length));
+        return true;
     }
 
     // Ctrl+J: the document under the mouse or with selected pages goes to the end of the one before it.

@@ -33,11 +33,14 @@ Gleicht ein ganzes Dokument einem anderen, Seite für Seite in derselben Reihenf
 | Umschalt+Klick | alle bis dorthin |
 | Klick auf „Dokument 1“ oder Strg+A | ganzes Dokument, nochmal Strg+A = alle Dokumente |
 | Klick auf einen Import in der Leiste | alle Seiten daraus, auch mehrere Importe |
+| „Seiten markieren …“ rechts oben oder Strg+F | nach einer Regel, siehe unten |
 | Entf | Auswahl weglassen |
 | Umschalt+Entf | Auswahl ganz löschen |
 | Esc | Auswahl aufheben |
 
 Oben, an der Stelle der übrigen Knöpfe, erscheint dann eine Leiste mit allem, was für die Auswahl geht, zum Beispiel „Drehen“ oder „Eigenes Dokument“. Selteneres wie „In einzelne Dokumente“ steht hinter „⋯“.
+
+„Seiten markieren …“ (Strg+F) findet Seiten von selbst: „Nach Anzahl“, zum Beispiel jede 2. Seite, oder „Nach Wörtern im Text“, zum Beispiel `Rechnungsnummer, Versicher*`. Das gilt für alle offenen Dokumente oder nur für die mit markierten Seiten, gezählt wird in jedem für sich. Weggelassene Seiten zählen mit, leere Rückseiten verschieben also nichts. „Markieren“ wählt die Seiten aus, „Davor trennen“ beginnt gleich bei jeder ein neues Dokument: So ist ein Stapel zweiseitiger Briefe in einem Schritt getrennt.
 
 Umsortieren geht durch Ziehen, mit „⋯“ → „Reihenfolge umkehren“ für die Auswahl oder in der großen Ansicht mit „Eine Stelle nach vorn“ und „Eine Stelle nach hinten“. Sobald es weggelassene oder vielleicht doppelte Seiten gibt, erscheint oben ein Filter dafür.
 
@@ -52,7 +55,7 @@ Mit „＋“ zwischen den Seiten scannst du dort eine Seite nach oder fügst ei
 Für einen großen Bestand geht es so am schnellsten:
 
 1. Mehrere PDFs auf einmal öffnen oder Stapel für Stapel scannen.
-2. Mit ✂ trennen, oder Seiten markieren und oben „⋯“ → „In einzelne Dokumente“.
+2. Mit ✂ trennen, oder viele auf einmal mit Strg+F: nach fester Seitenzahl oder vor bestimmten Wörtern.
 3. Mit Strg+E Namen nach Muster setzen, dazu Korrespondent, Typ und Tags.
 4. Mit Strg+L die Titel in der Liste prüfen (ohne Paperless die Namen), Enter springt zum nächsten. Oder gleich Strg+Enter: senden und zum nächsten.
 5. Den Rest senden. Das läuft im Hintergrund, du machst gleich mit dem nächsten Stapel weiter.
@@ -119,6 +122,7 @@ Unten rechts auf „Liste“ umschalten. Dann stehen die Dokumente untereinander
 | Strg+O | PDF öffnen |
 | Strg+H, Strg+R | gerade geöffnetes PDF anhängen, als Rückseiten einsortieren |
 | Strg+T | vor der Seite unter der Maus oder den markierten Seiten trennen, in der großen Ansicht auch T (nur Seitenansicht) |
+| Strg+F | Seiten nach Anzahl oder Wörtern markieren |
 | Strg+D | doppelte Seiten und Dokumente vergleichen |
 | Strg+Klick, Umschalt+Klick | einzelne Seite, alle bis dorthin |
 | Strg+A | ganzes Dokument, nochmal = alle Dokumente |

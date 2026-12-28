@@ -59,6 +59,13 @@ public partial class Editor
             scroll.ScrollToHorizontalOffset(scroll.HorizontalOffset - e.Delta / 2);
             e.Handled = true;
         };
+        // On the far right, so it stays in place no matter how many imports there are
+        ruleButton = AddButton(filterBar, Lang.T("Select pages") + " …", RuleTip(), SelectByRule);
+        Flat(ruleButton).Padding = new Thickness(10, 0, 10, 0);
+        ruleButton.Height = 28;
+        ruleButton.Margin = new Thickness(8, 0, 0, 0);
+        ruleButton.VerticalAlignment = VerticalAlignment.Top;
+        DockPanel.SetDock(ruleButton, Dock.Right);
         DockPanel.SetDock(scroll, Dock.Right);
         filterBar.Children.Add(scroll);
         filterFrame = new Border { Padding = new Thickness(18, 8, 18, 0), Child = filterBar };
@@ -116,6 +123,7 @@ public partial class Editor
         if (filter == Filter.OnlyOmitted && gone == 0 || filter == Filter.Duplicates && duplicates == 0)
             filter = filterBefore; // nothing left, for example just deleted
         filterFrame.Visibility = all > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ruleButton.Visibility = asList ? Visibility.Collapsed : Visibility.Visible;
         importScroller.Visibility = asList ? Visibility.Collapsed : Visibility.Visible; // pages get marked, there the source is in a column
         filterFrame.Padding = new Thickness(18, asList ? 3 : 8, 18, 0);
         viewChoice.Visibility = filterFrame.Visibility;

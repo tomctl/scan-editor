@@ -133,6 +133,8 @@ partial class T
             Draw();
             Click(this, "✕");
             Ok("✕ clears the selection", selected.Count == 0 && !selectionBar.IsVisible);
+            Clear();
+            await PageRuleTest(o);
         }
         catch (Exception e)
         {

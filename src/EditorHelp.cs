@@ -28,6 +28,7 @@ public partial class Editor
                 { Lang.T("Ctrl+D"), Lang.T("compare duplicates") },
                 { Lang.T("Ctrl+click"), Lang.T("add or remove a page") },
                 { Lang.T("Shift+click"), Lang.T("all pages up to here") },
+                { Lang.T("Ctrl+F"), Lang.T("select every so many pages, or by words") },
                 { Lang.T("Ctrl+A"), Lang.T("whole document, again = all") },
                 { "Esc", Lang.T("clear selection") },
                 { Lang.T("Del"), Lang.T("leave selected pages out") },
@@ -127,7 +128,7 @@ public partial class Editor
             right,
             Lang.T("Large archives"),
             Lang.T(
-                "1. Open several PDFs or scan stack after stack.\n2. Split with ✂, or select pages and use “⋯” → “Into single documents”.\n3. Ctrl+E: set names by pattern, for example {0}.\n4. Ctrl+L: check titles in the list, Enter for the next one, Ctrl+Enter sends it.\n5. Send the rest. This runs in the background, go on with the next stack.\n\nThe title comes from the pattern under “Suggestions”, otherwise from the name. Saved PDFs are always called like the name.",
+                "1. Open several PDFs or scan stack after stack.\n2. Split with ✂, or select pages and use “⋯” → “Into single documents”. Ctrl+F finds the pages, for example every second one.\n3. Ctrl+E: set names by pattern, for example {0}.\n4. Ctrl+L: check titles in the list, Enter for the next one, Ctrl+Enter sends it.\n5. Send the rest. This runs in the background, go on with the next stack.\n\nThe title comes from the pattern under “Suggestions”, otherwise from the name. Saved PDFs are always called like the name.",
                 BulkEdit.Shown("{Datum} {Korrespondent} {Titel}")
             )
         );

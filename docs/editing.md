@@ -31,11 +31,14 @@ Orange pages may be duplicates. Click the note or press Ctrl+D to compare both s
 | Shift+click | everything up to there |
 | Click on **Document 1** or Ctrl+A | whole document, Ctrl+A again = all documents |
 | Click on an import in the bar | all its pages, several imports work, too |
+| **Select pages …** at the top right or Ctrl+F | by a rule, see below |
 | Del | leave out the selection |
 | Shift+Del | delete the selection completely |
 | Esc | clear the selection |
 
 A bar with everything you can do with the selection then takes the place of the other buttons at the top, for example **Rotate** or **Own document**. Less common things such as **Into single documents** are behind **⋯**.
+
+**Select pages …** (Ctrl+F) finds pages by itself: **By number**, for example every 2nd page, or **By words in the text**, for example `invoice number, insur*`. It works in all open documents, or only in those with selected pages, and each document is counted on its own. Left out pages count, too, so blank back pages do not shift anything. **Select them** marks the pages, **Split before them** starts a new document at each of them right away: a stack of two-page letters is split in one step.
 
 Reorder pages by dragging, with **⋯** → **Reverse order** for the selection, or in the large view with **One place forward** and **One place back**. As soon as pages are left out or may be duplicates, a filter for them appears at the top.
 
@@ -50,7 +53,7 @@ If **Settings** → **Scanning** → **Straighten crooked pages** is off, you ca
 The fastest way through a large archive:
 
 1. Open several PDFs at once, or scan stack after stack.
-2. Split with ✂, or select pages and choose **⋯** → **Into single documents**.
+2. Split with ✂, or for many at once with Ctrl+F: every so many pages or before certain words.
 3. Press Ctrl+E to set names by pattern, plus correspondent, type and tags.
 4. Press Ctrl+L to check the titles in the list (the names without Paperless), Enter jumps to the next one. Or press Ctrl+Enter to send and go to the next.
 5. Send the rest. This runs in the background, go on with the next stack.
@@ -119,6 +122,7 @@ Switch to **List** at the bottom right (Ctrl+L). It shows one row per document w
 | Ctrl+O | open PDF |
 | Ctrl+H, Ctrl+R | append the PDF you just opened, use it as back pages |
 | Ctrl+T | split before the page under the mouse or the selected pages, in the large view also T (page view only) |
+| Ctrl+F | select pages by number or by words |
 | Ctrl+D | compare duplicate pages and documents |
 | Ctrl+click, Shift+click | select a page, select a range |
 | Ctrl+A | whole document, again = all documents |
