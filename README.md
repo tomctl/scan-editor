@@ -41,7 +41,7 @@ A small program for Windows, no installation, in English and German.
 - Send to Paperless in the background while you go on working. If a document is already there, the program asks
 - After an outage or a restart it continues on its own, a log shows what was sent and when
 - Several Paperless servers to switch between
-- Or save as PDF, without any Paperless
+- Or save as PDF, without any Paperless. Title, date and tags can go into the PDF itself
 
 **Private:** the text is only read on your own PC.
 

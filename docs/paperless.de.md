@@ -46,6 +46,12 @@ Ist „Speichern“ der große Knopf oder kein Paperless eingerichtet, wird hier
 
 **Ordner für PDFs:** Der kleine Pfeil neben „Speichern“ zeigt die letzten Ordner und „Anderer Ordner …“. Der gewählte bleibt. Fehlt er, zum Beispiel ein USB-Stick, fragt der Editor nach einem anderen, und nichts geht verloren.
 
+**Titel, Datum und mehr in der PDF-Datei selbst:** „Einstellungen“ → „Speichern“ → „PDF-Eigenschaften“. Andere Programme zeigen sie dann, zum Beispiel unter „Eigenschaften“.
+
+- Titel, Verfasser, Thema und Stichwörter werden mit Titel, Korrespondent, Typ und Tags gefüllt. Mit Platzhaltern änderst du das, die Vorschau zeigt das Ergebnis. Ein leeres Feld wird weggelassen.
+- Als Erstelldatum kommt das Datum des Dokuments hinein, der Tag des Scans oder nichts.
+- Das gilt für gespeicherte PDFs und für die Kopie beim Senden. Das PDF für Paperless bleibt ohne, denn Paperless hat eigene Felder und erkennt Doppelte an gleichen Dateien.
+
 ## Postausgang
 
 Gesendet wird im Hintergrund. Was noch unterwegs ist oder deine Hilfe braucht, steht unten rechts im Postausgang.

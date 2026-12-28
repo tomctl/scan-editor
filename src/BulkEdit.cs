@@ -53,6 +53,7 @@ public class BulkEdit
         { "Lage", () => Lang.T("Location") },
         { "Nr", () => Lang.T("No") },
         { "Zähler", () => Lang.T("Counter") },
+        { "Tags", () => Lang.T("Tags") }, // only in the properties of a PDF
         { "Seiten", () => Lang.T("Pages") },
         { "Von", () => Lang.T("From") },
         { "Bis", () => Lang.T("To") },
@@ -406,7 +407,7 @@ public class BulkEdit
     }
 
     // If a value is missing, no double spaces and no dashes at the edges are left over
-    static string Insert(string pattern, Func<string, string> values, int length)
+    public static string Insert(string pattern, Func<string, string> values, int length)
     {
         const string empty = "\0"; // remembers where something is missing
         const string line = "[-–_,/]";

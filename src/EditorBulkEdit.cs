@@ -264,6 +264,8 @@ public partial class Editor
                         BulkEdit.Shown("{Zähler}")
                     )
                     : Lang.T("Keeps counting, also next time and after a restart. No number is used twice");
+            case "Tags":
+                return Lang.T("All tags, separated by commas");
             case "Seiten":
                 return Lang.T("Number of pages");
             case "Von":

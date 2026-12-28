@@ -17,12 +17,15 @@ English texts are in the code, every other language is one file in `src/language
 
 ## Code
 
-1. For anything bigger than a small fix, open an issue first, so nobody works in vain.
+1. For anything bigger than a small fix, open an issue first and wait for an answer, so nobody works in vain.
 2. Read [Development](docs/development.md) (build, tests, what each file is for) and the rules in [CLAUDE.md](CLAUDE.md). They apply to people, too.
 3. The most important ones: C# 5, only libraries that come with Windows, no extra clicks in the common case, saved data of older versions stays readable.
 4. Add a test for new functions and run the parts you changed, for example `test/run.sh files state`. If you cannot run them, say so in the pull request.
 5. Update `CHANGELOG.md` and the guides in English and German. If you only speak one of them, we do the other.
-6. One topic per pull request, with short commits in English: "Add column chooser to list view".
+6. **One issue per pull request, never several in one.** Name it in the text, for example `Closes #5`. Nothing else goes in, not even tidying up along the way. Then every change can be checked, and taken back, on its own.
+7. Short commits in English: "Add column chooser to list view".
+
+Work in your own fork. Every pull request needs the approval of the maintainer and a green check before it can be merged.
 
 AI tools are fine, as long as you have read, understood and tried out what you submit.
 

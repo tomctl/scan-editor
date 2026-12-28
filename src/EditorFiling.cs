@@ -27,18 +27,22 @@ public partial class Editor
             return;
         if (!await FolderExists(only != null))
             return;
-        if (!GiveNumbers(what, false))
+        if (!GiveNumbers(what, Properties.On))
             return;
         NumbersUsed();
         string time = "Scan " + DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss");
         var ab = new List<string>();
         var task = what.Select(
                 (d, i) =>
-                    new
+                {
+                    string name = d.Name.Trim() != "" ? d.Name.Trim() : time + (what.Count > 1 ? " " + (i + 1) : "");
+                    return new
                     {
-                        Name = d.Name.Trim() != "" ? d.Name.Trim() : time + (what.Count > 1 ? " " + (i + 1) : ""),
+                        Name = name,
                         Pages = d.Pages.Where(x => !x.Omitted).ToArray(),
-                    }
+                        Properties = Properties.For(d, FileNames.WithoutPdf(name), Service.Url == ""),
+                    };
+                }
             )
             .ToList();
         if (
@@ -58,7 +62,8 @@ public partial class Editor
                             Pdf.PutDown(
                                 Path.Combine(Folder, "fertig" + i + ".pdf"),
                                 TargetFolder,
-                                FileNames.FileName(task[i].Name, time)
+                                FileNames.FileName(task[i].Name, time),
+                                task[i].Properties
                             )
                         );
                     }
@@ -241,6 +246,7 @@ public partial class Editor
                         Tags = d.Tags.ToArray(),
                         Seiten = d.Visible.Length,
                         Kopie = Copy ? TargetFolder : null,
+                        Eigenschaften = Copy ? Properties.For(d, n, false) : null,
                     };
                 }
             )

@@ -29,6 +29,7 @@ public class OutboxItem
     public int Seiten;
     public string Stapel; // sent together; equal titles within a stack are not worth asking about
     public string Kopie; // folder for a copy after sending, otherwise null
+    public Dictionary<string, string> Eigenschaften; // for this copy, null = none
     public string Auftrag;
     public string Nummer;
     public string Meldung;

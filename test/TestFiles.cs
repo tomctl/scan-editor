@@ -839,6 +839,8 @@ partial class T : Editor
                 await t.PatternTest(a[0]);
             else if (a[1] == "counter")
                 await t.CounterTest(a[0]);
+            else if (a[1] == "properties")
+                await t.PropertiesTest(a[0]);
             else if (a[1] == "folder")
                 await t.FolderTest(a[0]);
             else if (a[1] == "name")

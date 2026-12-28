@@ -31,7 +31,7 @@ In `%LOCALAPPDATA%\Scan-Editor`:
 - Nach einem unerwarteten Fehler ein Bericht mit Versionen, Fehlerart und Stellen im Programm, bis du ihn meldest oder verwirfst. Abschaltbar.
 - Bei Betas eine Sicherung von Einstellungen, Token (verschlüsselt) und der Liste des Postausgangs, bei Updates die neue Version.
 
-Gespeicherte PDFs liegen in dem Ordner, den du wählst.
+Gespeicherte PDFs liegen in dem Ordner, den du wählst. Titel, Korrespondent, Typ und Tags stehen nur dann in ihren Eigenschaften, wenn du das einschaltest.
 
 ## Alles löschen
 

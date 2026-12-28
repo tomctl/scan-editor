@@ -3,6 +3,7 @@
 // Window of the settings: sections on the left, content on the right, one "Übernehmen" for everything at the bottom.
 // Every field writes straight into the input, so nothing is lost when switching. Only connections are saved at once
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -400,6 +401,7 @@ public partial class Editor
         );
         var notice = BoxNotice(box, "");
         notice.Foreground = Hue("#B8323F");
+        Action mark = () => b.Problem(notice.Text != "" ? notice.Text : fresh.Properties.Error());
         int round = 0;
         Action lookUp = async () =>
         {
@@ -409,7 +411,7 @@ public partial class Editor
             if (r != round)
                 return;
             notice.Text = present ? "" : Lang.T("This folder is not there right now.");
-            b.Problem(present ? null : notice.Text);
+            mark();
         };
         var same = Delayed(400, lookUp);
         folder.TextChanged += (s, e) =>
@@ -421,6 +423,168 @@ public partial class Editor
         lookUp();
         BoxCheck(box, Lang.T("Open the folder after saving"), fresh.Open, on => fresh.Open = on);
         BoxCheck(box, Lang.T("When sending to Paperless, also keep a copy here"), fresh.Copy, on => fresh.Copy = on);
+        PropertiesBox(b, fresh, mark);
+    }
+
+    // What is written into the PDF itself. The fields are only there once it is on
+    void PropertiesBox(SettingsSection b, SettingsInput fresh, Action mark)
+    {
+        var p = fresh.Properties;
+        var box = Box(b.Page, Lang.T("PDF properties"));
+        var details = new StackPanel { Margin = new Thickness(0, 6, 0, 0) };
+        Action show = null;
+        Action switched = () =>
+        {
+            if (p.On && show == null)
+                show = PropertyFields(details, p, mark);
+            details.Visibility = p.On ? Visibility.Visible : Visibility.Collapsed;
+            if (show != null)
+                show();
+        };
+        BoxCheck(
+            box,
+            Lang.T("Write title, date and more into saved PDFs"),
+            p.On,
+            on =>
+            {
+                p.On = on;
+                switched();
+            }
+        );
+        BoxNotice(
+            box,
+            Lang.T(
+                "Other programs show and find them, for example under “Properties”. Paperless does not need them, it has its own fields."
+            )
+        );
+        box.Children.Add(details);
+        switched();
+    }
+
+    // Fields, placeholders and the result right below. Returns what renews the preview
+    Action PropertyFields(Panel details, PdfProperties p, Action mark)
+    {
+        Action show = () => { };
+        TextBox last = null;
+        Action<string, string, Action<string>> row = (name, value, setter) =>
+        {
+            var field = new TextBox { Text = BulkEdit.Shown(value), Padding = new Thickness(5, 4, 5, 4) };
+            AutomationProperties.SetName(field, name);
+            BoxRow(details, name, WithHint(field, Lang.T("Leave empty")));
+            field.TextChanged += (s, e) =>
+            {
+                setter(BulkEdit.Saved(field.Text));
+                show();
+            };
+            field.GotKeyboardFocus += (s, e) => last = field;
+            last = last ?? field;
+        };
+        row(Lang.T("Title"), p.Title, t => p.Title = t);
+        row(Lang.T("Author"), p.Author, t => p.Author = t);
+        row(Lang.T("Subject"), p.Subject, t => p.Subject = t);
+        row(Lang.T("Keywords"), p.Keywords, t => p.Keywords = t);
+        var buttonsFor = new Dictionary<string, Button>();
+        BoxRow(
+            details,
+            Lang.T("Insert"),
+            PlaceholderButtons(
+                PdfProperties.Placeholders,
+                x =>
+                {
+                    last.Focus();
+                    return last;
+                },
+                buttonsFor
+            )
+        );
+        foreach (var x in buttonsFor)
+            x.Value.ToolTip = PlaceholderTip(x.Key.Trim('{', '}'), false);
+        var dates = new[] { PdfProperties.DateText, PdfProperties.DateScan, PdfProperties.DateEmpty };
+        BoxChoice(
+            details,
+            Lang.T("Created on"),
+            new[] { Lang.T("Date of the document"), Lang.T("Day it was scanned or opened"), Lang.T("Leave empty") },
+            Math.Max(0, Array.IndexOf(dates, p.Date)),
+            number =>
+            {
+                p.Date = dates[number];
+                show();
+            }
+        );
+
+        var d = PreviewDoc();
+        string header = d == null ? Lang.T("Preview with a sample letter") : Lang.T("Preview: document {0}", Docs.IndexOf(d) + 1);
+        if (d == null)
+        {
+            d = ExampleDoc();
+            d.Presets = CurrentPresets();
+            d.RenewSuggestion(
+                List("correspondents").Concat(new[] { "Stadtwerke Musterstadt" }).ToArray(),
+                List("document_types"),
+                List("tags"),
+                Service.Url == ""
+            );
+        }
+        var preview = new StackPanel();
+        details.Children.Add(
+            new Border
+            {
+                Background = Hue("#E8F0FD"),
+                CornerRadius = new CornerRadius(6),
+                Padding = new Thickness(14, 8, 14, 8),
+                Margin = new Thickness(0, 4, 0, 8),
+                Child = preview,
+            }
+        );
+        var title = new TextBlock
+        {
+            Text = header,
+            FontWeight = FontWeights.SemiBold,
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 0, 0, 4),
+        };
+        preview.Children.Add(title);
+        var results = new Dictionary<string, TextBlock>();
+        foreach (
+            var x in new[]
+            {
+                Tuple.Create("Title", Lang.T("Title")),
+                Tuple.Create("Author", Lang.T("Author")),
+                Tuple.Create("Subject", Lang.T("Subject")),
+                Tuple.Create("Keywords", Lang.T("Keywords")),
+                Tuple.Create("CreationDate", Lang.T("Created on")),
+            }
+        )
+        {
+            var line = new DockPanel { Margin = new Thickness(0, 1, 0, 1) };
+            var label = FieldLabel(x.Item2);
+            label.Width = PresetsLeft - 8;
+            line.Children.Add(label);
+            results[x.Item1] = new TextBlock { TextTrimming = TextTrimming.CharacterEllipsis };
+            line.Children.Add(results[x.Item1]);
+            preview.Children.Add(line);
+        }
+        show = () =>
+        {
+            mark();
+            string error = p.Error();
+            title.Text = error ?? header;
+            title.Foreground = Hue(error == null ? "#1B2430" : "#B8323F");
+            if (!p.On || error != null)
+                return; // the last valid preview stays
+            var values = p.For(d, "Scan", Service.Url == "");
+            foreach (var x in results)
+            {
+                string value;
+                bool present = values.TryGetValue(x.Key, out value);
+                if (present && x.Key == "CreationDate")
+                    value = DateTime.Parse(value).ToString(Lang.DateFormat, System.Globalization.CultureInfo.InvariantCulture);
+                x.Value.Text = present ? value : Lang.T("empty");
+                x.Value.Foreground = Hue(present ? "#1B2430" : "#8A93A1");
+                x.Value.ToolTip = present ? value : null;
+            }
+        };
+        return show;
     }
 
     // ---------- Scanning ----------

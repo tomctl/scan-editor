@@ -187,12 +187,12 @@ partial class T
             docs = Docs.ToList();
             docs[1].Sent = null;
             Omit(docs[1].Pages[1]);
-            Copy = true;
+            Copy = Properties.On = true;
             await Send();
             await sent();
             Ok(
                 "copy when sending",
-                docs[1].IsSent && File.Exists(z2 + @"\Zweites- a-b (2).pdf") && !Docs.Contains(docs[1]),
+                docs[1].IsSent && PropertiesIn(z2 + @"\Zweites- a-b (2).pdf") != null && !Docs.Contains(docs[1]),
                 Last
             );
             var pt = await Task.Run(() =>
@@ -208,7 +208,7 @@ partial class T
                     && Service.HasToken,
                 pt
             );
-            Copy = false;
+            Copy = Properties.On = false;
             var on = Current();
             on.Dpi = 2;
             on.Color = 1;

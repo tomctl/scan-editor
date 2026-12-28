@@ -7,20 +7,82 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 
 public static class Pdf
 {
-    // Put a copy into a folder, never overwrite anything: if the name exists, (2) is added. Returns the file name
-    public static string PutDown(string pdf, string folder, string name)
+    // Put a copy into a folder, never overwrite anything: if the name exists, (2) is added. Returns the file name.
+    // properties: written into the copy, null = none
+    public static string PutDown(string pdf, string folder, string name, IDictionary<string, string> properties = null)
     {
         for (int k = 1; ; k++)
         {
             string destinationPath = Path.Combine(folder, name + (k == 1 ? "" : " (" + k + ")") + ".pdf");
             if (File.Exists(destinationPath))
                 continue;
-            File.Copy(pdf, destinationPath);
+            if (properties == null)
+                File.Copy(pdf, destinationPath);
+            else
+                CopyWith(properties, pdf, destinationPath);
             return Path.GetFileName(destinationPath);
         }
+    }
+
+    // The properties are appended, as the format intends for changes: the pages stay as they are, and so does the original,
+    // because Paperless recognizes duplicates by equal files
+    static void CopyWith(IDictionary<string, string> properties, string pdf, string destinationPath)
+    {
+        using (var source = File.OpenRead(pdf))
+        {
+            var end = new byte[(int)Math.Min(200, source.Length)];
+            source.Seek(-end.Length, SeekOrigin.End);
+            source.Read(end, 0, end.Length);
+            source.Position = 0;
+            var m = Regex.Match(
+                Encoding.ASCII.GetString(end),
+                @"/Size (\d+)/Root 1 0 R/Info 3 0 R>>\nstartxref\n(\d+)\n%%EOF\n$"
+            );
+            if (!m.Success)
+                throw new Exception(Lang.T("The PDF is incomplete."));
+            var f = new FileStream(destinationPath, FileMode.CreateNew);
+            try
+            {
+                using (f)
+                {
+                    source.CopyTo(f);
+                    long info = f.Position;
+                    string text =
+                        "3 0 obj\n<</Producer(Scan-Editor)"
+                        + string.Concat(properties.Select(x => "/" + x.Key + PropertyValue(x.Key, x.Value)))
+                        + ">>\nendobj\n";
+                    text +=
+                        "xref\n3 1\n"
+                        + info.ToString("0000000000")
+                        + " 00000 n \ntrailer\n<</Size "
+                        + m.Groups[1].Value
+                        + "/Root 1 0 R/Info 3 0 R/Prev "
+                        + m.Groups[2].Value
+                        + ">>\nstartxref\n"
+                        + (info + text.Length)
+                        + "\n%%EOF\n";
+                    var b = Encoding.ASCII.GetBytes(text);
+                    f.Write(b, 0, b.Length);
+                }
+            }
+            catch
+            {
+                File.Delete(destinationPath); // half a file is worse than none
+                throw;
+            }
+        }
+    }
+
+    // As UTF-16, so every character works and none needs escaping
+    static string PropertyValue(string name, string value)
+    {
+        return name == "CreationDate"
+            ? "(D:" + value.Replace("-", "") + "000000)"
+            : "<FEFF" + string.Concat(Encoding.BigEndianUnicode.GetBytes(value).Select(x => x.ToString("X2"))) + ">";
     }
 
     // The JPEG files go in unchanged, so without loss of quality. pages: file and dpi.

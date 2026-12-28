@@ -634,7 +634,10 @@ public class Sender
         if (s.Kopie != null)
             try
             {
-                message = Lang.T("Copy: {0}", Pdf.PutDown(PdfOf(s.Id), s.Kopie, Path.GetFileNameWithoutExtension(s.Datei)));
+                message = Lang.T(
+                    "Copy: {0}",
+                    Pdf.PutDown(PdfOf(s.Id), s.Kopie, Path.GetFileNameWithoutExtension(s.Datei), s.Eigenschaften)
+                );
             }
             catch (Exception e)
             {

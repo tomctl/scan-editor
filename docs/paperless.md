@@ -46,6 +46,12 @@ Without Paperless, or if **Save** is the big button, these save instead of sendi
 
 **Folder for PDFs:** The small arrow next to **Save** shows the last folders and **Another folder …**. The chosen one stays. If it is missing, for example a USB stick, the editor asks for another one and nothing is lost.
 
+**Title, date and more in the PDF itself:** **Settings** → **Save** → **PDF properties**. Other programs then show them, for example under "Properties".
+
+- Title, author, subject and keywords are filled with title, correspondent, type and tags. You can change that with placeholders, the preview shows the result. An empty field is left out.
+- The creation date is the date of the document, the day of the scan, or nothing.
+- This applies to saved PDFs and to the copy when sending. The PDF for Paperless stays without them, because Paperless keeps its own fields and recognizes duplicates by equal files.
+
 ## Outbox
 
 Sending runs in the background. Whatever is still on its way or needs your help is in the outbox at the bottom right.

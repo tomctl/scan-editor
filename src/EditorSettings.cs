@@ -31,6 +31,7 @@ public partial class Editor
     public string Choice = "";
     public bool OpenFolderAfter = true;
     public bool Copy;
+    public PdfProperties Properties = new PdfProperties(); // of saved PDFs
     Dictionary<string, string> config = new Dictionary<string, string>(); // Choice = printer, empty = automatic
 
     string Value(string n, string otherwise)
@@ -95,6 +96,7 @@ public partial class Editor
         Choice = Value("drucker", "");
         OpenFolderAfter = Value("ordnerauf", "1") == "1";
         Copy = Value("kopie", "0") == "1";
+        Properties = PdfProperties.Read(config);
         DpiIndex = Math.Max(0, Math.Min(2, Figure("dpi", 0)));
         ColorIndex = Figure("farbe", 0) == 1 ? 1 : 0;
         Straight = Value("gerade", "1") == "1";
@@ -141,6 +143,7 @@ public partial class Editor
         public string Printer;
         public bool Open;
         public bool Copy;
+        public PdfProperties Properties;
         public bool Straight;
         public bool SetUpright;
         public bool BothSides;
@@ -163,6 +166,7 @@ public partial class Editor
             Printer = Choice,
             Open = OpenFolderAfter,
             Copy = Copy,
+            Properties = Properties.Copy(),
             Straight = Straight,
             SetUpright = SetUpright,
             BothSides = BothSides,
@@ -193,6 +197,7 @@ public partial class Editor
         fresh["drucker"] = a.Printer;
         fresh["ordnerauf"] = a.Open ? "1" : "0";
         fresh["kopie"] = a.Copy ? "1" : "0";
+        a.Properties.Write(fresh);
         fresh["dpi"] = a.Dpi.ToString();
         fresh["farbe"] = a.Color.ToString();
         fresh["gerade"] = a.Straight ? "1" : "0";
@@ -314,6 +319,9 @@ public partial class Editor
                     fresh.Printer
                 )
             );
+        string pattern = fresh.Properties.Error();
+        if (pattern != null)
+            return Tuple.Create(SectionSaving, pattern);
         if (fresh.Folder == TargetFolder || (fresh.FolderExists ?? FolderIsThere(fresh.Folder)))
             return null;
         return Tuple.Create(SectionSaving, Lang.T("The save folder does not exist:\n{0}", fresh.Folder));
@@ -379,6 +387,7 @@ public partial class Editor
         SetFolder(fresh.Folder);
         OpenFolderAfter = fresh.Open;
         Copy = fresh.Copy;
+        Properties = fresh.Properties.Copy();
         Straight = fresh.Straight;
         SetUpright = fresh.SetUpright;
         BothSides = fresh.BothSides;

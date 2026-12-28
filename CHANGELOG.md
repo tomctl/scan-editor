@@ -2,6 +2,10 @@
 
 One section `## 1.2.3` per version, `## 1.2.3-beta.1` for a beta. The release uses it as its text.
 
+## 1.1.0
+
+- Saved PDFs can carry title, author, subject, keywords and a date in their properties, so other programs show and find them. What goes in is up to you: **Settings** → **Save** → **PDF properties**. Off at the start
+
 ## 1.0.0
 
 The first public version.
