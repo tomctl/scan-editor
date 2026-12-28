@@ -62,6 +62,16 @@ partial class T
             string actual = Zr(text);
             Ok("period: " + text.Replace("\n", " / "), x.Split('=')[1].Split('|').Contains(actual), actual);
         }
+        // Only the recipient is known: better nobody than the wrong one
+        Func<string, string> from = text =>
+            Suggestion.Make(new[] { text }, new[] { "Erika Muster", "Stadtwerke" }, new string[0], new string[0]).Korrespondent;
+        const string Address = "Erika Muster\nMusterweg 1\n12345 Musterstadt\n";
+        Ok("payslip: the recipient is not the correspondent", from("Abrechnung der Brutto/Netto-Bezüge\n" + Address) == "");
+        Ok("  nor in the certificate for the tax", from("Lohnsteuerbescheinigung 2024\n" + Address) == "");
+        Ok("  nor after Frau", from("Gehaltsabrechnung\nFrau Erika Muster\nMusterweg 1\n12345 Musterstadt") == "");
+        Ok("  a letterhead still counts", from(Address + "\nRechnung") == "Erika Muster");
+        Ok("  the company counts", from("Stadtwerke\nGehaltsabrechnung\n" + Address) == "Stadtwerke");
+
         // No period in the text: the rule decides
         Func<string, string, string, string> without = (text, instead, pattern) =>
             V(

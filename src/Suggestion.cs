@@ -220,11 +220,19 @@ public class Suggestion
     // as a correspondent would otherwise be the sender of every letter
     static string Sender(string text, string[] names)
     {
+        if (ToEmployee.IsMatch(text)) // better nobody than the recipient; in a letter one wrote oneself it is the right one
+            names = names.Where(k => !IsRecipient(text, k, names)).ToArray();
         return names.OrderBy(k => IsRecipient(text, k, names)).ThenByDescending(k => k.Length).FirstOrDefault() ?? "";
     }
 
+    // From the employer: the name above the address is always the recipient, even if nobody else was found
+    static readonly Regex ToEmployee = new Regex(
+        @"(?:gehalts|lohn|entgelt|verdienst|bezüge)abrechnung|abrechnung\s+der\s+brutto|lohnsteuerbescheinigung|meldebescheinigung|meldung\s+zur\s+sozialversicherung",
+        I
+    );
+
     // "Herrn Max Muster", or the name on a line of its own above street and town, with another name before it.
-    // Without one before it, it could be the letterhead
+    // Without one before it, it could be the letterhead, except in letters from the employer
     static bool IsRecipient(string text, string name, string[] names)
     {
         string words = Words(name);
@@ -235,7 +243,8 @@ public class Suggestion
             @"(?:^|\n)[^\S\n]*" + words + @"[^\S\n]*\n(?:[^\n]*\n){1,2}?[^\S\n]*(?:D\s?-\s?)?\d{5}\s+\p{L}",
             I
         );
-        return address.Success && names.Any(k => k != name && Contains(text.Substring(0, address.Index), k));
+        return address.Success
+            && (ToEmployee.IsMatch(text) || names.Any(k => k != name && Contains(text.Substring(0, address.Index), k)));
     }
 
     static string Words(string name)

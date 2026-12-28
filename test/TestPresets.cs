@@ -66,7 +66,7 @@ partial class T
             "Beitragsrechnung=Beitragsrechnung||Versicherung,Rechnung",
             "Einkommensteueränderungsbescheid=Einkommensteuerbescheid|Bescheid|Steuern",
             "Bescheid über die Einkommensteuer=Einkommensteuerbescheid|Bescheid|Steuern",
-            "Lohnsteuerbescheinigung=Lohnsteuerbescheinigung||Steuern",
+            "Lohnsteuerbescheinigung=Lohnsteuerbescheinigung|Bescheinigung|Steuern",
             "Kindergeld=Kindergeld|Bescheid|Kindergeld",
             "Rentenbescheid=Rentenbescheid|Bescheid|Rente",
             "Renteninformation=Renteninformation||Rente",

@@ -114,7 +114,7 @@ versicherungsschein|Versicherungsschein|Vertrag|Versicherung
 beitragsrechnung|Beitragsrechnung||Versicherung,Rechnung
 einkommensteuer*bescheid|Einkommensteuerbescheid|Bescheid|Steuern
 bescheid für … einkommensteuer, bescheid über … einkommensteuer|Einkommensteuerbescheid|Bescheid|Steuern
-lohnsteuerbescheinigung|Lohnsteuerbescheinigung||Steuern
+lohnsteuerbescheinigung|Lohnsteuerbescheinigung|Bescheinigung|Steuern
 meldebescheinigung … sozialversicherung, meldung … sozialversicherung|Meldebescheinigung Sozialversicherung|Bescheinigung|Arbeit
 kindergeld|Kindergeld|Bescheid|Kindergeld
 rentenbescheid|Rentenbescheid|Bescheid|Rente
