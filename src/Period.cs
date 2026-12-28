@@ -209,37 +209,67 @@ public static class Period
         "Dezember",
     };
 
-    // "Gehaltsabrechnung fur Auqust 2025": one misread letter in the month or a misread "für" right after the kind.
+    // Up to three pieces: the text recognition tears words apart if the letters are far from each other
+    const string Pieces = @"(\p{L}[^\s]{0,9}(?:[^\S\n][^\s]{1,9}){0,2}?)";
+    const string YearBehind = @"\s+(?<year>(?:19|20)\d\d)";
+    const string For = @"f\S{1,3}";
+
+    // "Gehaltsabrechnung fur Au qust 2025", or "für August 2025" on a line of its own: the month may be torn apart or slightly misread.
     // Only there, and only if exactly one month fits
     static string RepairMonth(string text, Rule kind)
     {
         if (!Regex.IsMatch(kind.Art, "abrechnung", I))
             return text;
+        MatchEvaluator repair = m =>
+        {
+            string month = MonthFrom(m.Groups[2].Value + (m.Groups["rest"].Success ? m.Groups["rest"].Value : ""));
+            return month == null ? m.Value : m.Groups[1].Value + "für " + month + " " + m.Groups["year"].Value;
+        };
+        text = Regex.Replace(
+            text,
+            @"(?<!\p{L})(" + kind.Pattern() + @"\W{1,10})(?:" + For + @"\s+)?" + Pieces + YearBehind + @"(?!\d)",
+            repair,
+            I
+        );
+        const RegexOptions lines = I | RegexOptions.Multiline;
+        text = Regex.Replace(text, @"^([^\S\n]*)" + For + @"[^\S\n]+" + Pieces + YearBehind + @"[^\S\n]*\r?$", repair, lines);
+        // "für A", something else, "pril 2025"
         return Regex.Replace(
             text,
-            @"(?<!\p{L})(" + kind.Pattern() + @"\W{1,10})(?:f\S{1,3}\s+)?(\p{L}[\p{L}\d]{2,9})(\s+(?:19|20)\d\d)(?!\d)",
-            m =>
-            {
-                string word = m.Groups[2].Value;
-                var fitting = MonthNames.Where(x => string.Equals(x, word, StringComparison.OrdinalIgnoreCase)).ToArray();
-                if (fitting.Length == 0)
-                    fitting = MonthNames.Where(x => OneLetterOff(x.ToLowerInvariant(), word.ToLowerInvariant())).ToArray();
-                return fitting.Length == 1 ? m.Groups[1].Value + "für " + fitting[0] + m.Groups[3].Value : m.Value;
-            },
-            I
+            @"^([^\S\n]*)"
+                + For
+                + @"[^\S\n]+(\p{L}\S{0,8})[^\S\n]*\r?\n(?:[^\n]*\n){0,2}?[^\S\n]*(?<rest>\S{1,9})"
+                + YearBehind
+                + @"[^\S\n]*\r?$",
+            repair,
+            lines
         );
     }
 
-    // One letter different, missing or too many. "Mai" is too short for the last two
-    static bool OneLetterOff(string month, string word)
+    // null = none or not clear
+    static string MonthFrom(string pieces)
     {
-        if (month.Length == word.Length)
-            return month.Where((x, i) => x != word[i]).Count() == 1;
-        string longer = month.Length > word.Length ? month : word;
-        string shorter = month.Length > word.Length ? word : month;
-        return longer.Length == shorter.Length + 1
-            && shorter.Length > 3
-            && Enumerable.Range(0, longer.Length).Any(i => longer.Remove(i, 1) == shorter);
+        string word = Regex.Replace(pieces, @"\W", "").ToLowerInvariant();
+        if (word.Length < 3)
+            return null;
+        var nearest = MonthNames.GroupBy(x => Mistakes(x.ToLowerInvariant(), word)).OrderBy(x => x.Key).First();
+        string month = nearest.First();
+        return nearest.Count() == 1 && nearest.Key <= (month.Length >= 8 ? 2 : 1) ? month : null;
+    }
+
+    // How many letters are different, missing or too many
+    static int Mistakes(string a, string b)
+    {
+        var before = Enumerable.Range(0, b.Length + 1).ToArray();
+        for (int i = 1; i <= a.Length; i++)
+        {
+            var now = new int[b.Length + 1];
+            now[0] = i;
+            for (int k = 1; k <= b.Length; k++)
+                now[k] = Math.Min(Math.Min(before[k], now[k - 1]) + 1, before[k - 1] + (a[i - 1] == b[k - 1] ? 0 : 1));
+            before = now;
+        }
+        return before[b.Length];
     }
 
     // Item1 = year, Item2 = month; both empty = nothing certain found

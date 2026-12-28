@@ -34,7 +34,13 @@ partial class T
             "Meldebescheinigung zur Sozialversicherung\nBeschäftigungszeit vom 01.01.2024 bis 31.12.2024=2024",
             "Abrechnung der Brutto/Netto-Bezüge für Auqust 2025=2025-08",
             "Abrechnung der Brutto/Netto-Bezüge für Apri1 2025=2025-04",
-            "Abrechnung der Brutto/Netto-Bezüge fur Septernber 2025=", // two letters off: rather nothing
+            "Abrechnung der Brutto/Netto-Bezüge fur Septernber 2025=2025-09",
+            "Abrechnung der Brutto/Netto-Bezüge für Augenblick 2025=",
+            "Abrechnung der Brutto/Netto-Bezüge\nfür Au gst 2025\n1 Blatt=2025-08",
+            "Abrechnung der Brutto/Netto-Bezüge\nfür Au qst 2025\n1 Blatt=", // two mistakes in a short name
+            "Abrechnung der Brutto/Netto-Bezüge\nPersonal-Nr.\nGeburtsdatum\nfür Sep tember 2025\n1 Blatt=2025-09",
+            "Abrechnung der Brutto/Netto-Bezüge\nPersonal-Nr.\nfür A\nBlatt 1\nril 2025\nSteuerklasse=2025-04",
+            "Abrechnung der Brutto/Netto-Bezüge\nPersonal-Nr.\nfür die Zukunft 2025\nSteuerklasse=",
             "Abrechnung der Brutto/Netto-Bezüge fur September 2025=2025-09",
             "Abrechnung der Brutto/Netto-Bezüge für Juii 2025=", // June or July
             "Meldebescheinigung der Stadt=", // of the residents' office, no rule
