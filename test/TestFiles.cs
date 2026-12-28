@@ -52,8 +52,15 @@ partial class T : Editor
         return DestinationAnswer.Count > 0 ? DestinationAnswer.Dequeue() : base.WhereTo(files);
     }
 
+    public bool ShowForReal; // build the window, but do not wait for it
+
     public override bool ShowSettings()
     {
+        if (ShowForReal)
+        {
+            Show(SettingsWindow());
+            return false;
+        }
         var k = Text.Dequeue();
         return k != null && Umlauts(TargetFolder, Service.Url, k, Choice, true, false) == null;
     }

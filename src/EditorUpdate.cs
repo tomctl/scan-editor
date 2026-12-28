@@ -26,6 +26,7 @@ public partial class Editor
     readonly DispatcherTimer updateClock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
     UpdateInfo updateFound;
     bool updateSearching;
+    bool searchOnOpening; // the settings were opened with the version at the bottom
     bool updateDownloading;
     bool updateWanted; // clicked when it was not possible: install when closing
     bool updateInstalled;
@@ -34,6 +35,7 @@ public partial class Editor
     StackPanel updateNotice;
     protected TextBlock updateNoticeText;
     protected Button updateButton;
+    protected Button versionButton;
 
     public bool UpdateRestarts { get; private set; }
 
@@ -275,6 +277,20 @@ public partial class Editor
     }
 
     // ---------- Settings ----------
+
+    // Click on the version at the bottom: the section with the updates, and search right away
+    async Task SettingsWithSearch()
+    {
+        searchOnOpening = true;
+        try
+        {
+            await Settings(SectionUpdates);
+        }
+        finally
+        {
+            searchOnOpening = false;
+        }
+    }
 
     void ReadUpdateConfig()
     {

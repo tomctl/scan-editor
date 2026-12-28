@@ -9,7 +9,7 @@
 
 ## Aktualisieren
 
-„Einstellungen“ → „Updates“ → „Nach Updates suchen“, dann „Jetzt aktualisieren“. Der Editor lädt und prüft die neue Version und startet neu, Einstellungen und offene Seiten bleiben. Von Hand geht es weiter: die alte `Scan-Editor.exe` ersetzen.
+Klick unten auf die Version, zum Beispiel „v1.0.0“ (oder „Einstellungen“ → „Updates“ → „Nach Updates suchen“), dann „Jetzt aktualisieren“. Der Editor lädt und prüft die neue Version und startet neu, Einstellungen und offene Seiten bleiben. Von Hand geht es weiter: die alte `Scan-Editor.exe` ersetzen.
 
 Das Programm sucht einmal am Tag und sagt Bescheid, eingesetzt wird nichts ohne deinen Klick. Ändern unter „Einstellungen“ → „Updates“:
 

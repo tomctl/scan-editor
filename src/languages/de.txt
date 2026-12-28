@@ -632,6 +632,7 @@ Just a moment. => Bitte kurz warten.
 Opens the page in the browser. Then replace the old Scan-Editor.exe, settings stay => Öffnet die Seite im Browser. Danach die alte Scan-Editor.exe ersetzen, Einstellungen bleiben
 Download => Herunterladen
 Check for updates => Nach Updates suchen
+Your version. Click to check for updates => Deine Version. Klick sucht nach Updates
 Searching … => Wird gesucht …
 The latest version cannot be looked up here because the project is not public. It works in the browser if you are signed in to GitHub. => Hier lässt sich die neueste Version nicht abfragen, weil das Projekt nicht öffentlich ist. Im Browser geht es, wenn du bei GitHub angemeldet bist.
 View in browser => Im Browser ansehen

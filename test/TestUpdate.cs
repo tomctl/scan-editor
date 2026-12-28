@@ -472,6 +472,23 @@ partial class T
         Photo(info, up + @"\..\j7.png");
         Ok("searching downloads nothing", a.UpNotice() == "" && gh.Figure == 1);
         info.Close();
+
+        // the same with the version at the bottom
+        Preview = null;
+        a.ShowForReal = true;
+        a.versionButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        await WaitFor(() => gh.Figure == 2 && a.searchButton.IsEnabled);
+        Ok(
+            "click on the version: updates open and searched",
+            a.settingsSection == SectionUpdates && a.updateText.Text == "Version 1.2.0 ist da." && gh.Figure == 2,
+            a.updateText.Text
+        );
+        a.ShowForReal = false;
+        Preview.Close();
+        info = a.OpenSettings(SectionUpdates);
+        await Task.Delay(300);
+        Ok("opened normally: no search by itself", gh.Figure == 2, gh.Figure);
+        info.Close();
         a.Close();
     }
 

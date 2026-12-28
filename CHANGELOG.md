@@ -28,5 +28,5 @@ The first public version.
 
 **Program**
 - In English and German, without installation
-- Looks for updates once a day and tells you, nothing is installed without your click. Every release comes with a checksum and a proof of origin
+- Looks for updates once a day and tells you, or with a click on the version at the bottom. Nothing is installed without your click. Every release comes with a checksum and a proof of origin
 - Free software under GPL-3.0-or-later

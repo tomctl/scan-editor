@@ -419,6 +419,13 @@ public partial class Editor : Window
         reportButton.Visibility = Visibility.Collapsed;
         zoom.Children.Add(reportButton);
         zoom.Children.Add(outboxButton);
+        versionButton = FooterButton(
+            "v" + own,
+            Lang.T("Your version. Click to check for updates"),
+            async () => await SettingsWithSearch()
+        );
+        versionButton.Foreground = Hue("#5B6472"); // less important than the others
+        zoom.Children.Add(versionButton);
         zoom.Children.Add(FooterButton(Lang.T("Help"), Lang.T("Keys, placeholders and tips (F1)"), () => Show(HelpWindow())));
         viewChoice = new StackPanel { Margin = new Thickness(4, 0, 0, -6) }; // the gap below the group is not needed here
         zoom.Children.Add(viewChoice);
@@ -930,7 +937,7 @@ public partial class Editor : Window
                 + " "
                 + (ready && !continuation ? Lang.T("You can already split.") : explanation);
         bar.Visibility = busy || IsScanning || stillToRead > 0 && present ? Visibility.Visible : Visibility.Hidden;
-        settingsButton.IsEnabled = free;
+        settingsButton.IsEnabled = versionButton.IsEnabled = free;
         clearButton.IsEnabled = free && present;
         bulkButton.IsEnabled = free && !IsScanning && Docs.Any(d => !d.IsSent);
         ruleButton.IsEnabled = bulkButton.IsEnabled;

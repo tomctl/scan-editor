@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 
 public partial class Editor
 {
@@ -198,5 +199,7 @@ public partial class Editor
             }
             find.IsEnabled = true;
         };
+        if (searchOnOpening)
+            window.Loaded += (s, e) => find.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
     }
 }
