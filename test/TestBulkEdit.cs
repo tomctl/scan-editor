@@ -9,9 +9,74 @@ using System.Web.Script.Serialization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Input;
 
 public partial class T
 {
+    // Typing in a field with names narrows its list down
+    void NarrowTest(string o)
+    {
+        string set = "";
+        var c = NameBox(new[] { "Baur", "Musterbank", "Muster GmbH", "Stadtwerke" }, "", x => set = x);
+        c.Width = 190;
+        c.VerticalAlignment = VerticalAlignment.Top;
+        var w = new Window
+        {
+            Width = 300,
+            Height = 300,
+            Content = c,
+            Resources = Resources,
+        };
+        Show(w);
+        w.Activate();
+        w.UpdateLayout();
+        try
+        {
+            c.ApplyTemplate();
+            var field = (TextBox)c.Template.FindName("PART_EditableTextBox", c);
+            field.Focus();
+            Action<string> type = letters =>
+            {
+                foreach (char x in letters)
+                    field.RaiseEvent(
+                        new TextCompositionEventArgs(
+                            Keyboard.PrimaryDevice,
+                            new TextComposition(InputManager.Current, field, x.ToString())
+                        )
+                        {
+                            RoutedEvent = TextCompositionManager.TextInputEvent,
+                        }
+                    );
+            };
+            Func<string> state = () =>
+                field.Text + "|" + set + "|" + (c.IsDropDownOpen ? string.Join(",", c.Items.Cast<string>()) : "closed");
+            type("must");
+            Ok("typing narrows the list", state() == "must|must|Musterbank,Muster GmbH", state());
+            type("er g");
+            Ok("  the next letters go on behind it", state() == "muster g|muster g|Muster GmbH", state());
+            c.SelectedIndex = 0;
+            Ok("  choosing takes the name", state() == "Muster GmbH|Muster GmbH|Muster GmbH", state());
+            c.IsDropDownOpen = false;
+            c.IsDropDownOpen = true;
+            Ok("  opened again it shows all", c.Items.Count == 4 && field.Text == "Muster GmbH", state());
+            field.CaretIndex = field.Text.Length;
+            type("x");
+            Ok("  nothing fits: closed, the text stays", state() == "Muster GmbHx|Muster GmbHx|closed", state());
+            field.SelectAll();
+            type("BAUR");
+            Ok("  typed completely: nothing left to choose", state() == "BAUR|BAUR|closed", state());
+            c.IsDropDownOpen = true;
+            field.SelectAll();
+            type("werk");
+            Ok("  also in the middle of the name", state() == "werk|werk|Stadtwerke", state());
+            c.IsDropDownOpen = false;
+        }
+        finally
+        {
+            w.Close(); // an open window would keep the test from ending
+        }
+    }
+
     async Task BulkTest(string o)
     {
         try
@@ -124,6 +189,7 @@ public partial class T
                 Everything()
             );
 
+            NarrowTest(o);
             BulkEdit result;
             var f = BulkWindow(BulkDocs(), out result);
             Show(f);

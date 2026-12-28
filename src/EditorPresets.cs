@@ -291,8 +291,10 @@ public partial class Editor
         return both;
     }
 
-    static ComboBox NameBox(string[] list, string value, Action<string> setter)
+    // Typing narrows the list down to what fits; opened with the arrow it shows everything
+    protected static ComboBox NameBox(string[] list, string value, Action<string> setter)
     {
+        list = list.ToArray(); // the filter belongs to the list, so every field needs its own
         var c = new ComboBox
         {
             IsEditable = true,
@@ -302,8 +304,52 @@ public partial class Editor
             Text = value,
             VerticalContentAlignment = VerticalAlignment.Center,
         };
-        c.AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler((s, e) => setter(c.Text.Trim())));
+        bool filtering = false;
+        c.AddHandler(
+            TextBoxBase.TextChangedEvent,
+            new TextChangedEventHandler(
+                (s, e) =>
+                {
+                    if (filtering)
+                        return;
+                    var field = e.OriginalSource as TextBox;
+                    // not if it was filled in or chosen from the list
+                    if (field != null && field.IsKeyboardFocused && !c.Text.Equals(c.SelectedItem))
+                    {
+                        filtering = true;
+                        Narrow(c, field, list);
+                        filtering = false;
+                    }
+                    setter(c.Text.Trim());
+                }
+            )
+        );
+        c.DropDownOpened += (s, e) =>
+        {
+            if (!filtering)
+                c.Items.Filter = null; // with the arrow: everything
+        };
+        c.DropDownClosed += (s, e) =>
+        {
+            if (!c.IsDropDownOpen) // comes late, the next letter may have opened it again
+                c.Items.Filter = null;
+        };
         return c;
+    }
+
+    static void Narrow(ComboBox c, TextBox field, string[] list)
+    {
+        string text = field.Text;
+        int caret = field.CaretIndex;
+        string part = text.Trim();
+        Predicate<object> fits = x => part == "" || ((string)x).IndexOf(part, StringComparison.CurrentCultureIgnoreCase) >= 0;
+        c.SelectedIndex = -1; // otherwise the field is emptied when the chosen one no longer fits
+        c.Items.Filter = fits;
+        c.IsDropDownOpen =
+            part == "" ? c.IsDropDownOpen : list.Any(x => fits(x) && !x.Equals(part, StringComparison.CurrentCultureIgnoreCase));
+        // Opening selects the text and the next letter would replace it
+        field.Text = text;
+        field.Select(caret, 0);
     }
 
     // Box(…) has just created this one: button to the right of its heading

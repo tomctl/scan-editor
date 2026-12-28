@@ -13,6 +13,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
+using System.Windows.Input;
 
 // Fake Paperless that can be disturbed
 class FakePaperless
@@ -516,5 +517,51 @@ partial class T
         Outbox.Resume();
         await Until(() => Outbox.All().All(x => !x.Offen));
         outboxWindow.Close();
+        await ClosingTest(o, at);
+    }
+
+    // Closing while something is still on its way
+    async Task ClosingTest(string o, FakePaperless at)
+    {
+        int closed = 0;
+        System.ComponentModel.CancelEventHandler stay = (s, e) =>
+        {
+            if (!e.Cancel)
+                closed++;
+            e.Cancel = true; // the test goes on
+        };
+        Closing += stay;
+        Close();
+        Ok("closing: nothing on its way, no question", closed == 1 && StillSending == 0, closed + " " + StillSending);
+        at.Hanging = true;
+        await Task.Run(() => ItemCount(Outbox, "schluss", 3));
+        ClosingAnswer.Enqueue(null);
+        Close();
+        Ok(
+            "  still sending: asks, cancel stays open",
+            closed == 1 && StillSending == 3 && !closeWhenSent,
+            closed + " " + StillSending
+        );
+        ClosingAnswer.Enqueue(false);
+        Close();
+        Ok("  close now", closed == 2);
+        ClosingAnswer.Enqueue(true);
+        Close();
+        await Task.Delay(500);
+        Ok("  wait: stays open while sending", closed == 2 && closeWhenSent, closed);
+        RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = PreviewMouseDownEvent });
+        Ok("  a click cancels that", !closeWhenSent);
+        ClosingAnswer.Enqueue(true);
+        Close();
+        at.Hanging = false;
+        Ok("  closes by itself once everything is sent", await Until(() => closed == 3) && Outbox.OnTheWay == 0, closed);
+        bool? answer = null;
+        var f = WhileSendingWindow(5, x => answer = x);
+        f.Show();
+        f.UpdateLayout();
+        Photo(f, o + @"\j3.png");
+        Click(f, "Warten und dann schließen");
+        Ok("  the window gives the answer", answer == true && !f.IsVisible, answer);
+        Closing -= stay;
     }
 }

@@ -114,6 +114,81 @@ public partial class Editor
         ShowStep(); // maybe a connection was added
     }
 
+    // ---------- Closing while something is still being sent ----------
+
+    protected bool closeWhenSent;
+    int helpBeforeClosing;
+
+    // false = stay open for now
+    bool ClosingWhileSending()
+    {
+        closeWhenSent = false;
+        int pending = outbox == null || shutDown ? 0 : outbox.OnTheWay;
+        if (pending == 0)
+            return true;
+        var wait = AskWhileSending(pending);
+        if (wait == false)
+            return true;
+        if (wait == true)
+        {
+            closeWhenSent = true;
+            helpBeforeClosing = outbox.All().Count(x => x.BrauchtHilfe);
+            Report(Lang.T("The editor closes as soon as everything is sent. A click or a key cancels that."));
+            outboxClock.Start(); // maybe the last one was sent during the question
+        }
+        return false;
+    }
+
+    // true = wait, false = close now, null = do not close
+    protected virtual bool? AskWhileSending(int pending)
+    {
+        bool? answer = null;
+        WhileSendingWindow(pending, x => answer = x).ShowDialog();
+        return answer;
+    }
+
+    protected Window WhileSendingWindow(int pending, Action<bool> answer)
+    {
+        StackPanel content;
+        WrapPanel buttons;
+        var window = Window("Scan-Editor", out content, out buttons);
+        window.Width = 520;
+        Heading(
+            content,
+            Lang.N("{0} document is still being sent", "{0} documents are still being sent", pending),
+            Lang.T("If you close now, the rest is sent the next time you start the editor.")
+        );
+        Action<bool> done = x =>
+        {
+            answer(x);
+            window.Close();
+        };
+        AsMainButton(AddButton(buttons, Lang.T("Wait, then close"), null, () => done(true)));
+        AddButton(buttons, Lang.T("Close now"), null, () => done(false));
+        AddButton(buttons, Lang.T("Cancel"), null, () => { }).IsCancel = true;
+        return window;
+    }
+
+    void CloseIfSent()
+    {
+        if (!closeWhenSent || outbox.OnTheWay > 0)
+            return;
+        closeWhenSent = false;
+        if (outbox.Stuck || outbox.All().Count(x => x.BrauchtHilfe) > helpBeforeClosing)
+            Report(Lang.T("Not everything could be sent, so the editor stays open."), true);
+        else
+            Close();
+    }
+
+    // Whoever goes on working does not want it to close
+    void KeepOpen()
+    {
+        if (!closeWhenSent)
+            return;
+        closeWhenSent = false;
+        Report(Lang.T("The editor stays open."));
+    }
+
     void DisplayOutbox()
     {
         var all = outbox.All();
@@ -141,6 +216,7 @@ public partial class Editor
         helpSoFar = help;
         if (refreshOutbox != null)
             refreshOutbox();
+        CloseIfSent();
     }
 
     OutboxRow Line(OutboxItem s)

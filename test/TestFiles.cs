@@ -32,6 +32,15 @@ partial class T : Editor
         return Text.Dequeue();
     }
 
+    public Queue<bool?> ClosingAnswer = new Queue<bool?>(); // empty = close now
+    public int StillSending;
+
+    protected override bool? AskWhileSending(int pending)
+    {
+        StillSending = pending;
+        return ClosingAnswer.Count > 0 ? ClosingAnswer.Dequeue() : false;
+    }
+
     // No real scanner in the test: none is searched for automatically
     public bool Automatic;
 

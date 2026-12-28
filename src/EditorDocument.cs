@@ -316,21 +316,9 @@ public partial class Editor
     // Field with the names from Paperless, new ones can be typed in
     ComboBox ChoiceField(Doc d, string list, string value, Action<string> setter)
     {
-        var c = new ComboBox
-        {
-            IsEditable = true,
-            IsTextSearchEnabled = false,
-            StaysOpenOnEdit = true,
-            ItemsSource = List(list),
-            Text = value,
-            Tag = Tuple.Create(d, list),
-            ToolTip = Lang.T("Choose or type. New names are created after asking you"),
-            VerticalContentAlignment = VerticalAlignment.Center,
-        };
-        c.AddHandler(
-            System.Windows.Controls.Primitives.TextBoxBase.TextChangedEvent,
-            new TextChangedEventHandler((s, e) => setter(c.Text.Trim()))
-        );
+        var c = NameBox(List(list), value, setter);
+        c.Tag = Tuple.Create(d, list);
+        c.ToolTip = Lang.T("Choose or type. New names are created after asking you");
         return c;
     }
 

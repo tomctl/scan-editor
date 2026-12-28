@@ -1181,6 +1181,14 @@ public partial class Editor
         string here = openRow == z ? openColumn : MainColumn;
         bool inMain = here == MainColumn;
         var selection = inMain ? null : openFieldBox as ComboBox;
+        // Nothing chosen in the open list: what was typed counts, without pressing Enter twice
+        if (
+            selection != null
+            && selection.IsDropDownOpen
+            && selection.SelectedIndex < 0
+            && (pressKey == Key.Enter || pressKey == Key.Tab)
+        )
+            selection.IsDropDownOpen = false;
         if (selection != null && selection.IsDropDownOpen)
             return false;
         if (pressKey == Key.PageDown || pressKey == Key.PageUp)

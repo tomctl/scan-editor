@@ -290,6 +290,17 @@ public class Outbox
         get { return senders.Where(x => x.Responsible).Sum(x => x.All().Count(s => s.Offen)); }
     }
 
+    // This many have not arrived yet and are on their way right now. Without those that Paperless is already reading
+    public int OnTheWay
+    {
+        get
+        {
+            return senders
+                .Where(x => x.Responsible && x.Problem == null && !x.Paused)
+                .Sum(x => x.All().Count(s => s.Stand == OutboxItem.Waiting || s.Stand == OutboxItem.Loading));
+        }
+    }
+
     public string LogFile
     {
         get { return log.FilePath; }

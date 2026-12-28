@@ -8,7 +8,9 @@ One section `## 1.2.3` per version, `## 1.2.3-beta.1` for a beta. The release us
 - **Own document** is now called **Into one document**, and **Into single documents** is right next to it instead of behind **⋯**
 - List: select several documents with the check boxes, Shift+click or Ctrl+A, then edit, send, save or delete only these. The selection stays when switching between list and pages
 - Rules can say what counts if no period was read (month of the date, the month before, the year) and have a title of their own: **⋯** at the rule. Payslips use the month of the date. **Edit many** shows where that happened
+- Closing while documents are still being sent asks whether to wait: the editor then closes by itself once everything is sent. What is left is sent at the next start, as before
 - New placeholder `{Day}`
+- Correspondent and type: typing narrows the list down to the names that contain it
 - Payslips headed “Abrechnung der Brutto/Netto-Bezüge” and the notice to the social insurance (“Meldebescheinigung zur Sozialversicherung”) are recognized
 - The month of a bill or payslip is also found if it was misread or torn apart (“Au qust”)
 - Your own name in the address is no longer taken as the correspondent if another one is in the letter

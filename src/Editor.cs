@@ -676,6 +676,8 @@ public partial class Editor : Window
         clock.Start();
         Closed += (s, e) => clock.Stop();
 
+        PreviewMouseDown += (s, e) => KeepOpen();
+        PreviewKeyDown += (s, e) => KeepOpen();
         PreviewKeyDown += async (s, e) => await PressKey(e);
         drawClock.Tick += (s, e) => Draw();
         list.IsKeyboardFocusWithinChanged += (s, e) => LeaveList();
@@ -695,6 +697,11 @@ public partial class Editor : Window
                 return;
             }
             if (busy)
+            {
+                e.Cancel = true;
+                return;
+            }
+            if (!ClosingWhileSending())
             {
                 e.Cancel = true;
                 return;
