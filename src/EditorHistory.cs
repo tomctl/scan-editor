@@ -136,6 +136,11 @@ public partial class Editor
     void RememberWithFields(string what)
     {
         done = null;
+        if (IsScanning) // belongs to the scan, see Remember
+        {
+            Unsaved = true;
+            return;
+        }
         workspace.Remember(null, true);
         workspace.Elapsed.Peek().What = what;
     }
@@ -150,6 +155,7 @@ public partial class Editor
     {
         if (workspace.Elapsed.Count == 0 || IsScanning)
             return;
+        later = null;
         string question = workspace.Elapsed.Peek().Question;
         if (question != null && !Ask(question, Lang.T("Take back")))
             return;

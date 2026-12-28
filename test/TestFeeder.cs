@@ -331,6 +331,31 @@ partial class T
         int chosen = selected.Count;
         await t;
         Ok("  one taken out: no more are added", selected.Count == chosen && workspace.Pages.Count() == 4, selected.Count);
+        // Edit many meanwhile: what comes later is changed as well
+        Newer("s");
+        at.Pause = 1200;
+        Put(o, "b1", "b3", "b1", "b3");
+        t = ScanFeeder();
+        await until(1);
+        apart(true);
+        Ok("Edit many is possible while scanning", Buttons(this).Any(x => x.IsEnabled && "Mehrere bearbeiten".Equals(x.Content)));
+        await WaitFor(() => Docs[0].Pages[0].Content != null);
+        var firstOne = new[] { Docs[0] };
+        ChangeSeveral(firstOne, new BulkEdit { Name = "{Korrespondent} {Seiten}", Correspondent = "Firma" });
+        Ok("  changed at once", Docs[0].Name == "Firma 1", Docs[0].Name);
+        await until(3);
+        Docs.Last().Name = "Von Hand";
+        await t;
+        await WaitFor(() => workspace.Pages.All(s => s.Content != null) && !DrawDue);
+        Func<string> names = () => string.Join(",", Docs.Select(d => d.Name + "/" + d.Correspondent));
+        Ok(
+            "  the later ones too, typed names stay",
+            names() == "Firma 1/Firma,Firma 1/Firma,Von Hand/Firma,Firma 1/Firma",
+            names()
+        );
+        Answer.Enqueue(true);
+        Undo();
+        Ok("  undo takes back the whole scan", Docs.Count == 0, names());
         at.Pause = 30;
         Newer("s");
         Put(o, "v1", "v2", "v3");

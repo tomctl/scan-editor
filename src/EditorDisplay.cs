@@ -68,6 +68,7 @@ public partial class Editor
             AssignPresets(d);
             d.RenewSuggestion(correspondents, types, tags, Service.Url == "");
         }
+        ChangeLaterOnes();
         FindDuplicates();
         ShowSelection(); // first: takes hidden pages out of the selection
         ShowFilterBar();

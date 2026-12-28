@@ -39,7 +39,7 @@ Unten rechts auf „Liste“ umschalten. Dann stehen die Dokumente untereinander
 
 ## Mehrere bearbeiten
 
-„Mehrere bearbeiten“ (Strg+E) ändert alle offenen Dokumente, oder nur die ausgewählten. „Rückgängig“ holt alles zurück.
+„Mehrere bearbeiten“ (Strg+E) ändert alle offenen Dokumente, oder nur die ausgewählten. Beim Scannen werden Dokumente, die später dazukommen, genauso geändert, außer mit `{Zähler}` oder wenn du nur einzelne ausgewählt hast. „Rückgängig“ holt alles zurück.
 
 ![Mehrere bearbeiten: Muster für Namen und Titel, gemeinsame Felder und Vorschau](../assets/de/bulk-edit.png)
 

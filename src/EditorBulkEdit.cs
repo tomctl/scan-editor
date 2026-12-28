@@ -30,13 +30,68 @@ public partial class Editor
 
     public void EditSeveral()
     {
-        if (IsScanning || busy)
+        if (busy)
             return;
         var docs = BulkDocs();
         if (docs.Length == 0)
             return;
+        if (IsScanning)
+            docs = docs.Where(HasBeenRead).ToArray(); // the others follow, see ChangeLaterOnes
+        if (docs.Length == 0)
+        {
+            Report(Lang.T("Still being read, try again in a moment"));
+            return;
+        }
         BulkEdit what;
         Show(BulkWindow(docs, out what));
+    }
+
+    // Edited while scanning: what is still being read or arrives later is changed in the same way
+    class LaterOnes
+    {
+        public BulkEdit What;
+        public HashSet<Doc> Done;
+        public Doc[] Only; // null = also what still arrives
+        public int Number;
+    }
+
+    LaterOnes later;
+
+    bool HasBeenRead(Doc d)
+    {
+        // The newest page is shown before it is queued for reading
+        return !IsBeingRead(d) && !(IsScanning && newest != null && newest.Content == null && d.Pages.Contains(newest));
+    }
+
+    void ChangeLaterOnes()
+    {
+        if (later == null)
+            return;
+        if (!IsScanning && later.Only == null)
+            later.Only = Docs.ToArray(); // the next scan is something else
+        var pending = Docs.Where(d => !d.IsSent && !later.Done.Contains(d) && (later.Only == null || later.Only.Contains(d)))
+            .ToArray();
+        var read = pending.Where(HasBeenRead).ToArray();
+        foreach (var d in read)
+        {
+            later.Number++;
+            var fresh = later.What.For(d, later.Number, later.Number);
+            // what was typed in the meantime stays
+            if (d.Name != d.LastSuggestion.Name)
+            {
+                fresh.Name = d.Name;
+                fresh.NameMuster = d.NamePattern;
+            }
+            if (d.Title != "")
+            {
+                fresh.Titel = d.Title;
+                fresh.TitelMuster = d.TitlePattern;
+            }
+            d.Fields = fresh;
+            later.Done.Add(d);
+        }
+        if (!IsScanning && read.Length == pending.Length)
+            later = null;
     }
 
     // false = nothing changed
@@ -79,11 +134,23 @@ public partial class Editor
                 docs[i].SetSuggestion(what.Fresh[docs[i]].LastSuggestion, what.Fresh[docs[i]].Presets);
             docs[i].Fields = fresh;
         }
+        later = null;
+        if (IsScanning && !what.UsesCounter)
+        {
+            what.Fresh = null;
+            later = new LaterOnes
+            {
+                What = what,
+                Done = new HashSet<Doc>(docs),
+                Only = selected.Count == 0 || EverythingSelected ? null : BulkDocs(),
+                Number = docs.Length,
+            };
+        }
         Draw();
         Report(
-            docs.Length == 1
-                ? Lang.T("1 document changed. “Undo” brings back the previous state.")
-                : Lang.T("{0} documents changed. “Undo” brings back the previous state.", docs.Length)
+            later != null ? Lang.T("Changed. What is still being read or arrives now is changed in the same way.")
+            : docs.Length == 1 ? Lang.T("1 document changed. “Undo” brings back the previous state.")
+            : Lang.T("{0} documents changed. “Undo” brings back the previous state.", docs.Length)
         );
         return true;
     }
@@ -387,6 +454,12 @@ public partial class Editor
             )
                 + " "
                 + Lang.T("What you do not change stays as it is in each document.")
+                + (
+                    !IsScanning ? ""
+                    : selected.Count == 0 || EverythingSelected
+                        ? " " + Lang.T("Documents that are still being read or arrive later are changed in the same way.")
+                    : ""
+                )
         );
 
         // patterns
@@ -809,6 +882,13 @@ public partial class Editor
                     Lang.T(
                         "No period was read, so it comes from the date. Please check document {0}.",
                         string.Join(", ", fromDate.Take(8)) + (fromDate.Length > 8 ? " …" : "")
+                    )
+                );
+            if (IsScanning && what.UsesCounter)
+                notices.Add(
+                    Lang.T(
+                        "With {0} only these documents are changed, not the ones that arrive later.",
+                        BulkEdit.Shown("{Zähler}")
                     )
                 );
             if (what.UsesCounter && what.CounterByHand != null && what.CounterByHand.Next < what.CounterSeen)

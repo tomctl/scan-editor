@@ -1064,8 +1064,8 @@ public partial class Editor : Window
         bar.Visibility = busy || IsScanning || stillToRead > 0 && present ? Visibility.Visible : Visibility.Hidden;
         settingsButton.IsEnabled = versionButton.IsEnabled = free;
         clearButton.IsEnabled = free && present;
-        bulkButton.IsEnabled = free && !IsScanning && Docs.Any(d => !d.IsSent);
-        ruleButton.IsEnabled = bulkButton.IsEnabled;
+        bulkButton.IsEnabled = !busy && Docs.Any(d => !d.IsSent);
+        ruleButton.IsEnabled = bulkButton.IsEnabled && !IsScanning;
         allButton.IsEnabled = !busy && present;
         allButton.ToolTip = EverythingSelected ? Lang.T("Clear selection") : Lang.T("All pages of all documents (Ctrl+A twice)");
         undoButton.IsEnabled = free && workspace.Elapsed.Count > 0;

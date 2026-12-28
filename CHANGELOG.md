@@ -10,6 +10,7 @@ One section `## 1.2.3` per version, `## 1.2.3-beta.1` for a beta. The release us
 - Rules can say what counts if no period was read (month of the date, the month before, the year) and have a title of their own: **⋯** at the rule. Payslips use the month of the date. **Edit many** shows where that happened
 - Scanning the feeder: **Split up right away** next to **Stop** makes every sheet its own document, what is already there and every further one. While you type a name, the view no longer moves on to the new page
 - Everything can be selected while scanning, and what arrives afterwards is then selected as well
+- **Edit many** also works while scanning. What is still being read or arrives later is changed in the same way
 - Sending is faster: all documents are uploaded first, instead of waiting for Paperless to read them after every ten
 - Closing while documents are still being sent asks whether to wait: the editor then closes by itself once everything is sent. What is left is sent at the next start, as before
 - New placeholder `{Day}`

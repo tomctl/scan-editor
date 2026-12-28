@@ -39,7 +39,7 @@ Switch to **List** at the bottom right (Ctrl+L). It shows one row per document w
 
 ## Edit many
 
-**Edit many** (Ctrl+E) changes all open documents, or only the selected ones. **Undo** brings everything back.
+**Edit many** (Ctrl+E) changes all open documents, or only the selected ones. While scanning, documents that arrive later are changed in the same way, except with `{Counter}` or if you selected only some. **Undo** brings everything back.
 
 ![Edit many documents: pattern for name and title, common fields and preview](../assets/en/bulk-edit.png)
 
