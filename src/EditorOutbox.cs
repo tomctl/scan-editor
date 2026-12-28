@@ -224,6 +224,7 @@ public partial class Editor
         string workspace =
             s.Stand == OutboxItem.Waiting ? Lang.T("waiting")
             : s.Stand == OutboxItem.Loading ? Lang.T("uploading")
+            : s.Haengt ? Lang.T("no answer")
             : s.Stand == OutboxItem.Reading ? Lang.T("Paperless is reading it")
             : s.Stand == OutboxItem.Finished ? Lang.T("✓ arrived")
             : s.Stand == OutboxItem.NeedsDecision ? Lang.T("already there?")
@@ -238,9 +239,9 @@ public partial class Editor
             Pages = s.Seiten.ToString(),
             Message =
                 (s.Stand == OutboxItem.Finished && !string.IsNullOrEmpty(s.Nummer) ? Lang.T("No. {0}.", s.Nummer) + " " : "")
-                + s.Meldung,
+                + (s.Haengt ? Lang.T("Paperless has not reported back for several minutes") : s.Meldung),
             Color = Hue(
-                s.BrauchtHilfe ? "#C4651B"
+                s.BrauchtHilfe || s.Haengt ? "#C4651B"
                 : s.Stand == OutboxItem.Finished ? "#1E8E5A"
                 : "#1B2430"
             ),
@@ -330,7 +331,7 @@ public partial class Editor
             return outbox.All().Where(x => which(x) && (ids.Count == 0 || ids.Contains(x.Id))).ToArray();
         };
         Func<OutboxItem, bool> question = x => x.Stand == OutboxItem.NeedsDecision;
-        Func<OutboxItem, bool> error = x => x.Stand == OutboxItem.Error;
+        Func<OutboxItem, bool> error = x => x.Stand == OutboxItem.Error || x.Haengt;
         Func<OutboxItem, bool> removable = x => x.BrauchtHilfe || x.Stand == OutboxItem.Waiting;
         var nevertheless = AddButton(
             buttons,
@@ -393,13 +394,17 @@ public partial class Editor
             text.Text =
                 reason != null ? reason + (outbox.Paused || !outbox.Responsible ? "" : " " + Lang.T("It keeps trying by itself."))
                 : outbox.Paused ? Lang.T("Stopped.")
+                : all.Any(x => x.Haengt)
+                    ? Lang.T(
+                        "Paperless has not finished anything for several minutes. If it was restarted, click “Try again”. If it is still working on a long document, just wait."
+                    )
                 : all.Any(x => x.Offen)
                     ? Lang.T("You can go on scanning meanwhile. If you close the program, it continues at the next start.")
                 : all.Any(x => x.BrauchtHilfe) ? Lang.T("Please decide about the orange documents.")
                 : Lang.T("Everything has arrived in Paperless.");
-            text.Foreground = Hue(reason != null || outbox.Paused ? "#C4651B" : "#5B6472");
+            text.Foreground = Hue(reason != null || outbox.Paused || all.Any(x => x.Haengt) ? "#C4651B" : "#5B6472");
             // what needs a decision goes to the top, otherwise in the order of sending
-            AlignRows(lines, table, all.OrderBy(x => x.BrauchtHilfe ? 0 : 1).Select(Line).ToArray());
+            AlignRows(lines, table, all.OrderBy(x => x.BrauchtHilfe || x.Haengt ? 0 : 1).Select(Line).ToArray());
             showButtons();
         };
         table.SelectionChanged += (s, e) => showButtons();

@@ -320,6 +320,32 @@ partial class T
             lock (at.Documents)
                 at.Documents.Clear();
 
+            // Restarted in the middle: the tasks stay "started" forever
+            var normally = Sender.SilentAfter;
+            at.Reading = 1000000;
+            ItemCount(p, "haengt", 3);
+            await Until(() => reads() == 3);
+            Ok("reading is not silent right away", !p.All().Any(x => x.Haengt));
+            p.Retry(p.All().Select(x => x.Id).ToArray());
+            Ok("  and is not sent again then", reads() == 3 && at.Documents.Count == 3, at.Documents.Count);
+            Sender.SilentAfter = TimeSpan.FromSeconds(1);
+            Ok("no answer for long: noticed", await Until(() => p.All().Count(x => x.Haengt) == 3), p.All().Count(x => x.Haengt));
+            at.Reading = 2;
+            Sender.SilentAfter = normally;
+            p.Retry(p.All().Select(x => x.Id).ToArray());
+            Ok("  not before the time is up", reads() == 3 && at.Documents.Count == 3, at.Documents.Count);
+            Sender.SilentAfter = TimeSpan.Zero;
+            p.Retry(p.All().Select(x => x.Id).ToArray());
+            Sender.SilentAfter = normally;
+            Ok(
+                "  sent again, the old tasks are left alone",
+                await Until(() => p.All().All(x => x.Stand == OutboxItem.Finished)) && at.Documents.Count == 6,
+                at.Documents.Count
+            );
+            p.HideFinished();
+            lock (at.Documents)
+                at.Documents.Clear();
+
             var clock = Stopwatch.StartNew();
             int many = Many(200, 40);
             ItemCount(p, "viele", many);

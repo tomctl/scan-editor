@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Web.Script.Serialization;
 
 public class OutboxItem
 {
@@ -31,11 +32,15 @@ public class OutboxItem
     public string Kopie; // folder for a copy after sending, otherwise null
     public Dictionary<string, string> Eigenschaften; // for this copy, null = none
     public string Auftrag;
+    public string[] Aufgegeben; // tasks Paperless never finished, null = none
     public string Nummer;
     public string Meldung;
     public int Versuche;
     public bool Trotzdem; // the user has decided: even if something identical already exists there
     public string[] Bekannt = new string[0]; // numbers that already existed there before sending
+
+    [ScriptIgnore]
+    public bool Haengt; // only in snapshots: Paperless has been reading for long without finishing anything, see Sender.Silent
 
     public string Kennung
     {

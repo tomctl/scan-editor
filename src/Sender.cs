@@ -38,8 +38,14 @@ public class Sender
     DateTime nextReadIn = DateTime.MinValue;
     DateTime nextCheck = DateTime.MinValue;
     readonly Dictionary<string, DateTime> checkedAt = new Dictionary<string, DateTime>();
+    readonly Dictionary<string, DateTime> readingSince = new Dictionary<string, DateTime>();
+    DateTime lastResult = DateTime.MinValue; // Paperless has finished or refused something
+    int silentOnes;
     int pauses;
     int errorsInRow;
+
+    // If Paperless is restarted in the middle, it forgets the file but keeps calling the task running
+    public static TimeSpan SilentAfter = TimeSpan.FromMinutes(5);
 
     public event Action Changed; // comes from the background
     public event Action TokenInvalid;
@@ -75,7 +81,23 @@ public class Sender
     public OutboxItem[] All()
     {
         lock (gate)
-            return all.Select(x => x.Snapshot()).ToArray();
+            return all.Select(x =>
+                {
+                    var s = x.Snapshot();
+                    s.Haengt = Silent(x);
+                    return s;
+                })
+                .ToArray();
+    }
+
+    // Asked at least once since the start: what was finished overnight is not silent. Only within the lock
+    bool Silent(OutboxItem s)
+    {
+        DateTime since;
+        return s.Stand == OutboxItem.Reading
+            && checkedAt.ContainsKey(s.Id)
+            && readingSince.TryGetValue(s.Id, out since)
+            && DateTime.UtcNow - (since > lastResult ? since : lastResult) > SilentAfter;
     }
 
     public string Name
@@ -136,12 +158,14 @@ public class Sender
             Delete(s);
     }
 
-    // Send failed items and those with questions again
+    // Send failed items, those with questions and those Paperless no longer answers about again
     public void Retry(ICollection<string> ids)
     {
         lock (gate)
-            foreach (var s in all.Where(x => ids.Contains(x.Id) && x.BrauchtHilfe))
+            foreach (var s in all.Where(x => ids.Contains(x.Id) && (x.BrauchtHilfe || Silent(x))))
             {
+                if (s.Stand == OutboxItem.Reading)
+                    s.Aufgegeben = (s.Aufgegeben ?? new string[0]).Concat(new[] { s.Auftrag }).ToArray();
                 if (s.Stand == OutboxItem.NeedsDecision)
                     s.Trotzdem = true;
                 s.Stand = OutboxItem.Waiting;
@@ -309,6 +333,8 @@ public class Sender
                         all[all.IndexOf(old)] = s;
                     else
                         all.Add(s);
+                    if (s.Stand == OutboxItem.Reading)
+                        readingSince[id] = File.GetLastWriteTimeUtc(JsonOf(id));
                     fresh = true;
                 }
                 catch (IOException) { }
@@ -486,9 +512,14 @@ public class Sender
         {
             foreach (var s in LongestUnchecked(pending))
             {
-                checkedAt[s.Id] = DateTime.UtcNow;
+                lock (gate)
+                    checkedAt[s.Id] = DateTime.UtcNow;
                 doneActions |= Check(s);
             }
+            int silent = All().Count(x => x.Haengt);
+            if (silent != silentOnes)
+                Notify();
+            silentOnes = silent;
             nextCheck = DateTime.UtcNow.AddSeconds(5);
         }
         Running();
@@ -538,12 +569,28 @@ public class Sender
     {
         string number;
         bool known;
+        string task;
+        lock (gate)
+        {
+            if (s.Stand != OutboxItem.Reading || s.Auftrag == null)
+                return true; // is being sent again by now
+            task = s.Auftrag;
+        }
+        Func<bool> outdated = () =>
+        {
+            lock (gate)
+                return s.Auftrag != task;
+        };
         try
         {
-            number = service.Check(s.Auftrag, out known);
+            number = service.Check(task, out known);
+            if (outdated())
+                return true;
         }
         catch (InvalidOperationException e)
         {
+            if (outdated())
+                return true;
             Failed(s, Lang.T("Not accepted by Paperless: {0}", e.Message));
             return true;
         }
@@ -634,7 +681,11 @@ public class Sender
     HashSet<string> Tasks()
     {
         lock (gate)
-            return new HashSet<string>(all.Where(x => x.Auftrag != null).Select(x => x.Auftrag));
+            return new HashSet<string>(
+                all.Where(x => x.Auftrag != null)
+                    .Select(x => x.Auftrag)
+                    .Concat(all.SelectMany(x => x.Aufgegeben ?? new string[0]))
+            );
     }
 
     bool FromSameStack(string numberText, OutboxItem s)
@@ -649,6 +700,8 @@ public class Sender
         {
             s.Stand = workspace;
             s.Meldung = message;
+            if (workspace == OutboxItem.Reading)
+                readingSince[s.Id] = DateTime.UtcNow;
             Write(s);
         }
         Notify();
@@ -657,6 +710,8 @@ public class Sender
     void Handled(OutboxItem s, string numberText)
     {
         errorsInRow = 0;
+        lock (gate)
+            lastResult = DateTime.UtcNow;
         s.Nummer = numberText;
         sent[numberText] = s.Stapel;
         string message = null;
@@ -684,6 +739,8 @@ public class Sender
 
     void Failed(OutboxItem s, string reason)
     {
+        lock (gate)
+            lastResult = DateTime.UtcNow;
         Set(s, OutboxItem.Error, reason);
         log.Write(Lang.T("not sent"), s, reason, Destination);
         if (++errorsInRow < ErrorsUntilPause)

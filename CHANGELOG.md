@@ -15,6 +15,7 @@ One section `## 1.2.3` per version, `## 1.2.3-beta.1` for a beta. The release us
 - **Edit many** also works while scanning. What is still being read or arrives later is changed in the same way
 - Sending is faster: all documents are uploaded first, instead of waiting for Paperless to read them after every ten
 - Closing while documents are still being sent asks whether to wait: the editor then closes by itself once everything is sent. What is left is sent at the next start, as before
+- Outbox: if Paperless is restarted while it reads, it may never report back. After five minutes **Try again** sends these documents again
 - New placeholder `{Day}`
 - Correspondent and type: typing narrows the list down to the names that contain it
 - Payslips headed “Abrechnung der Brutto/Netto-Bezüge” and the notice to the social insurance (“Meldebescheinigung zur Sozialversicherung”) are recognized
