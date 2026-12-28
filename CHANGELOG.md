@@ -7,6 +7,8 @@ One section `## 1.2.3` per version, `## 1.2.3-beta.1` for a beta. The release us
 - **Edit many**: the buttons for placeholders show their value right away, from the first document or the one you click in the preview
 - **Own document** is now called **Into one document**, and **Into single documents** is right next to it instead of behind **⋯**
 - List: select several documents with the check boxes, Shift+click or Ctrl+A, then edit, send, save or delete only these. The selection stays when switching between list and pages
+- List: split, rotate, straighten and leave out pages right beside the list, without the large view. **Ctrl+T** splits there as well
+- List: the current row shows all its fields as fields, not only the title
 - Rules can say what counts if no period was read (month of the date, the month before, the year) and have a title of their own: **⋯** at the rule. Payslips use the month of the date. **Edit many** shows where that happened
 - Scanning the feeder: **Split up right away** next to **Stop** makes every sheet its own document, what is already there and every further one. While you type a name, the view no longer moves on to the new page
 - Everything can be selected while scanning, and what arrives afterwards is then selected as well

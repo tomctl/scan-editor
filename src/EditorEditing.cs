@@ -76,11 +76,14 @@ public partial class Editor
         Draw();
     }
 
-    // Ctrl+T: before every marked page, otherwise before the one under the mouse
+    // Ctrl+T: before every marked page, otherwise before the one under the mouse. In the list before the page beside it
     public void SplitHere()
     {
         if (asList)
+        {
+            SplitShownPage();
             return;
+        }
         var pages = selected.Count > 0 ? Selection : new[] { pageUnderMouse };
         if (!SplitBefore(pages))
             Report(Lang.T("To split, point at the first page of the new document or select it."));

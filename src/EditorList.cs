@@ -273,7 +273,13 @@ public partial class Editor
         }
         listPage = Math.Max(0, Math.Min(pages.Length - 1, listPage));
         var s = pages[listPage];
-        var key = Tuple.Create(s, s.Jpg, s.Omitted, Docs.IndexOf(listDoc), listPage, pages.Length);
+        bool splittable = Splittable(listDoc, s);
+        var key = Tuple.Create(
+            Tuple.Create(s, s.Jpg, s.Omitted, s.Before != null, splittable),
+            Docs.IndexOf(listDoc),
+            listPage,
+            pages.Length
+        );
         if (pageImageView.Child != null && key.Equals(pageImageView.Tag))
             return; // is already there
         pageImageView.Tag = key;
@@ -290,6 +296,7 @@ public partial class Editor
         back.IsEnabled = listPage > 0;
         forward.IsEnabled = listPage < pages.Length - 1;
         back.Focusable = forward.Focusable = false;
+        content.Children.Add(PageTools(s, splittable));
         var image = new Image
         {
             Source = sharp ? sharpImage : s.Image,
@@ -308,6 +315,65 @@ public partial class Editor
                 DispatcherPriority.ContextIdle,
                 new Action(async () => await LoadSharp(content, image, s.Jpg))
             );
+    }
+
+    // What can be done with the page beside the list. The caret stays in the row meanwhile
+    Grid PageTools(Page s, bool splittable)
+    {
+        var tools = new Grid { MaxWidth = 440, Margin = new Thickness(0, 0, 0, 4) };
+        DockPanel.SetDock(tools, Dock.Top);
+        Action<double, string, string, bool, Action> tool = (share, text, tip, on, action) =>
+        {
+            // Shares instead of measured widths: nothing jumps when a text changes
+            tools.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(share, GridUnitType.Star) });
+            var button = AddButton(tools, text, tip, action);
+            button.FontSize = 12;
+            button.Padding = new Thickness(2, 4, 2, 4);
+            button.Margin = new Thickness(2, 0, 2, 6);
+            button.Focusable = false;
+            button.IsEnabled = on;
+            Grid.SetColumn(button, tools.ColumnDefinitions.Count - 1);
+        };
+        tool(
+            1,
+            Lang.T("✂ Split"),
+            Lang.T("This page becomes the first one of a new document (Ctrl+T)"),
+            splittable,
+            () => SplitInList(s)
+        );
+        tool(0.9, Lang.T("Rotate"), Lang.T("Rotate right"), true, () => Rotate(s, 90, null));
+        tool(
+            1.2,
+            s.Before != null ? Lang.T("Crooked again") : Lang.T("Straighten"),
+            s.Before != null ? Lang.T("Undo straightening") : Lang.T("Set a page straight that was fed in crooked"),
+            true,
+            () => StraightenSelection(new[] { s }, null)
+        );
+        tool(
+            1,
+            s.Omitted ? Lang.T("Keep") : Lang.T("Leave out"),
+            s.Omitted ? Lang.T("Keep page") : Lang.T("Leave page out"),
+            true,
+            () => Omit(s)
+        );
+        return tools;
+    }
+
+    // Goes on with the new document: the page stays in view, and its title is next
+    void SplitInList(Page s)
+    {
+        if (!Splittable(workspace.DocOf(s), s))
+            return;
+        Split(s);
+        FocusMain(workspace.DocOf(s));
+    }
+
+    // Ctrl+T in the list
+    void SplitShownPage()
+    {
+        var pages = listDoc == null || !previewOn ? new Page[0] : Shown(listDoc);
+        if (listPage < pages.Length)
+            SplitInList(pages[listPage]);
     }
 
     protected int SharpLoaded; // for the tests

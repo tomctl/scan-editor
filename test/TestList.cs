@@ -297,6 +297,25 @@ partial class T
                 ((System.Windows.Media.SolidColorBrush)Lines()[i].Main.BorderBrush).Color
                 != System.Windows.Media.Colors.Transparent;
             Ok("box only in the active row", box(0) && !box(1) && !box(5));
+            Func<int, string> boxes = i =>
+                string.Join(
+                    ",",
+                    Lines()[i]
+                        .Cells.Where(x =>
+                            ((System.Windows.Media.SolidColorBrush)x.Value.BorderBrush).Color
+                            != System.Windows.Media.Colors.Transparent
+                        )
+                        .Select(x => x.Key)
+                );
+            Ok("the other fields as well, not the pages", boxes(0) == "datum,korrespondent,typ,tags" && boxes(1) == "", boxes(0));
+            FocusCell(Lines()[0], "datum");
+            await Calm();
+            Ok("the open field has its own box", boxes(0) == "korrespondent,typ,tags", boxes(0));
+            FocusCell(Lines()[1], "titel");
+            await Calm();
+            Ok("the boxes move along", boxes(0) == "" && boxes(1) == "datum,korrespondent,typ,tags", boxes(0) + "|" + boxes(1));
+            FocusCell(Lines()[0], "titel");
+            await Calm();
             Width = 1600;
             await Calm();
             Photo(this, o + @"\m1.png");
@@ -544,6 +563,9 @@ partial class T
             Height = 860;
             await Calm();
 
+            FocusCell(Lines()[0], "titel");
+            await Calm();
+            await PageToolsTest(o);
             await ManyTest(o);
         }
         catch (Exception e)
@@ -596,6 +618,65 @@ partial class T
         Lines()[5].Main.Text = "";
         FocusCell(Lines()[0], "titel");
         await Calm();
+    }
+
+    Button Tool(string text)
+    {
+        return Buttons((Panel)pageImageView.Child).FirstOrDefault(b => text.Equals(b.Content));
+    }
+
+    void UseTool(string text)
+    {
+        Tool(text).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+    }
+
+    // Changing the page beside the list
+    async Task PageToolsTest(string o)
+    {
+        int total = Docs.Count;
+        await Press(Key.Enter);
+        Ok("first page: nothing to split", Mark() == "2 titel" && !Tool("✂ Trennen").IsEnabled, Mark());
+        await Press(Key.PageDown);
+        var s = Docs[1].Pages[1];
+        UseTool("Weglassen");
+        await Calm();
+        Ok("left out beside the list, the caret stays", s.Omitted && Tool("Behalten") != null && Mark() == "2 titel", Mark());
+        UseTool("Behalten");
+        await Calm();
+        Ok("kept again", !s.Omitted && Tool("Weglassen") != null);
+        Photo(this, o + @"\m3.png");
+        string jpg = s.Jpg;
+        UseTool("Drehen");
+        await WaitFor(() => s.Jpg != jpg);
+        await Task.Run(() => images.Wait());
+        await Calm();
+        Ok("rotated beside the list, the caret stays", Mark() == "2 titel", Mark());
+        Undo();
+        await Calm();
+        UseTool("✂ Trennen");
+        await Calm();
+        Ok(
+            "split beside the list: on in the new title, same page",
+            Docs.Count == total + 1
+                && Docs[2].Pages[0] == s
+                && Mark() == "3 titel"
+                && Texts(this).Any(x => x == "Dokument 3, Seite 1 von 1"),
+            Mark()
+        );
+        Undo();
+        await Calm();
+        FocusCell(Lines()[1], "titel");
+        await Calm();
+        await Press(Key.PageDown);
+        SplitHere();
+        await Calm();
+        Ok("Ctrl+T does the same", Docs.Count == total + 1 && Mark() == "3 titel", Mark());
+        Undo();
+        await Calm();
+        FocusCell(Lines()[0], "titel");
+        await Calm();
+        await WaitFor(() => Docs.All(d => !IsBeingRead(d))); // the rotated page is read again
+        Ok("everything as before", Docs.Count == total && Mark() == "1 titel", Mark());
     }
 
     Button PreviewButton()

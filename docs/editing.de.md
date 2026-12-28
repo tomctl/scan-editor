@@ -75,7 +75,7 @@ Sobald es weggelassene oder vielleicht doppelte Seiten gibt, erscheint oben ein 
 | F5 | der große blaue Knopf |
 | Strg+O | PDF öffnen |
 | Strg+H, Strg+R | gerade geöffnetes PDF anhängen, als Rückseiten einsortieren |
-| Strg+T | vor der Seite unter der Maus oder den markierten Seiten trennen, in der großen Ansicht auch T (nur Seitenansicht) |
+| Strg+T | vor der Seite unter der Maus oder den markierten Seiten trennen, in der großen Ansicht auch T; in der Liste vor der Seite in der Vorschau |
 | Strg+F | Seiten nach Anzahl oder Wörtern markieren |
 | Strg+D | doppelte Seiten und Dokumente vergleichen |
 | Strg+Klick, Umschalt+Klick | einzelne Seite, alle bis dorthin |

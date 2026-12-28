@@ -41,7 +41,7 @@ public partial class Editor
         return null;
     }
 
-    bool IsBeingRead(Doc d)
+    protected bool IsBeingRead(Doc d)
     {
         return images.Pending(d.Pages) || texts.Pending(d.Pages);
     }
