@@ -25,6 +25,7 @@ In `%LOCALAPPDATA%\Scan-Editor`:
 
 - Einstellungen, Adressen und Token. Der Token ist verschlüsselt und nur mit deinem Windows-Konto lesbar.
 - Zuletzt benutzte Muster und Speicherordner, der zuletzt benutzte Scanner, der Zähler für Namen.
+- Mit welchem Korrespondenten du welche Art Brief gesendet hast, bis du es löschst.
 - Offene Seiten samt erkanntem Text, damit nach einem Absturz nichts fehlt.
 - Postausgang: jedes PDF, bis Paperless den Empfang bestätigt.
 - Protokoll: was wann wohin gesendet wurde, mit Titel, Datum, Korrespondent, Typ und Tags. Bleibt, bis du es zurücksetzt.

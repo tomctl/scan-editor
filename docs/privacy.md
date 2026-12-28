@@ -25,6 +25,7 @@ In `%LOCALAPPDATA%\Scan-Editor`:
 
 - Settings, addresses and tokens. Tokens are encrypted and can only be read with your Windows account.
 - Recently used patterns and save folders, the scanner used last, the counter for names.
+- Which correspondent you sent which kind of letter with, until you delete it.
 - Open pages with their recognized text, so nothing is missing after a crash.
 - Outbox: every PDF until Paperless confirms that it has arrived.
 - Log: what was sent when and where, with title, date, correspondent, type and tags. Stays until you reset it.

@@ -287,6 +287,7 @@ public class Presets
     public bool TitelGenau;
     public string Verbindung; // which Paperless the defaults belong to
     public Defaults Vorgaben = new Defaults();
+    public Remembered.Learned[] Gemerkt; // what was sent to this Paperless before, null = nothing
 
     static bool Contains(string pattern, params string[] placeholders)
     {

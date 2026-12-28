@@ -62,6 +62,17 @@ partial class T
         g.ToFront(Remembered.Names, "{Art}");
         g.ToFront(Remembered.Folders, @"C:\alt");
         g.Take(41);
+        g.Learn(
+            new[]
+            {
+                new Remembered.Learned
+                {
+                    Verbindung = "a",
+                    Art = "Gehaltsabrechnung",
+                    Korrespondent = "Muster AG",
+                },
+            }
+        );
     }
 
     static void ResetItem(string folder, string id, string workspace, string connection)
@@ -130,7 +141,10 @@ partial class T
         var g = ResetRemembered();
         Ok(
             "recent folders gone, counter and patterns stay",
-            g.List(Remembered.Folders).Length == 0 && g.List(Remembered.Names).Length == 1 && g.State().Next == 42
+            g.AllLearned().Length == 1
+                && g.List(Remembered.Folders).Length == 0
+                && g.List(Remembered.Names).Length == 1
+                && g.State().Next == 42
         );
 
         gone = ResetGone(Resettable.Suggestions);
@@ -145,7 +159,10 @@ partial class T
         );
         string v = File.ReadAllText(rd + @"\einstellungen.verbindungen.json");
         Ok("rules gone, connection stays", !v.Contains("Vorbelegung") && v.Contains("Zuhause") && v.Contains("\"Neues\":7"), v);
-        Ok("counter at 1 again, folders stay", g.State().Next == 1 && g.List(Remembered.Folders).Length == 1);
+        Ok(
+            "remembered correspondents gone, counter at 1 again, folders stay",
+            g.AllLearned().Length == 0 && g.State().Next == 1 && g.List(Remembered.Folders).Length == 1
+        );
 
         ResetFill();
         File.WriteAllText(Remembered.FileFor(rd + @"\einstellungen.txt"), "kaputt");

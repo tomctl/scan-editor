@@ -19,6 +19,7 @@ One section `## 1.2.3` per version, `## 1.2.3-beta.1` for a beta. The release us
 - The month of a bill or payslip is also found if it was misread or torn apart (“Au qust”)
 - Your own name in the address is no longer taken as the correspondent if another one is in the letter. In payslips and certificates from the employer never, the field then stays empty
 - The income tax certificate (“Lohnsteuerbescheinigung”) gets the type “Bescheinigung”
+- The editor remembers which correspondent you sent a kind of letter with, and suggests it if none is found in the text. **Settings** → **Suggestions** → **Remembered correspondents** shows the list, entries can be deleted
 - Pages can be rotated, straightened and left out while the scan is still running, also several at once
 
 ## 1.2.2

@@ -497,7 +497,13 @@ partial class T
         await Send();
         Undo();
         Omit(Docs[0].Pages[1]);
+        await WaitFor(() => Docs[0].Pages.All(s => s.Content != null));
+        Docs[0].Pages[0].Content = "Gehaltsabrechnung";
+        Draw();
+        Docs[0].Correspondent = "Muster AG";
+        Answer.Enqueue(true); // create it in Paperless
         await Send();
+        Ok("remembers who it was from", RememberedValues.AllLearned().Any(x => x.Korrespondent == "Muster AG"));
         Ok("changed and sent again replaces the old one", Outbox.All().Length == 1 && Outbox.All()[0].Seiten == 2);
         int many = Many(2000, 200);
         var into = Stopwatch.StartNew();

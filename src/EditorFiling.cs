@@ -284,6 +284,7 @@ public partial class Editor
         if (!inside)
             return;
         approved.UnionWith(fresh);
+        LearnCorrespondents(what);
         var replaced = what.Where(d => d.Item != null).Select(d => d.Item).ToArray();
         if (replaced.Length > 0)
             Outbox.Remove(replaced, Connections.Active.Id); // changed and sent again: do not send the old version as well

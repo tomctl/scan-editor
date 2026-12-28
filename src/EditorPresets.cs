@@ -56,6 +56,7 @@ public partial class Editor
             presets == null
             || presets.Verbindung != v.Id
             || presets.Vorgaben != v.Defaults
+            || presets.Gemerkt != LearnedHere()
             || presets.Name != namePattern
             || presets.Titel != titlePattern
             || presets.Datum != dateSource
@@ -71,8 +72,50 @@ public partial class Editor
                 TitelGenau = titleExact,
                 Verbindung = v.Id,
                 Vorgaben = v.Defaults,
+                Gemerkt = LearnedHere(),
             };
         return presets;
+    }
+
+    Remembered.Learned[] learned; // as it is in the file for this connection, null = nothing
+    string learnedFor; // null = read it again
+
+    // Always the same one as long as nothing changes, see CurrentPresets
+    Remembered.Learned[] LearnedHere()
+    {
+        string id = Connections.Active.Id;
+        if (learnedFor != id + ConfigFile)
+        {
+            learnedFor = id + ConfigFile;
+            learned = RememberedValues.AllLearned().Where(x => x.Verbindung == id).ToArray();
+            if (learned.Length == 0)
+                learned = null;
+        }
+        return learned;
+    }
+
+    // Who the letters were from that are being sent. Applies to documents added from now on, the open ones do not change by themselves
+    protected void LearnCorrespondents(IEnumerable<Doc> sent)
+    {
+        if (Connections.Active.Defaults.KorrespondentArt != Defaults.Text)
+            return;
+        var fresh = sent.Where(d =>
+                d.LastSuggestion.CanLearn(
+                    d.Visible.Select(x => x.Content).FirstOrDefault(x => !string.IsNullOrWhiteSpace(x)) ?? "",
+                    d.Correspondent
+                )
+            )
+            .Select(d => new Remembered.Learned
+            {
+                Verbindung = Connections.Active.Id,
+                Art = d.LastSuggestion.Art,
+                Korrespondent = d.Correspondent,
+            })
+            .ToArray();
+        if (fresh.Length == 0)
+            return;
+        RememberedValues.Learn(fresh);
+        learnedFor = null;
     }
 
     void AssignPresets(Doc d)
@@ -95,6 +138,8 @@ public partial class Editor
         public bool CounterWrong; // what is entered is not a number
         public bool OpenToo; // also for all open documents right away
         public bool OpenTooByHand; // the user set or cleared the check mark
+        public Remembered.Learned[] Learned = new Remembered.Learned[0]; // all connections
+        public List<Remembered.Learned> Unlearned = new List<Remembered.Learned>(); // deleted by the user
         public Action Show; // Renew the preview as long as the section is open
     }
 
@@ -119,6 +164,7 @@ public partial class Editor
             || a.Date != dateSource
             || a.NameExact != nameExact
             || a.TitleExact != titleExact
+            || a.Unlearned.Count > 0
             || Connections.All.Any(v =>
                 a.Defaults.ContainsKey(v.Id) && a.Defaults[v.Id].Clean().Content() != v.Defaults.Clean().Content()
             );
@@ -195,6 +241,12 @@ public partial class Editor
         {
             var everything = Current();
             Connections.Apply(everything.Connections, ConnectionsPath, () => WriteConfig(everything));
+            if (a.Unlearned.Count > 0)
+            {
+                RememberedValues.Unlearn(a.Unlearned);
+                a.Unlearned.Clear();
+                learnedFor = null;
+            }
         }
         catch (Exception e)
         {
@@ -388,6 +440,105 @@ public partial class Editor
     }
 
     // Rows of a list of rules; changes go straight into the rules
+    static Remembered.Learned[] Remaining(PresetInput input, Connection v)
+    {
+        return input.Learned.Where(x => x.Verbindung == v.Id && !input.Unlearned.Contains(x)).ToArray();
+    }
+
+    // Button and list: which correspondent was sent with which kind, to look at and delete
+    void LearnedRows(Panel buttons, Panel destination, PresetInput input, Connection v, Action show)
+    {
+        var list = new StackPanel { Margin = new Thickness(0, 4, 0, 0), Visibility = Visibility.Collapsed };
+        destination.Children.Add(list);
+        Button expand = null;
+        Action fill = null;
+        fill = () =>
+        {
+            var all = Remaining(input, v);
+            expand.Content =
+                Lang.T("Remembered correspondents ({0})", all.Length) + (list.Visibility == Visibility.Visible ? " ▴" : " ▾");
+            list.Children.Clear();
+            list.Children.Add(
+                new TextBlock
+                {
+                    Text = Lang.T(
+                        "If no correspondent is found in the text, the editor takes the one you sent this kind with before. Only if it was always the same one, and not for invoices and other letters that come from everybody."
+                    ),
+                    TextWrapping = TextWrapping.Wrap,
+                    Foreground = Hue("#5B6472"),
+                    Margin = new Thickness(0, 0, 0, 8),
+                }
+            );
+            foreach (var x in all.OrderBy(x => x.Art, StringComparer.CurrentCultureIgnoreCase))
+            {
+                var one = x;
+                bool several = all.Count(y => string.Equals(y.Art, x.Art, StringComparison.CurrentCultureIgnoreCase)) > 1;
+                var row = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
+                var delete = new Button
+                {
+                    Content = "✕",
+                    ToolTip = Lang.T("Forget"),
+                    Width = 28,
+                    Padding = new Thickness(0, 4, 0, 4),
+                    Background = Brushes.Transparent,
+                    BorderBrush = Brushes.Transparent,
+                };
+                AutomationProperties.SetName(delete, Lang.T("Forget") + ": " + x.Art + " → " + x.Korrespondent);
+                delete.Click += (s, e) =>
+                {
+                    input.Unlearned.Add(one);
+                    fill();
+                    show();
+                };
+                DockPanel.SetDock(delete, Dock.Right);
+                row.Children.Add(delete);
+                row.Children.Add(
+                    new TextBlock
+                    {
+                        Text =
+                            x.Art
+                            + " → "
+                            + x.Korrespondent
+                            + "  ·  "
+                            + x.Anzahl
+                            + "×"
+                            + (several ? "  ·  " + Lang.T("several, so none is suggested") : ""),
+                        TextTrimming = TextTrimming.CharacterEllipsis,
+                        VerticalAlignment = VerticalAlignment.Center,
+                    }
+                );
+                list.Children.Add(row);
+            }
+            if (all.Length == 0)
+                list.Children.Add(
+                    new TextBlock { Text = Lang.T("Nothing remembered yet. This fills up by itself when sending.") }
+                );
+            else
+                AddButton(
+                    list,
+                    Lang.T("Forget all"),
+                    "",
+                    () =>
+                    {
+                        input.Unlearned.AddRange(all);
+                        fill();
+                        show();
+                    }
+                ).HorizontalAlignment = HorizontalAlignment.Left;
+        };
+        expand = AddButton(
+            buttons,
+            "",
+            Lang.T("View and delete"),
+            () =>
+            {
+                list.Visibility = list.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
+                fill();
+            }
+        );
+        fill();
+    }
+
     void RuleRows(StackPanel destination, List<Rule> rules, Connection v, bool paperless, Action show, int focus = -1)
     {
         var same = StringComparer.CurrentCultureIgnoreCase;
@@ -728,6 +879,7 @@ public partial class Editor
         var counter = CounterField(group(Lang.T("Numbers"), Presets.ForName.Intersect(BulkEdit.Numbers)));
         if (input.CounterByHand == null)
             ReadCounter(input);
+        input.Learned = RememberedValues.AllLearned();
         input.CounterWrong = false;
         var nextCounter = input.CounterByHand ?? input.Counter;
         counter.Text = nextCounter == null ? "" : nextCounter.ToString();
@@ -963,6 +1115,8 @@ public partial class Editor
                     label();
                 }
             );
+            if (paperless)
+                LearnedRows(bottom, rules, input, v, show);
             back = AddButton(
                 bottom,
                 Lang.T("Reset built-in rules"),
@@ -1129,6 +1283,7 @@ public partial class Editor
                     NameGenau = input.NameExact,
                     TitelGenau = input.TitleExact,
                     Vorgaben = input.Defaults[v.Id].Clean(),
+                    Gemerkt = Remaining(input, v),
                 },
             };
             Func<string, string[]> names = l => v.Service.Lists == null ? new string[0] : v.Service.Lists[l].Keys.ToArray();

@@ -8,6 +8,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 
@@ -555,7 +556,119 @@ partial class T
         Draw();
         Ok("a new document gets the new ones", latest.Name == "Rechnung neu", latest.Name);
         Docs.Remove(latest);
+        await LearnedTest(o);
         await PresetsTwo(o, url);
+    }
+
+    // Without a window: who a kind of letter was from before
+    static void LearnedLogic()
+    {
+        Func<string, string, Remembered.Learned> entry = (kind, from) =>
+            new Remembered.Learned
+            {
+                Verbindung = "a",
+                Art = kind,
+                Korrespondent = from,
+                Anzahl = 1,
+            };
+        string[] known = { "Muster AG", "Stadtwerke", "Erika Muster" };
+        Func<string, Remembered.Learned[], string> from2 = (text, before) =>
+            Suggestion
+                .Make(new[] { text }, known, new string[0], new string[0], new Presets { Gemerkt = before }, 1, "", false)
+                .Korrespondent;
+        var one = new[] { entry("Gehaltsabrechnung", "Muster AG"), entry("Stromabrechnung", "Weg GmbH") };
+        Ok("remembered: used if nobody is in the text", from2("Gehaltsabrechnung", one) == "Muster AG");
+        Ok("  the text comes first", from2("Stadtwerke\nGehaltsabrechnung", one) == "Stadtwerke");
+        Ok("  other kinds stay empty", from2("Mietvertrag", one) == "");
+        Ok("  not if it no longer exists in Paperless", from2("Stromabrechnung", one) == "");
+        Ok(
+            "  not if there were several",
+            from2("Gehaltsabrechnung", one.Concat(new[] { entry("Gehaltsabrechnung", "Stadtwerke") }).ToArray()) == ""
+        );
+        Func<string, string, bool> learns = (text, from) =>
+            Suggestion.Make(new[] { text }, known, new string[0], new string[0]).CanLearn(text, from);
+        Ok("is remembered", learns("Gehaltsabrechnung", "Muster AG"));
+        Ok("  not without a correspondent", !learns("Gehaltsabrechnung", ""));
+        Ok("  not an invoice, it comes from everybody", !learns("Rechnung", "Muster AG"));
+        Ok("  not a subject of its own", !learns("Unser Sommerfest\n\nSehr geehrte Damen und Herren", "Muster AG"));
+        Ok("  not the recipient", !learns("Gehaltsabrechnung\nErika Muster\nMusterweg 1\n12345 Musterstadt", "Erika Muster"));
+    }
+
+    // Look at it and delete it in the settings
+    async Task LearnedTest(string o)
+    {
+        LearnedLogic();
+        var before = Connections.Active.Defaults;
+        Connections.Active.Defaults = new Defaults();
+        string sender = VKorr[0];
+        Func<string, Doc> letter = text => new Doc
+        {
+            Pages =
+            {
+                new Page
+                {
+                    Content = text,
+                    Text = "Seite 1",
+                    Jpg = Docs[0].Pages[0].Jpg,
+                    Image = Docs[0].Pages[0].Image,
+                },
+            },
+        };
+        Func<string, Doc> added = text =>
+        {
+            var d = letter(text);
+            Docs.Add(d);
+            Draw();
+            return d;
+        };
+        var first = added("Gehaltsabrechnung");
+        var lease = added("Mietvertrag");
+        Ok("nothing remembered: empty", first.Correspondent == "" && lease.Correspondent == "");
+        first.Correspondent = lease.Correspondent = sender;
+        LearnCorrespondents(new[] { first, first, lease });
+        var second = added("Gehaltsabrechnung");
+        Ok("after sending the next one gets it", second.Correspondent == sender, second.Correspondent);
+        Ok(
+            "  counted, also for other windows",
+            new Remembered(Remembered.FileFor(ConfigFile)).AllLearned().Any(x => x.Art == "Gehaltsabrechnung" && x.Anzahl == 2)
+        );
+
+        var f = OpenSettings(SectionSuggestions);
+        Click(f, "Gemerkte Korrespondenten (2) ▾");
+        f.UpdateLayout();
+        Ok("settings show it", Has(f, "Gehaltsabrechnung → " + sender + "  ·  2×") && Has(f, "Mietvertrag → " + sender));
+        Children<ScrollViewer>(f).First(x => x.IsVisible && x.Content is StackPanel).ScrollToEnd();
+        await Task.Delay(100);
+        Photo(f, o + @"\w8.png");
+        Action deleteFirst = () =>
+        {
+            Children<Button>(f)
+                .First(x => x.IsVisible && AutomationProperties.GetName(x).StartsWith("Vergessen: Gehaltsabrechnung"))
+                .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            f.UpdateLayout();
+        };
+        deleteFirst();
+        Ok("deleted from the list", !Has(f, "Gehaltsabrechnung → ") && Has(f, "Mietvertrag → " + sender));
+        Click(f, "Abbrechen");
+        Ok("  only once it is applied", RememberedValues.AllLearned().Length == 2);
+        f = OpenSettings(SectionSuggestions);
+        Click(f, "Gemerkte Korrespondenten (2) ▾");
+        f.UpdateLayout();
+        deleteFirst();
+        ApplySettings(f, false);
+        Ok("  then it is gone", RememberedValues.AllLearned().Single().Art == "Mietvertrag");
+        var third = added("Gehaltsabrechnung");
+        Ok("  and no longer suggested", third.Correspondent == "" && second.Correspondent == sender);
+        f = OpenSettings(SectionSuggestions);
+        Click(f, "Gemerkte Korrespondenten (1) ▾");
+        f.UpdateLayout();
+        Click(f, "Alle vergessen");
+        ApplySettings(f, false);
+        Ok("all forgotten", RememberedValues.AllLearned().Length == 0);
+        foreach (var d in new[] { first, lease, second, third })
+            Docs.Remove(d);
+        Connections.Active.Defaults = before;
+        Draw();
     }
 
     // Two connections with different values, plus old files

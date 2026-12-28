@@ -218,6 +218,49 @@ public class Suggestion
 
     // The longest name in the letter, but rather not the one it is addressed to: whoever keeps their own name
     // as a correspondent would otherwise be the sender of every letter
+    // Comes from everybody: what was chosen last says nothing about the next one
+    static readonly string[] FromAnybody =
+    {
+        "Rechnung",
+        "Mahnung",
+        "Angebot",
+        "Bescheid",
+        "Kündigung",
+        "Garantie",
+        "Kaufvertrag",
+        "Urkunde",
+        "Zeugnis",
+        "Invoice",
+        "Receipt",
+        "Quote",
+        "Contract",
+        "Payment reminder",
+        "Credit note",
+        "Termination",
+        "Warranty",
+        "Purchase agreement",
+        "Certificate",
+    };
+
+    // Is it worth remembering who a letter of this kind was from? Only kinds from rules: a subject is different every time
+    public bool CanLearn(string text, string correspondent)
+    {
+        return correspondent != ""
+            && Art != ""
+            && Regeln.Any(x => x.Art == Art)
+            && !FromAnybody.Contains(Art, StringComparer.CurrentCultureIgnoreCase)
+            && !IsRecipient(text, correspondent, new[] { correspondent });
+    }
+
+    // Only if it was always the same one
+    static string FromBefore(Presets presets, string kind, IEnumerable<string> correspondents)
+    {
+        var fitting = (presets.Gemerkt ?? new Remembered.Learned[0])
+            .Where(x => string.Equals(x.Art, kind, StringComparison.CurrentCultureIgnoreCase))
+            .ToArray();
+        return fitting.Length == 1 ? Present(correspondents, fitting[0].Korrespondent) : "";
+    }
+
     static string Sender(string text, string[] names)
     {
         if (ToEmployee.IsMatch(text)) // better nobody than the recipient; in a letter one wrote oneself it is the right one
@@ -354,6 +397,8 @@ public class Suggestion
                     first,
                     correspondent.Where(k => Contains(first, k)).ToArray()
                 );
+        if (v.Korrespondent == "" && defaults.KorrespondentArt == Defaults.Text && kind != null)
+            v.Korrespondent = FromBefore(presets, v.Art, correspondent);
         if (defaults.TypArt == Defaults.Fixed)
             v.Typ = ExistingOrNew(types, defaults.Typ);
         else if (defaults.TypArt != Defaults.Empty)

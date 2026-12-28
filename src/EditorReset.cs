@@ -94,10 +94,13 @@ public partial class Editor
         {
             var z = RememberedValues.State();
             if (z.Next > 1)
-                return Lang.T("Patterns, date, fixed values and rules. The counter is at {0} and starts again at 1.", z);
+                return Lang.T(
+                    "Patterns, date, fixed values, rules and remembered correspondents. The counter is at {0} and starts again at 1.",
+                    z
+                );
         }
         catch (Exception) { } // unreadable: then it starts anew anyway
-        return Lang.T("Patterns, date, fixed values, rules and the counter.");
+        return Lang.T("Patterns, date, fixed values, rules, remembered correspondents and the counter.");
     }
 
     public Window ResetDialog(Window settings)

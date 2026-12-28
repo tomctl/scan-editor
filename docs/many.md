@@ -77,6 +77,7 @@ In German the placeholders have German names. Both are always understood, so you
 - **Correspondent and type:** from the text, always the same, or empty. For tags you can choose some that are always added.
 - **If no period is found, title of its own:** **⋯** at the rule. Instead of the period it can use the month of the date, the month before or the year. For payslips it is the month of the date. **Edit many** shows for which documents this is so.
 - **Rules:** if a word is on the first page, the editor fills in kind, correspondent, type and tags. For example “warranty, guarantee” → kind “Warranty”. Separated by commas, one of them is enough, `insur*` finds everything that starts like this, and `…` stands for a few words in between. Your own rules come before the built-in ones. Those for German words can be changed and reset, those for English letters are fixed and are not shown; delete all built-in rules to switch both off. Correspondent, type and tags are only suggested if they already exist in Paperless. If no rule fits, the subject or the line above “Dear …” takes the place of the kind.
+- **Remembered correspondents:** if no correspondent is found in the text, the editor takes the one you sent this kind of letter with before, for example “Payslip” → your employer. Only if it was always the same one, and not for invoices and other letters that come from everybody. You can look at the list there and delete entries.
 
 ![Settings, suggestions: patterns for name and title, the preview at the bottom](../assets/en/settings.png)
 

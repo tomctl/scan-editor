@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 tomctl and contributors
-// What "Mehrere bearbeiten" and "Speichern" remember: recently used patterns and folders, plus the counter. Usable without a window.
+// What "Mehrere bearbeiten" and "Speichern" remember: recently used patterns and folders, plus the counter. And which correspondent
+// was sent with which kind. Usable without a window.
 // A file of its own in a folder of its own: all open windows share it, and copying back a backup from before a beta
 // does not set the counter back
 using System;
@@ -19,6 +20,24 @@ public class Remembered
     public const string Folders = "Ordner";
     const int AtMost = 8;
     const int LargestNumber = 999999999;
+
+    const string Correspondents = "Korrespondenten";
+    const int MostCorrespondents = 300;
+
+    // Sent with this kind and this correspondent, so many times
+    public class Learned
+    {
+        public string Verbindung;
+        public string Art;
+        public string Korrespondent;
+        public int Anzahl;
+
+        public bool Same(Learned x)
+        {
+            var same = StringComparer.CurrentCultureIgnoreCase;
+            return Verbindung == x.Verbindung && same.Equals(Art, x.Art) && same.Equals(Korrespondent, x.Korrespondent);
+        }
+    }
 
     // Numbers that were given out at once
     public class NumberBlock
@@ -51,7 +70,16 @@ public class Remembered
         }
     }
 
-    public static readonly string[] EverythingForNames = { Names, Title, "Zaehler", "Stellen", "Vergaben", "Zurueckgegeben" };
+    public static readonly string[] EverythingForNames =
+    {
+        Names,
+        Title,
+        "Zaehler",
+        "Stellen",
+        "Vergaben",
+        "Zurueckgegeben",
+        Correspondents,
+    };
 
     readonly string file;
 
@@ -99,6 +127,70 @@ public class Remembered
             });
         }
         catch (Exception) { }
+    }
+
+    // Newest first; empty if nothing can be read
+    public Learned[] AllLearned()
+    {
+        try
+        {
+            var list = new Learned[0];
+            WithFile(d =>
+            {
+                list = ReadLearned(d);
+                return false;
+            });
+            return list;
+        }
+        catch (Exception)
+        {
+            return new Learned[0];
+        }
+    }
+
+    // Failing to remember it holds nothing up
+    public void Learn(IEnumerable<Learned> fresh)
+    {
+        try
+        {
+            WithFile(d =>
+            {
+                var list = ReadLearned(d).ToList();
+                foreach (var x in fresh)
+                {
+                    var old = list.FirstOrDefault(x.Same);
+                    list.Remove(old);
+                    x.Anzahl = 1 + (old == null ? 0 : old.Anzahl);
+                    list.Insert(0, x);
+                }
+                d[Correspondents] = list.Take(MostCorrespondents).ToArray();
+                return true;
+            });
+        }
+        catch (Exception) { }
+    }
+
+    // Throws if it cannot be written: whoever deletes something has to know that it is still there
+    public void Unlearn(IEnumerable<Learned> gone)
+    {
+        WithFile(d =>
+        {
+            d[Correspondents] = ReadLearned(d).Where(x => !gone.Any(x.Same)).ToArray();
+            return true;
+        });
+    }
+
+    static Learned[] ReadLearned(Dictionary<string, object> d)
+    {
+        object x;
+        return d.TryGetValue(Correspondents, out x) && x != null
+            ? new JavaScriptSerializer()
+                .ConvertToType<Learned[]>(x)
+                .Where(y =>
+                    y != null && y.Verbindung != null && !string.IsNullOrEmpty(y.Art) && !string.IsNullOrEmpty(y.Korrespondent)
+                )
+                .ToArray()
+            : new Learned[0];
     }
 
     // If the file is corrupt, everything is forgotten anyway
