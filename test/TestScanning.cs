@@ -353,6 +353,7 @@ partial class T
                 Answer.Enqueue(true);
                 Undo();
                 Put(o, "r1", "r2", "r3", "r3");
+                Answer.Enqueue(false); // r1 is blank, it could be left out
                 await ScanBacks();
                 Ok("one too many reported", Last.Contains("4 Rückseiten"), Last);
                 at.Paper.Clear();

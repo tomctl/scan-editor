@@ -71,6 +71,8 @@ While scanning, the editor puts each back page behind its front page, starting w
 
 ![Back pages are sorted in while scanning, the newest one is marked in blue](../assets/en/backs.png)
 
+Some feeders deliver a blank page too many. If the numbers match without it, the editor offers to leave it out and sorts in the other back pages.
+
 Forgot to turn it over? The editor usually notices from the text when the front pages come again, stops and removes them if you want. If back pages end up with the wrong sheets, click **⋯** at the document, then **Reverse back pages**. If the stack is already split, this only works until the next scan or PDF and changes all documents from it.
 
 ## Open PDFs

@@ -249,6 +249,7 @@ public partial class Editor
             workspace.Stack++;
             matches = beside = 0;
             otherSide.Clear();
+            backsAsScanned.Clear();
             reported = false;
         }
         stackFront = Fronts.ToList();
@@ -260,6 +261,7 @@ public partial class Editor
             {
                 int i = Fronts.Count - 1 - Backs;
                 s.Stack = workspace.Stack;
+                backsAsScanned.Add(s);
                 s.Source = Fronts[Math.Max(0, i)].Source;
                 if (Backs < last.Length)
                 {
@@ -289,6 +291,8 @@ public partial class Editor
             if (Backs == 0)
                 return;
         }
+        if (!faulty && !stopRequested)
+            WithoutBlankSurplus();
         int r = Backs;
         int v = Fronts.Count;
         int target = workspace.BacksTarget;
@@ -322,6 +326,33 @@ public partial class Editor
                         target
                     )
             );
+    }
+
+    // Some feeders deliver an additional blank page in between. If there are exactly as many blank backs as there are
+    // too many, all others fit without them. With more blank ones it is unclear which is the additional one
+    void WithoutBlankSurplus()
+    {
+        var all = backsAsScanned.ToArray();
+        var blank = all.Where(x => x.Omitted).ToArray();
+        int surplus = Backs - Fronts.Count;
+        if (surplus <= 0 || blank.Length != surplus || all.Length != Backs || all.Any(x => workspace.DocOf(x) == null))
+            return;
+        if (
+            !Ask(
+                Lang.T(
+                    "{0} back pages, but only {1} front pages\n\nBlank back pages: {2}. Without them the numbers match. Are all front pages there? Then the scanner delivered too many, and the other back pages can be sorted in correctly.\n\nIf a front page is missing: “Cancel”.",
+                    Backs,
+                    Fronts.Count,
+                    surplus
+                ),
+                Lang.T("Leave out and sort in")
+            )
+        )
+            return;
+        Remember(Lang.T("Back pages sorted in"));
+        workspace.RemoveStack(stackFront);
+        foreach (var s in all.Except(blank))
+            workspace.BackOf(Fronts[Fronts.Count - 1 - Backs++], s);
     }
 
     // Never silent: the backs reached beyond the last stack
@@ -462,6 +493,7 @@ public partial class Editor
     bool reported;
     List<Page> stackFront = new List<Page>(); // all open fronts before the backs came
     Page[] lastStackNumber = new Page[0]; // of these, the ones they probably belong to
+    protected readonly List<Page> backsAsScanned = new List<Page>();
     readonly Dictionary<Page, Page> otherSide = new Dictionary<Page, Page>();
 
     static HashSet<string> Words(string t)

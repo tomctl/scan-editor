@@ -71,6 +71,8 @@ Der Editor steckt beim Scannen jede Rückseite hinter ihre Vorderseite, beginnen
 
 ![Rückseiten werden beim Scannen einsortiert, die neueste ist blau markiert](../assets/de/backs.png)
 
+Manche Einzüge liefern eine leere Seite zu viel. Passt die Anzahl ohne sie, bietet der Editor an, sie wegzulassen, und sortiert die übrigen Rückseiten ein.
+
 Umdrehen vergessen? Der Editor merkt es meist am Text, wenn nochmal die Vorderseiten kommen, hält an und entfernt sie auf Wunsch. Sitzen die Rückseiten bei den falschen Blättern, dreht am Dokument „⋯“ → „Rückseiten umdrehen“ ihre Reihenfolge um. Ist der Stapel schon getrennt, geht das nur bis zum nächsten Scan oder PDF und ändert alle Dokumente daraus.
 
 ## PDFs öffnen

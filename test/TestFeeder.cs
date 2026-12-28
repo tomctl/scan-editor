@@ -212,6 +212,34 @@ partial class T
         Ok("no new stack in the middle of the backs", Last.Contains("fehlen noch"), Last);
         Ok("„So übernehmen“ goes on", Click("So übernehmen") && Backs == 0 && Blue() == "Speichern (2)", TopButtonTexts());
 
+        // The scanner delivers a blank page in between
+        foreach (bool leaveOut in new[] { true, false })
+        {
+            Newer("s");
+            Put(o, "v1", "v2");
+            await ScanFeeder();
+            Put(o, "r2", "r1", "r3"); // r1 is blank
+            Last = "";
+            Answer.Enqueue(leaveOut);
+            await ScanBacks();
+            if (leaveOut)
+            {
+                Ok(
+                    "blank back page too many: the others are sorted in",
+                    Sequence() == "1v,1h,2v,2h" && Backs == 0 && Fronts.Count == 0 && Docs.Count == 1,
+                    Sequence() + Last
+                );
+                Ok(
+                    "  the last sheet got the first back",
+                    backsAsScanned[0] == Docs[0].Pages[3] && backsAsScanned[2] == Docs[0].Pages[1]
+                );
+                Undo();
+                Ok("  can be undone", Backs == 3 && Docs.Count == 2, Sequence());
+            }
+            else
+                Ok("  cancel: as before", Backs == 3 && Docs.Count == 2 && Last.StartsWith("3 Rückseiten"), Sequence() + Last);
+        }
+
         // paused and resumed
         Newer("s");
         Put(o, "v1", "v2", "v3");
