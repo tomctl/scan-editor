@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 tomctl and contributors
-// List view: header with the columns and one row per document. The main column is always an input field, the other fields only while editing.
+// List view: header with the columns and one row per document. The main column is always an input field, the other fields only while editing;
+// in the active row they all look like fields.
 // Only rows in the visible area are built, so even many hundreds of documents stay smooth
 using System;
 using System.Collections.Generic;
@@ -721,13 +722,22 @@ public partial class Editor
         MainBox(z);
     }
 
-    // The main column only has a box in the active row (and under the mouse), but typing works everywhere at once
+    // Only the active row shows its fields as boxes (others under the mouse), but typing works everywhere at once
     void MainBox(ListRow z)
     {
         if (z.Grid == null)
             return;
         z.Main.Background = z == markedPages ? Brushes.White : Brushes.Transparent;
         z.Main.BorderBrush = z == markedPages ? Hue("#D5DAE1") : Brushes.Transparent;
+        foreach (var x in z.Cells.Where(x => columns.Of(x.Key).Writable))
+            CellBox(z, x.Value);
+    }
+
+    void CellBox(ListRow z, Border cell)
+    {
+        bool box = z == markedPages && cell.Child is TextBlock; // an open field has its own
+        cell.Background = box ? Brushes.White : Brushes.Transparent;
+        cell.BorderBrush = box ? Hue("#D5DAE1") : Brushes.Transparent;
     }
 
     // Build rows in the visible area and a bit beyond, take down distant ones again
@@ -882,7 +892,7 @@ public partial class Editor
         bool pressed = false;
         cell.Cursor = Cursors.IBeam;
         cell.MouseEnter += (o, e) => cell.BorderBrush = cell.Child is TextBlock ? Hue("#A3ACB9") : Brushes.Transparent;
-        cell.MouseLeave += (o, e) => cell.BorderBrush = Brushes.Transparent;
+        cell.MouseLeave += (o, e) => CellBox(z, cell);
         cell.MouseLeftButtonDown += (o, e) =>
         {
             if (!(cell.Child is TextBlock))
@@ -1123,6 +1133,7 @@ public partial class Editor
         fieldBefore = d.Fields;
         cell.BorderThickness = new Thickness(0);
         cell.Child = field;
+        CellBox(z, cell);
         field.IsKeyboardFocusWithinChanged += (s, e) =>
         {
             if (!(bool)e.NewValue)
@@ -1176,6 +1187,7 @@ public partial class Editor
         z.Grid.Children.RemoveAt(position);
         z.Grid.Children.Insert(position, fresh);
         z.Cells[column] = fresh;
+        MainBox(z);
         Refresh(z);
     }
 

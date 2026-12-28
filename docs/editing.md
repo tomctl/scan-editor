@@ -75,7 +75,7 @@ As soon as pages are left out or may be duplicates, a filter for them appears at
 | F5 | the big blue button |
 | Ctrl+O | open PDF |
 | Ctrl+H, Ctrl+R | append the PDF you just opened, use it as back pages |
-| Ctrl+T | split before the page under the mouse or the selected pages, in the large view also T (page view only) |
+| Ctrl+T | split before the page under the mouse or the selected pages, in the large view also T; in the list before the page in the preview |
 | Ctrl+F | select pages by number or by words |
 | Ctrl+D | compare duplicate pages and documents |
 | Ctrl+click, Shift+click | select a page, select a range |
