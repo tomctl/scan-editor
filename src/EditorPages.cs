@@ -143,6 +143,7 @@ public partial class Editor
         foreach (var d in Docs.Where(x => x.Pages.Any(list.Contains)))
             d.Sent = null;
         Unsaved = true;
+        var files = RememberFiles(list);
         stillToRead += rest;
         ShowStep();
         foreach (var x in list)
@@ -154,6 +155,8 @@ public partial class Editor
                 {
                     BitmapSource b = null;
                     string f = null;
+                    var earlier = new Workspace.PageFiles();
+                    earlier.Keep(s);
                     try
                     {
                         if (takeBack)
@@ -181,6 +184,8 @@ public partial class Editor
                     {
                         f = e.GetBaseException().Message;
                     }
+                    if (b != null)
+                        files[s].Take(earlier);
                     InWindow(() =>
                     {
                         stillToRead--;
@@ -199,6 +204,11 @@ public partial class Editor
                             DrawSoon();
                         if (rest > 0)
                             return;
+                        if (different == 0)
+                        {
+                            ForgetFiles(files);
+                            Draw();
+                        }
                         if (error != null)
                             Report(Lang.T("Not all pages could be straightened: {0}", error), true);
                         else
@@ -224,16 +234,35 @@ public partial class Editor
     // Rotate by hand; runs in the same queue as the preparation, so nothing gets mixed up
     public void Rotate(Page s, int degrees, Action afterwards)
     {
-        foreach (var d in Docs.Where(x => x.Pages.Contains(s)))
+        Rotate(new[] { s }, degrees, afterwards);
+    }
+
+    // several at once are one step for undo. afterwards runs for each
+    void Rotate(Page[] pages, int degrees, Action afterwards)
+    {
+        if (pages.Length == 0)
+            return;
+        var files = RememberFiles(pages);
+        foreach (var d in Docs.Where(x => x.Pages.Any(pages.Contains)))
             d.Sent = null;
         Unsaved = true;
+        foreach (var x in pages)
+            Rotate(x, degrees, files[x], afterwards);
+        Draw();
+    }
+
+    void Rotate(Page s, int degrees, Workspace.PageFiles files, Action afterwards)
+    {
         images.Add(
             s,
             () =>
             {
                 try
                 {
+                    var earlier = new Workspace.PageFiles();
+                    earlier.Keep(s);
                     Toggle(s, degrees);
+                    files.Take(earlier);
                     var b = PageImage.Small(s.Jpg);
                     InWindow(() =>
                     {

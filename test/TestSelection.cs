@@ -97,7 +97,7 @@ partial class T
                 menuItem(Docs[0], "An Paperless senden") == null && menuItem(Docs[0], "Als PDF speichern") == null
             );
             SelectNothing();
-            started(menuItem(Docs[1], "Alle Seiten auswählen"));
+            started(menuItem(Docs[1], "Alle Seiten markieren"));
             Ok("⋯ selects exactly this document", selected.SetEquals(Docs[1].Pages), selected.Count);
             started(menuItem(Docs[1], "Auswahl aufheben"));
             Ok("  and clears it again", selected.Count == 0);
@@ -120,7 +120,7 @@ partial class T
                 "right click in the list: menu without page selection",
                 lastMenu != null
                     && lastMenu.IsOpen
-                    && lastMenu.Items.OfType<MenuItem>().All(x => !"Alle Seiten auswählen".Equals(x.Header))
+                    && lastMenu.Items.OfType<MenuItem>().All(x => !"Alle Seiten markieren".Equals(x.Header))
             );
             if (lastMenu != null)
             {
@@ -135,6 +135,7 @@ partial class T
             Ok("✕ clears the selection", selected.Count == 0 && !selectionBar.IsVisible);
             Clear();
             await PageRuleTest(o);
+            await UndoImagesTest(o);
         }
         catch (Exception e)
         {

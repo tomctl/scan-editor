@@ -38,6 +38,13 @@ public partial class Editor
             Show(PageRuleWindow());
     }
 
+    // From the menu of a document: only this one
+    void SelectByRule(Doc d)
+    {
+        if (!IsScanning && !busy && Docs.Contains(d))
+            Show(PageRuleWindow(d));
+    }
+
     // Only what is visible can be selected
     protected Page[] RulePages(Doc[] docs)
     {
@@ -49,30 +56,34 @@ public partial class Editor
         return docs.SelectMany(d => pageRule.Starts(d.Pages).Where(x => Splittable(d, x))).ToArray();
     }
 
-    void SelectPages(Page[] pages)
+    // only: what is selected in the other documents stays, so it works for one after another. null = everywhere
+    void SelectPages(Page[] pages, Doc only)
     {
         if (asList)
             SetView(false); // in the list nobody would see them
-        selected.Clear();
+        if (only == null)
+            selected.Clear();
+        else
+            selected.ExceptWith(only.Pages);
         selected.UnionWith(pages);
         last = pages.FirstOrDefault();
         Draw();
     }
 
-    public Window PageRuleWindow()
+    public Window PageRuleWindow(Doc only = null)
     {
         StackPanel content;
         WrapPanel buttons;
         var window = Window(Lang.T("Select pages"), out content, out buttons);
         window.Width = 520;
-        var docs = BulkDocs();
+        var docs = only == null ? BulkDocs() : new[] { only };
         var box = new StackPanel { Margin = new Thickness(0, 14, 0, 0) };
         content.Children.Insert(0, box);
         Heading(
             content,
             Lang.T("Select pages"),
-            selected.Count > 0
-                ? Lang.T("Only in the documents with selected pages. Each document is counted on its own.")
+            only != null ? Lang.T("Only in document {0}.", Docs.IndexOf(only) + 1)
+                : selected.Count > 0 ? Lang.T("Only in the documents with selected pages. Each document is counted on its own.")
                 : Lang.T("In all open documents. Each document is counted on its own.")
         );
 
@@ -127,7 +138,7 @@ public partial class Editor
             if (!IsScanning && !busy)
                 action();
         };
-        var select = AddButton(buttons, Lang.T("Select them"), null, () => after(() => SelectPages(RulePages(docs))));
+        var select = AddButton(buttons, Lang.T("Select them"), null, () => after(() => SelectPages(RulePages(docs), only)));
         AsMainButton(select);
         var split = AddButton(
             buttons,

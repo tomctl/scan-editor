@@ -522,8 +522,7 @@ public partial class Editor : Window
 
     void RotateSelection(int angle)
     {
-        foreach (var page in Selection)
-            Rotate(page, angle, null);
+        Rotate(Selection, angle, null);
     }
 
     // What is only needed sometimes
@@ -934,6 +933,7 @@ public partial class Editor : Window
         bulkButton.IsEnabled = free && !IsScanning && Docs.Any(d => !d.IsSent);
         ruleButton.IsEnabled = bulkButton.IsEnabled;
         allButton.IsEnabled = free && !IsScanning && present;
+        allButton.ToolTip = EverythingSelected ? Lang.T("Clear selection") : Lang.T("All pages of all documents (Ctrl+A twice)");
         undoButton.IsEnabled = free && workspace.Elapsed.Count > 0;
         redoButton.IsEnabled = free && workspace.TakenBack.Count > 0;
     }

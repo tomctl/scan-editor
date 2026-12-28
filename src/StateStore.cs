@@ -71,6 +71,15 @@ public class SavedState
         public string Frage;
         public bool Geleert;
         public string Vergabe;
+        public PictureData[] Bilder; // missing in states of older versions
+    }
+
+    // the other image files of a page, for a step that rotated or straightened it
+    public class PictureData
+    {
+        public int Seite;
+        public string Jpg;
+        public string Vorher;
     }
 
     public PageData[] Seiten;

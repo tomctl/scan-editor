@@ -132,8 +132,7 @@ public partial class Editor
         if (asList || IsScanning)
             return;
         var pages = selected.Count > 0 ? Selection : new[] { pageUnderMouse };
-        foreach (var x in pages.Where(x => x != null && workspace.DocOf(x) != null))
-            Rotate(x, angle, null);
+        Rotate(pages.Where(x => x != null && workspace.DocOf(x) != null).ToArray(), angle, null);
     }
 
     public void Merge(Doc d)
@@ -280,6 +279,20 @@ public partial class Editor
         selected.UnionWith(d.Pages);
         last = Shown(d).FirstOrDefault();
         Draw();
+    }
+
+    bool EverythingSelected
+    {
+        get { return selected.Count > 0 && Docs.All(d => Shown(d).All(selected.Contains)); }
+    }
+
+    // The button: a second click clears the selection again
+    void ToggleEverything()
+    {
+        if (EverythingSelected)
+            SelectNothing();
+        else
+            SelectEverything();
     }
 
     void SelectEverything()

@@ -2,6 +2,7 @@
 // Copyright (c) 2026 tomctl and contributors
 // Undo, redo and the continuous backup
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Windows.Threading;
@@ -71,6 +72,62 @@ public partial class Editor
             workspace.Remember(question);
     }
 
+    // Before images are changed: every page gets a place for its current files, filled in once its turn comes
+    Dictionary<Page, Workspace.PageFiles> RememberFiles(IEnumerable<Page> pages)
+    {
+        var files = pages.Distinct().ToDictionary(x => x, x => new Workspace.PageFiles());
+        Remember();
+        if (!IsScanning)
+            workspace.Elapsed.Peek().Files = files;
+        return files;
+    }
+
+    // Did not change anything after all: then there is nothing to undo either
+    void ForgetFiles(Dictionary<Page, Workspace.PageFiles> files)
+    {
+        if (workspace.Elapsed.Count > 0 && workspace.Elapsed.Peek().Files == files)
+            workspace.Elapsed.Pop();
+    }
+
+    // In the same queue as rotating, so the order is right even if that has not finished yet
+    void SwapFiles(Dictionary<Page, Workspace.PageFiles> files)
+    {
+        if (files == null)
+            return;
+        foreach (var d in Docs.Where(x => x.Pages.Any(files.ContainsKey)))
+        {
+            d.Sent = null;
+            Unsaved = true;
+        }
+        foreach (var x in files)
+        {
+            var s = x.Key;
+            var kept = x.Value;
+            images.Add(
+                s,
+                () =>
+                {
+                    try
+                    {
+                        if (!kept.Swap(s))
+                            return;
+                        var b = PageImage.Small(s.Jpg);
+                        InWindow(() =>
+                        {
+                            s.Image = b;
+                            DrawSoon();
+                            ReadText(s);
+                        });
+                    }
+                    catch (Exception e)
+                    {
+                        InWindow(() => Report(Lang.T("The page could not be rotated: {0}", e.GetBaseException().Message), true));
+                    }
+                }
+            );
+        }
+    }
+
     // For changes to names and fields of many documents
     void RememberWithFields()
     {
@@ -87,7 +144,9 @@ public partial class Editor
             return;
         done = null;
         string numberBlock = workspace.Elapsed.Peek().NumberBlock;
+        var files = workspace.Elapsed.Peek().Files;
         workspace.Undo();
+        SwapFiles(files);
         Draw();
         if (numberBlock != null)
             ReturnNumbers(numberBlock);
@@ -103,7 +162,9 @@ public partial class Editor
         if (numberBlock != null && !RetakeNumbers(numberBlock))
             return;
         done = null;
+        var files = workspace.TakenBack.Peek().Files;
         workspace.Redo();
+        SwapFiles(files);
         Draw();
         Report(Lang.T("Restored."));
     }

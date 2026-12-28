@@ -18,6 +18,48 @@ public enum PageOrder
 
 public class Workspace
 {
+    // The image files a page had on the other side of a step. Empty as long as the work on it has not run
+    public class PageFiles
+    {
+        public string Jpg;
+        public string Before;
+
+        public void Keep(Page s)
+        {
+            lock (this)
+            {
+                Before = s.Before;
+                Jpg = s.Jpg;
+            }
+        }
+
+        public void Take(PageFiles x)
+        {
+            lock (this)
+            {
+                Before = x.Before;
+                Jpg = x.Jpg;
+            }
+        }
+
+        // Its own counterpart: once for undo, again for redo. false = nothing had changed
+        public bool Swap(Page s)
+        {
+            lock (this)
+            {
+                if (Jpg == null)
+                    return false;
+                string jpg = s.Jpg;
+                string before = s.Before;
+                s.Jpg = Jpg;
+                s.Before = Before;
+                Jpg = jpg;
+                Before = before;
+                return true;
+            }
+        }
+    }
+
     // A state in the history. Question: ask before taking it back, otherwise null
     public class Step
     {
@@ -27,6 +69,7 @@ public class Workspace
         public string Question;
         public bool Cleared; // "Alles leeren" with unsaved pages: stays even after closing
         public string NumberBlock; // numbers of {Zähler} this step used up, see Remembered; null = none or already used
+        public Dictionary<Page, PageFiles> Files; // only if the step rotated or straightened pages, otherwise null
     }
 
     public class DocState
@@ -142,6 +185,7 @@ public class Workspace
         var current = Record(step.Question, withFields.Contains);
         current.Cleared = step.Cleared;
         current.NumberBlock = step.NumberBlock;
+        current.Files = step.Files; // the window swaps them in the background
         target.Push(current);
         Establish(step);
     }
@@ -784,6 +828,14 @@ public class Workspace
             Frage = x.Question,
             Geleert = x.Cleared,
             Vergabe = x.NumberBlock,
+            Bilder =
+                x.Files == null
+                    ? null
+                    : x
+                        .Files.Where(y => pageNumber.ContainsKey(y.Key))
+                        .Select(y => Accept(pageNumber[y.Key], y.Value))
+                        .Where(y => y != null)
+                        .ToArray(),
             V = numbers(x.Fronts),
             D = x
                 .Docs.Select(t => new SavedState.DocStepData
@@ -819,6 +871,19 @@ public class Workspace
         foreach (var x in list)
             numbers[x] = numbers.Count;
         return numbers;
+    }
+
+    static SavedState.PictureData Accept(int page, PageFiles x)
+    {
+        lock (x)
+            return x.Jpg == null
+                ? null
+                : new SavedState.PictureData
+                {
+                    Seite = page,
+                    Jpg = Path.GetFileName(x.Jpg),
+                    Vorher = x.Before == null ? null : Path.GetFileName(x.Before),
+                };
     }
 
     static SavedState.PageData Accept(Page x)
@@ -894,6 +959,15 @@ public class Workspace
                 Presets = presets(t.Vorbelegung),
             };
         };
+        Func<string, string> fileThere = x =>
+            x != null && File.Exists(Path.Combine(folder, Path.GetFileName(x)))
+                ? Path.Combine(folder, Path.GetFileName(x))
+                : null;
+        Func<SavedState.PictureData[], Dictionary<Page, PageFiles>> files = l =>
+            l == null
+                ? null
+                : l.Where(x => x.Seite >= 0 && x.Seite < all.Length && all[x.Seite] != null && fileThere(x.Jpg) != null)
+                    .ToDictionary(x => all[x.Seite], x => new PageFiles { Jpg = fileThere(x.Jpg), Before = fileThere(x.Vorher) });
         Action<SavedState.StepData[], Stack<Step>> steps = (origin, target) =>
         {
             foreach (var x in origin.Reverse())
@@ -904,6 +978,7 @@ public class Workspace
                         Question = x.Frage,
                         Cleared = x.Geleert,
                         NumberBlock = x.Vergabe,
+                        Files = files(x.Bilder),
                         Fronts = pages(x.V).ToArray(),
                         Docs = x.D.Select(docState).Where(t => t.Pages.Length > 0).ToList(),
                     }

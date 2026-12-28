@@ -69,7 +69,7 @@ public partial class Editor
             filterBar,
             Lang.T("Select all"),
             Lang.T("All pages of all documents (Ctrl+A twice)"),
-            SelectEverything
+            ToggleEverything
         );
         foreach (var x in new[] { ruleButton, allButton })
         {

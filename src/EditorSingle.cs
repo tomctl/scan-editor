@@ -138,6 +138,7 @@ public partial class Editor
             BacksMenuItem(menu, d);
         }
         if (!asList)
+        {
             DocMenuItem(
                 menu,
                 "\uE8B3",
@@ -145,6 +146,10 @@ public partial class Editor
                 !IsScanning,
                 () => SelectBox(d)
             );
+            DocMenuItem(menu, "\uE721", Lang.T("Select pages") + " …", calmly, () => SelectByRule(d)).ToolTip = Lang.T(
+                "Every second page, for example, or all with certain words in the text"
+            );
+        }
         menu.Items.Add(new Separator());
         var toDelete = DocMenuItem(menu, "\uE74D", Lang.T("Delete document"), calmly, () => Delete(d.Pages.ToArray()));
         if (calmly)

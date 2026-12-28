@@ -76,6 +76,11 @@ partial class T
         var menu = RuleMenu(this);
         Click(this, "Alle markieren");
         Ok("select all: every page of every document", Selection.Length == all.Length, Selection.Length);
+        Click(this, "Alle markieren");
+        Ok("  second click: nothing selected", Selection.Length == 0, Selection.Length);
+        SelectBox(Docs[0]);
+        Click(this, "Alle markieren");
+        Ok("  one document selected first: still everything", Selection.Length == all.Length, Selection.Length);
         menu.IsOpen = true;
         await Task.Delay(300);
         MenuPhoto(menu, o + @"\y7.png");
@@ -103,6 +108,18 @@ partial class T
         Photo(f, o + @"\y8.png");
         Click(f, "Markieren");
         Ok("select: each document on its own", Numbers(all, Selection) == "1 3 4 6" && !f.IsVisible, Numbers(all, Selection));
+        SelectNothing();
+
+        selected.Add(all[4]);
+        Preview = null;
+        var perDoc = DocMenu(this, Docs[0]).Items.OfType<MenuItem>().First(x => "Seiten markieren …".Equals(x.Header));
+        perDoc.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        f = Preview;
+        f.UpdateLayout();
+        Ok("menu of a document: only this one", says(f, "Nur in Dokument 1.") && says(f, "2 Seiten passen"));
+        Photo(f, o + @"\ya.png");
+        Click(f, "Markieren");
+        Ok("  the selection in the other one stays", Numbers(all, Selection) == "1 3 5", Numbers(all, Selection));
         SelectNothing();
 
         f = open();
