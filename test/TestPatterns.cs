@@ -62,6 +62,25 @@ partial class T
             string actual = Zr(text);
             Ok("period: " + text.Replace("\n", " / "), x.Split('=')[1].Split('|').Contains(actual), actual);
         }
+        // Tables are read column by column: the birthday and the entry into the company stand alone in a line
+        Func<string, string> dated = text => Suggestion.Make(new[] { text }, new string[0], new string[0], new string[0]).Datum;
+        const string Table =
+            "Abrechnung der Brutto/Netto-Bezüge\nfür September 2025\nGeburtsdatum\nEintritt\n12.03.1980\n01.04.2015\n";
+        Ok(
+            "payslip: not the birthday, not the entry",
+            dated(Table + "19.09.2025\n1 Blatt") == "19.09.2025",
+            dated(Table + "19.09.2025")
+        );
+        Ok("  from the end of the month before", dated(Table + "29.08.2025") == "29.08.2025");
+        Ok("  printed again later", dated(Table + "15.01.2026") == "15.01.2026");
+        Ok("  better none than a wrong one", dated(Table) == "", dated(Table));
+        Ok(
+            "  an old one keeps its date",
+            dated("Gehaltsabrechnung\nfür Mai 2009\nGeburtsdatum\n12.03.1980\n20.05.2009") == "20.05.2009"
+        );
+        Ok("  another letter with a birthday", dated("Bescheid\nGeburtsdatum\n12.03.1980\n20.05.2019") == "20.05.2019");
+        Ok("  without a birthday old letters count as before", dated("Mitteilung\n12.03.1980\nseit 2010") == "12.03.1980");
+
         // Only the recipient is known: better nobody than the wrong one
         Func<string, string> from = text =>
             Suggestion.Make(new[] { text }, new[] { "Erika Muster", "Stadtwerke" }, new string[0], new string[0]).Korrespondent;
