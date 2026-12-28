@@ -335,8 +335,19 @@ public partial class Editor
         Draw();
     }
 
+    Page[] allChosen; // everything that was there when everything was selected, otherwise null
+
+    // Everything is selected and more pages arrive while scanning or loading: they are selected, too
+    void SelectArriving()
+    {
+        if (IsScanning && allChosen != null && allChosen.All(selected.Contains))
+            selected.UnionWith(Docs.SelectMany(Shown));
+        allChosen = EverythingSelected ? Docs.SelectMany(Shown).ToArray() : null;
+    }
+
     void ShowSelection()
     {
+        SelectArriving();
         selected.IntersectWith(Docs.SelectMany(Shown)); // what is not visible is not selected either
         var a = Selection;
         bool visible = a.Length > 0 && !(asList && IsScanning); // nothing in the list works while scanning
@@ -350,6 +361,7 @@ public partial class Editor
         selectionOmit.Content = a.All(x => x.Omitted) ? Lang.T("Keep") : Lang.T("Leave out");
         // While scanning only what leaves the pages where they are. Straightening is in the menu otherwise
         ShowButton(selectionStop, IsScanning, true, loading != null ? Lang.T("Cancel") : Lang.T("Stop"), "#B8323F");
+        ShowButton(selectionApart, IsScanning && apartButton.Visibility == Visibility.Visible, false, ApartText);
         selectionStraight.Visibility = IsScanning ? Visibility.Visible : Visibility.Collapsed;
         selectionStraight.Content = a.All(x => x.Before != null) ? Lang.T("Undo straightening") : Lang.T("Straighten");
         foreach (var x in onlyAfterScanning)

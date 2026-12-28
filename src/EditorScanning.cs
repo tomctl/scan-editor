@@ -9,6 +9,7 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Threading;
 
 public partial class Editor
@@ -157,6 +158,35 @@ public partial class Editor
         get { return interrupted.FirstOrDefault(x => workspace.LastFromFeeder(x.Source) == x); }
     }
 
+    protected Button apartButton; // beside "Anhalten"
+    protected bool sheetsApart; // every sheet its own document, only for the running scan
+    readonly List<List<Page>> sheets = new List<List<Page>>(); // of the running scan, with both sides if they come together
+
+    // The sheet starts a document of its own. A blank one stays with the page before it, otherwise a document without content would result
+    void SetApart(List<Page> sheet)
+    {
+        var d = workspace.DocOf(sheet[0]);
+        if (d != null && sheet.Any(x => !x.Omitted) && d.Pages.TakeWhile(x => x != sheet[0]).Any(x => !x.Omitted))
+            workspace.Split(sheet[0]);
+    }
+
+    // Switched on in the middle of the scan: what is already there, too
+    void SetSheetsApart()
+    {
+        if (!IsScanning)
+            return;
+        if (!sheetsApart)
+        {
+            ShowStep();
+            ShowSelection();
+            return;
+        }
+        Remember(Lang.T("Split"));
+        foreach (var sheet in sheets)
+            SetApart(sheet);
+        Draw();
+    }
+
     public async Task ScanFeeder()
     {
         if (Backs > 0)
@@ -168,6 +198,9 @@ public partial class Editor
         }
         var previous = Resume;
         int pages = 0;
+        if (previous == null)
+            sheetsApart = false; // a letter with several pages must not fall apart by accident
+        sheets.Clear();
         int n = await Scan(
             false,
             s =>
@@ -177,6 +210,11 @@ public partial class Editor
                     previous = null;
                 bool atEnd = duplex && pages % 2 == 1;
                 workspace.FromFeeder(previous, s, duplex, atEnd);
+                if (!atEnd)
+                    sheets.Add(new List<Page>());
+                sheets.Last().Add(s);
+                if (sheetsApart)
+                    SetApart(sheets.Last());
                 previous = s;
                 pages++;
                 return Lang.T("Page {0} …", pages);
@@ -490,10 +528,11 @@ public partial class Editor
     protected FrameworkElement newTile;
     double orderState; // The view follows until the user scrolls
 
-    // Show a new page at once, with a blue frame; the view follows
+    // Show a new page at once, with a blue frame; the view follows, but not away from the field being typed in
     void ShowPage(Page s, bool first)
     {
-        bool follow = first || Math.Abs(view.VerticalOffset - orderState) < 5;
+        bool typing = list.IsKeyboardFocusWithin && Keyboard.FocusedElement is TextBox;
+        bool follow = !typing && (first || Math.Abs(view.VerticalOffset - orderState) < 5);
         newest = s;
         Draw();
         if (!follow)

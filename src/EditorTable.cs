@@ -531,7 +531,6 @@ public partial class Editor
     {
         if (headerCheck == null)
             return;
-        headerCheck.IsEnabled = !IsScanning;
         headerCheck.IsChecked =
             EverythingSelected ? true
             : selected.Count > 0 ? (bool?)null
@@ -682,7 +681,7 @@ public partial class Editor
             if (e.Key == Key.Space && Keyboard.Modifiers == ModifierKeys.Control)
             {
                 e.Handled = true;
-                if (!e.IsRepeat && !IsScanning)
+                if (!e.IsRepeat)
                     ChooseDoc(z.Doc, false);
                 return;
             }
@@ -901,7 +900,7 @@ public partial class Editor
         var d = z.Doc;
         z.NumberText.Text = (z.Number + 1).ToString();
         z.Check.IsChecked = DocSelected(d);
-        z.Check.IsEnabled = !IsScanning && Shown(d).Length > 0;
+        z.Check.IsEnabled = Shown(d).Length > 0;
         z.NumberText.Foreground = Colors[z.Number % Colors.Length];
         string main = MainText(d);
         // Leave spaces at the end and cleared text alone while typing

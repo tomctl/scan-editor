@@ -59,6 +59,8 @@ Scanning both sides in one pass has only been tested with a simulated scanner so
 
 **Scan from glass** gets one page per click. If something is already open, you choose whether to append it or start its own document. Blank pages are kept here.
 
+While the feeder is running, **Split up right away** is next to **Stop**: every sheet becomes its own document, what is already there and every further one. Front and back stay together. You can already enter names meanwhile. **Stop splitting up** ends it, for example for a letter with several pages; with the next scan it is off again.
+
 ## Back pages
 
 Turn the stack over as a whole, do not re-sort it, and click **Scan back pages**.

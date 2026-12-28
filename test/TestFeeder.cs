@@ -3,6 +3,7 @@
 // Feeder with and without duplex scanning, several stacks in a row, plus comparing duplicates, typing tags and keys
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -77,6 +78,7 @@ partial class T
             CapabilitiesLogic();
             await SimplexTest(o);
             await DuplexTest(o);
+            await ApartTest(o);
             await OtherDevicesTest(o);
             await DuplicateTest(o);
             await TagsTest(o);
@@ -232,6 +234,114 @@ partial class T
         Ok("deleting without asking, backs are no longer possible then", Last == "" && Sequence().Split(',').Length == 2, Last);
         Undo();
         Ok("  brought back including the stack", Sequence() == "1v,2v,3v" && Fronts.Count == 3, Sequence());
+    }
+
+    // "Jedes Blatt ein eigenes Dokument" beside "Anhalten"
+    async Task ApartTest(string o)
+    {
+        Action<bool> apart = on =>
+        {
+            if (sheetsApart == on)
+                return;
+            apartButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        };
+        Func<int, Task> until = async count =>
+        {
+            var clock = Stopwatch.StartNew();
+            while (workspace.Pages.Count() < count)
+            {
+                if (clock.ElapsedMilliseconds > 8000)
+                    throw new Exception("page " + count + " did not arrive: " + Last + " / " + status.Text);
+                await Task.Delay(10);
+            }
+        };
+        Newer("s");
+        at.Pause = 200;
+        Put(o, "v1", "v2", "v3", "v1");
+        var t = ScanFeeder();
+        await until(2);
+        Ok("own documents: the switch is there while scanning, off", apartButton.IsVisible && !sheetsApart);
+        apart(true);
+        Ok("  splits what is already there", Docs.Count == workspace.Pages.Count(), Sequence());
+        // Entering a name meanwhile
+        double height = Height;
+        Height = 480;
+        view.ScrollToTop();
+        UpdateLayout();
+        var name = Children<TextBox>(view)
+            .First(x => x.Tag is Tuple<Doc, string> && ((Tuple<Doc, string>)x.Tag).Item1 == Docs[0]);
+        name.Focus();
+        name.Text = "Vertrag";
+        double offset = view.VerticalOffset;
+        Photo(this, o + @"\w0.png");
+        await t;
+        UpdateLayout();
+        var focus = Keyboard.FocusedElement as TextBox;
+        Ok(
+            "  typing meanwhile: the view and the caret stay",
+            Docs[0].Name == "Vertrag" && Math.Abs(view.VerticalOffset - offset) < 1 && focus != null && focus.Text == "Vertrag",
+            offset + " " + view.VerticalOffset + " " + (focus == null ? "-" : focus.Text)
+        );
+        Height = height;
+        Ok("  and every further sheet", Sequence() == "1v | 2v | 3v | 4v" && !apartButton.IsVisible, Sequence());
+        Put(o, "r1", "r1", "r2", "r3");
+        await ScanBacks();
+        Ok("  back pages go to their front pages", Docs.Count == 4 && Docs.All(d => d.Pages.Count == 2), Sequence());
+        Newer("s");
+        Put(o, "v1", "v2", "v3");
+        t = ScanFeeder();
+        await until(1);
+        Ok("  the next scan starts without", !sheetsApart);
+        apart(true);
+        await until(2);
+        apart(false);
+        await t;
+        Ok("  switched off: the rest stays together", Sequence() == "1v | 2v,3v", Sequence());
+        Newer("d");
+        Put(o, "v1", "r3", "v2", "r2", "v3", "r1");
+        t = ScanFeeder();
+        await until(1);
+        apart(true);
+        await t;
+        Ok("  both sides in one pass stay together", Sequence() == "1v,1h | 2v,2h | 3v,-3h", Sequence());
+        Newer("d");
+        Put(o, "v1", "r3", "r1", "r1", "v3", "r2");
+        t = ScanFeeder();
+        await until(1);
+        apart(true);
+        await t;
+        Ok("  a blank sheet does not become a document", Docs.Count == 2 && Docs.All(d => d.Visible.Length > 0), Sequence());
+        Newer("s");
+        Put(o, "v1", "v2", "v3", "v1");
+        t = ScanFeeder();
+        await until(1);
+        selected.UnionWith(workspace.Pages);
+        Draw();
+        await until(2);
+        Ok("everything selected: the next page is, too", workspace.Pages.All(selected.Contains), selected.Count);
+        Ok("  splitting up is in the bar as well", selectionApart.IsVisible);
+        selectionApart.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        UpdateLayout();
+        Photo(this, o + @"\w1.png");
+        await until(3);
+        Ok("  also as documents of their own", Docs.Count >= 3 && workspace.Pages.All(selected.Contains), selected.Count);
+        var out1 = Docs[0].Pages[0];
+        selected.Remove(out1);
+        Draw();
+        int chosen = selected.Count;
+        await t;
+        Ok("  one taken out: no more are added", selected.Count == chosen && workspace.Pages.Count() == 4, selected.Count);
+        at.Pause = 30;
+        Newer("s");
+        Put(o, "v1", "v2", "v3");
+        at.CongestedAfter = 1;
+        t = ScanFeeder();
+        await until(1);
+        apart(true);
+        await t;
+        at.Adf = null;
+        await ScanFeeder();
+        Ok("  after a jam it goes on like that", Sequence() == "1v | 2v | 3v", Sequence());
     }
 
     async Task DuplexTest(string o)

@@ -30,7 +30,7 @@ Switch to **List** at the bottom right (Ctrl+L). It shows one row per document w
 
 - **Columns:** **Columns** at the bottom right or a right-click on the list header shows or hides fields, for example name, status and source. Drag a header to move it, drag its edge to resize it. A double-click on the edge makes the column as wide as its contents.
 - **Title and name:** the title comes from the pattern under **Suggestions**. If that gives nothing, the editor uses the name without date and correspondent. Changing it leaves the name alone, clearing it brings back the automatic one. When saving as PDF, the file is always called like the name.
-- **Selecting several:** the check boxes on the left, Shift+click for everything in between, the one in the header or Ctrl+A for all, Ctrl+Space for the current row. The top then offers **Edit many**, **Send**, **Save** and **Delete** for these documents only.
+- **Selecting several:** the check boxes on the left, Shift+click for everything in between, the one in the header or Ctrl+A for all, Ctrl+Space for the current row. If everything is selected while scanning, further documents are selected as they arrive. The top then offers **Edit many**, **Send**, **Save** and **Delete** for these documents only.
 - **Editing:** type into the first column right away. Other fields open on click or with F2. Enter then goes to the next document in the same column, Tab to the next field, Esc restores the old value.
 - **Preview:** show or hide it with **Preview** at the bottom right or F3; without it the list gets the full width. Drag the divider to resize, all the way right to hide, double-click for half and half.
 - **View a page large:** Shift+F3 or click the page count, also without the preview.

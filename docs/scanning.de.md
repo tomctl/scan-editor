@@ -59,6 +59,8 @@ Das beidseitige Scannen in einem Durchgang ist bisher nur mit einem nachgemachte
 
 „Vom Glas scannen“ holt eine Seite pro Klick. Ist schon etwas offen, wählst du: hinten anhängen oder eigenes Dokument. Leere Seiten bleiben hier drin.
 
+Solange der Einzug läuft, steht neben „Anhalten“ „Direkt aufteilen“: Jedes Blatt wird ein eigenes Dokument, was schon da ist und jedes weitere. Vorder- und Rückseite bleiben zusammen. Namen kannst du dabei schon vergeben. „Nicht mehr aufteilen“ beendet es, zum Beispiel für einen Brief mit mehreren Seiten; beim nächsten Scan ist es wieder aus.
+
 ## Rückseiten
 
 Den Stapel als Ganzes umdrehen, nicht umsortieren, und „Rückseiten scannen“ anklicken.

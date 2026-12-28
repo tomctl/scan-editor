@@ -97,6 +97,7 @@ public partial class Editor : Window
     TextBlock selectionText;
     Button selectionOmit;
     Button selectionStop; // the bar covers the real one
+    protected Button selectionApart; // this one, too
     Button selectionStraight;
     Button selectionSingle;
     Button selectionRotate;
@@ -282,6 +283,19 @@ public partial class Editor : Window
                 Report(loading != null ? Lang.T("Canceling …") : Lang.T("Stopping …"));
             }
         );
+        apartButton = AddButton(
+            top,
+            Lang.T("Split up right away"),
+            Lang.T(
+                "Every sheet becomes its own document: what is already scanned and every further one. Front and back stay together. Off again with the next scan"
+            ),
+            () =>
+            {
+                sheetsApart = !sheetsApart;
+                SetSheetsApart();
+            }
+        );
+        apartButton.Focusable = false; // typing goes on where it was
         moreBacksButton = AddButton(
             top,
             Lang.T("Continue back pages"),
@@ -507,6 +521,13 @@ public partial class Editor : Window
             null,
             () => stopButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent))
         );
+        selectionApart = AddButton(
+            wl,
+            "",
+            apartButton.ToolTip as string,
+            () => apartButton.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent))
+        );
+        selectionApart.Focusable = false;
         var gone = AddButton(wl, "✕", Lang.T("Clear selection") + " (Esc)", SelectNothing);
         AutomationProperties.SetName(gone, Lang.T("Clear selection"));
         Flat(gone).Padding = new Thickness(8, 7, 8, 7);
@@ -829,7 +850,7 @@ public partial class Editor : Window
         }
         if (Keyboard.Modifiers != ModifierKeys.Control)
             return;
-        if (e.Key == Key.A && asList && !IsScanning)
+        if (e.Key == Key.A && asList)
         {
             // In a field first its text, the second time all documents
             var field = Keyboard.FocusedElement as TextBox;
@@ -839,7 +860,7 @@ public partial class Editor : Window
                 SelectEverything();
             }
         }
-        else if (e.Key == Key.A && !inField && !IsScanning)
+        else if (e.Key == Key.A && !inField)
         {
             e.Handled = true;
             SelectAll(underMouse);
@@ -910,6 +931,11 @@ public partial class Editor : Window
     protected string TitleText
     {
         get { return stepTitles.Text; }
+    }
+
+    string ApartText
+    {
+        get { return sheetsApart ? Lang.T("Stop splitting up") : Lang.T("Split up right away"); }
     }
 
     void ShowStep()
@@ -994,6 +1020,11 @@ public partial class Editor : Window
         stepText.Text = explanation;
         mainButton = null;
         ShowButton(stopButton, IsScanning, true, loading != null ? Lang.T("Cancel") : Lang.T("Stop"), "#B8323F");
+        bool fromFeeder = IsScanning && loading == null && scanKind == ImportKind.Fronts;
+        string[] apartTexts = { Lang.T("Split up right away"), Lang.T("Stop splitting up") };
+        ShowButton(apartButton, fromFeeder, false, ApartText);
+        if (fromFeeder && double.IsNaN(apartButton.Width))
+            FixWidth(apartButton, apartTexts);
         StepButton(moreBacksButton, missing, true);
         StepButton(noneButton, pending, !missing);
         string count = documents > 1 ? " (" + documents + ")" : "";
@@ -1035,7 +1066,7 @@ public partial class Editor : Window
         clearButton.IsEnabled = free && present;
         bulkButton.IsEnabled = free && !IsScanning && Docs.Any(d => !d.IsSent);
         ruleButton.IsEnabled = bulkButton.IsEnabled;
-        allButton.IsEnabled = free && !IsScanning && present;
+        allButton.IsEnabled = !busy && present;
         allButton.ToolTip = EverythingSelected ? Lang.T("Clear selection") : Lang.T("All pages of all documents (Ctrl+A twice)");
         undoButton.IsEnabled = free && workspace.Elapsed.Count > 0;
         redoButton.IsEnabled = free && workspace.TakenBack.Count > 0;
