@@ -20,63 +20,19 @@ A small program for Windows, no installation, in English and German.
 
 ## Screenshots
 
-Tap a line to open its picture.
-
-<details>
-<summary>Scanning: the start</summary>
-
-<picture><img src="assets/en/start.png" alt="Start window with the large button for scanning"></picture>
-
-</details>
-
-<details>
-<summary>Back pages: turn the stack over and load it again</summary>
-
-<picture><img src="assets/en/flip.png" alt="After the front pages: turn the stack over and load it again"></picture>
-
-</details>
-
-<details>
-<summary>Back pages are sorted in by themselves</summary>
+**Back pages are sorted in by themselves**
 
 <picture><img src="assets/en/backs.png" alt="Back pages are sorted in while scanning, the newest one is marked in blue"></picture>
 
-</details>
-
-<details>
-<summary>Look at a page in large</summary>
-
-<picture><img src="assets/en/preview.png" alt="Large view of a page with buttons for splitting, leaving out, rotating, straightening and moving"></picture>
-
-</details>
-
-<details>
-<summary>Select many pages at once</summary>
-
-<picture><img src="assets/en/select.png" alt="Select pages: by number or by words in the text"></picture>
-
-</details>
-
-<details>
-<summary>List view for many documents</summary>
+**List view for many documents**
 
 <picture><img src="assets/en/list.png" alt="List with title, date, correspondent, type, tags and pages, the preview on the right"></picture>
 
-</details>
-
-<details>
-<summary>Edit many documents at once</summary>
+**Edit many documents at once**
 
 <picture><img src="assets/en/bulk-edit.png" alt="Edit many documents: pattern for name and title, common fields and preview"></picture>
 
-</details>
-
-<details>
-<summary>Your own patterns for names and titles</summary>
-
-<picture><img src="assets/en/settings.png" alt="Settings, suggestions: patterns for name and title, the preview at the bottom"></picture>
-
-</details>
+More pictures are in the [guides](#guides).
 
 ## What it does
 
