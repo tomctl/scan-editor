@@ -113,6 +113,27 @@ partial class T
         Ok("  a letterhead still counts", from(Address + "\nRechnung") == "Erika Muster");
         Ok("  the company counts", from("Stadtwerke\nGehaltsabrechnung\n" + Address) == "Stadtwerke");
 
+        // Letters and digits that look the same, as the text recognition likes to confuse them
+        Func<string, string, string> known = (text, name) =>
+            Suggestion.Make(new[] { text }, new[] { "Erika Muster", name }, new string[0], new string[0]).Korrespondent;
+        const string Certificate = "Ausdruck der elektronischen Lohnsteuerbescheinigung für 2018\n";
+        Ok("misread company: found", known("Beispie15 GmbH\nRechnung", "Beispiel5 GmbH") == "Beispiel5 GmbH");
+        Ok("  another number is another company", known("Beispiel6 GmbH\nRechnung", "Beispiel5 GmbH") == "");
+        Ok("  short names only exactly", known("O1i\nRechnung", "Oli") == "");
+        const string Employer = "Anschrift des Arbeitgebers:\nBeispie15 GmbH\nWerkstraße 27\n12345 Musterstadt";
+        string both = known(Certificate + Address + Employer, "Beispiel5 GmbH");
+        Ok("  tax certificate: the employer, although with an address as well", both == "Beispiel5 GmbH", both);
+        both = known(Certificate + "Erika Muster\nMusterweg 1\nI 2345 Musterstadt\n" + Employer, "Beispiel5 GmbH");
+        Ok("  also if the postcode of the recipient is misread", both == "Beispiel5 GmbH", both);
+        both = from(Certificate + "Erika Muster\nMusterweg 1\nI 2345 Musterstadt");
+        Ok("  and nobody if only the recipient is known", both == "", both);
+        both = from("Erika Muster\nMusterstadt, 05.02.2025\nGehaltsabrechnung");
+        Ok("  town and date are not a street", both == "Erika Muster", both);
+        string yearEnd = dated(Certificate + "Geburtsdatum:\n12.03.1980\n01.01. -31.12.");
+        Ok("tax certificate without a date: the last day of the year", yearEnd == "31.12.2018", yearEnd);
+        Ok("  a printed one counts", dated(Certificate + "Datum:\n12.03.1980\n14.12.2018") == "14.12.2018");
+        Ok("  its year is the period", Zr(Certificate + "vom - bis\n01.01. -31.12.") == "2018");
+
         // No period in the text: the rule decides
         Func<string, string, string, string> without = (text, instead, pattern) =>
             V(

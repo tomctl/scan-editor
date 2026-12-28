@@ -217,6 +217,20 @@ public class Suggestion
         return null;
     }
 
+    // The text recognition confuses these: "Mu1ler" for "Muller". Only in longer names, in short ones too much would fit
+    static string Similar(string word, bool longName)
+    {
+        return !longName
+            ? Regex.Escape(word)
+            : string.Concat(
+                word.Select(c =>
+                    "1lI|".IndexOf(c) >= 0 ? "[1lI|]"
+                    : "0oO".IndexOf(c) >= 0 ? "[0o]"
+                    : Regex.Escape(c.ToString())
+                )
+            );
+    }
+
     static bool Contains(string t, string name)
     {
         var w = Regex.Matches(name, @"[\p{L}\d]+").Cast<Match>().Select(m => m.Value).ToArray();
@@ -224,7 +238,9 @@ public class Suggestion
             && string.Concat(w).Length > 2
             && Regex.IsMatch(
                 t,
-                @"(?<![\p{L}\d])" + string.Join(@"[^\p{L}\d]{1,4}", w.Select(Regex.Escape)) + @"(?![\p{L}\d])",
+                @"(?<![\p{L}\d])"
+                    + string.Join(@"[^\p{L}\d]{1,4}", w.Select(x => Similar(x, string.Concat(w).Length > 4)))
+                    + @"(?![\p{L}\d])",
                 I
             );
     }
@@ -306,21 +322,32 @@ public class Suggestion
         string words = Words(name);
         if (Regex.IsMatch(text, @"\b(?:Herrn?|Frau)\s+(?:(?:Dr|Prof|Dipl)\S*\s+)*" + words + @"(?!\w)", I))
             return true;
+        // A company is not an employee, even if its address is on the payslip as well
+        bool toEmployee = ToEmployee.IsMatch(text);
+        if (toEmployee && Regex.IsMatch(name, @"\b(?:g?mbH|AG|KG|KGaA|OHG|GbR|UG|SE|eG|e\.?\s?V|Ltd|Inc|Co)\b", I))
+            return false;
+        // There the street is enough, the postcode may be misread
+        if (
+            toEmployee
+            && Regex.IsMatch(
+                text,
+                @"(?:^|\n)[^\S\n]*" + words + @"[^\S\n]*\n[^\S\n]*\p{L}[^\n\d]{2,}\d{1,3}\s?\p{L}?[^\S\n]*(?:\n|$)",
+                I
+            )
+        )
+            return true;
         var address = Regex.Match(
             text,
             @"(?:^|\n)[^\S\n]*" + words + @"[^\S\n]*\n(?:[^\n]*\n){1,2}?[^\S\n]*(?:D\s?-\s?)?\d{5}\s+\p{L}",
             I
         );
-        return address.Success
-            && (ToEmployee.IsMatch(text) || names.Any(k => k != name && Contains(text.Substring(0, address.Index), k)));
+        return address.Success && (toEmployee || names.Any(k => k != name && Contains(text.Substring(0, address.Index), k)));
     }
 
     static string Words(string name)
     {
-        return string.Join(
-            @"[^\p{L}\d\n]{1,4}",
-            Regex.Matches(name, @"[\p{L}\d]+").Cast<Match>().Select(m => Regex.Escape(m.Value))
-        );
+        var words = Regex.Matches(name, @"[\p{L}\d]+").Cast<Match>().Select(m => m.Value).ToArray();
+        return string.Join(@"[^\p{L}\d\n]{1,4}", words.Select(x => Similar(x, string.Concat(words).Length > 4)));
     }
 
     // What the letter is about in its own words, if no rule knows it: the subject, otherwise the line above "Sehr geehrte ..."
@@ -461,13 +488,17 @@ public class Suggestion
             var exact = global::Period.Read(first, everything, subject, kind);
             v.ZeitraumJahr = exact.Item1;
             v.ZeitraumMonat = exact.Item2;
-            // A payslip is never from long before its month. Some have no date at all, then the last day of the month counts
+            // A payslip is never from long before its month. Some have no date at all, then the last day of the month or year counts
             if (presets.Datum == Presets.DateText && v.ZeitraumJahr != "" && ToEmployee.IsMatch(first))
             {
                 int month = v.ZeitraumMonat == "" ? 1 : int.Parse(v.ZeitraumMonat);
                 var date = LetterDate(first, new DateTime(int.Parse(v.ZeitraumJahr), month, 1).AddDays(-31));
-                if (date == null && v.ZeitraumMonat != "")
-                    date = new DateTime(int.Parse(v.ZeitraumJahr), month, 1).AddMonths(1).AddDays(-1);
+                if (date == null)
+                    date = new DateTime(int.Parse(v.ZeitraumJahr), v.ZeitraumMonat == "" ? 12 : month, 1)
+                        .AddMonths(1)
+                        .AddDays(-1);
+                if (date > DateTime.Today.AddDays(31))
+                    date = null;
                 v.Datum = date == null ? "" : date.Value.ToString("dd.MM.yyyy");
             }
         }
