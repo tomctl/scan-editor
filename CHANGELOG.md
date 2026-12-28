@@ -6,6 +6,8 @@ One section `## 1.2.3` per version, `## 1.2.3-beta.1` for a beta. The release us
 
 - Correspondents are also found if the text recognition confuses l, I and 1 or O and 0 in their name
 - Income tax certificates: the recipient is no longer taken as the correspondent if the postcode was misread. If no date is printed, it is the last day of the year
+- Notices from authorities: the recipient is no longer taken as the correspondent, also with couples (“Herrn und Frau …”). The field then stays empty
+- Income tax notices are also recognized if their heading is widely spaced or has several lines
 
 ## 1.3.0
 

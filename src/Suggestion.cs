@@ -304,7 +304,7 @@ public class Suggestion
 
     static string Sender(string text, string[] names)
     {
-        if (ToEmployee.IsMatch(text)) // better nobody than the recipient; in a letter one wrote oneself it is the right one
+        if (NeverFromRecipient(text)) // better nobody than the recipient; in a letter one wrote oneself it is the right one
             names = names.Where(k => !IsRecipient(text, k, names)).ToArray();
         return names.OrderBy(k => IsRecipient(text, k, names)).ThenByDescending(k => k.Length).FirstOrDefault() ?? "";
     }
@@ -315,6 +315,35 @@ public class Suggestion
         I
     );
 
+    // A notice comes from an authority, unless one objects to it oneself
+    static bool NeverFromRecipient(string text)
+    {
+        return ToEmployee.IsMatch(text)
+            || Regex.IsMatch(text, @"\b\p{L}*bescheid(?:es|s)?\b", I)
+                && !Regex.IsMatch(text, @"(?:^|\n)[^\S\n]*(?:(?:Betreff|Betr\.)\W*)?(?:Einspruch|Widerspruch)\b", I);
+    }
+
+    // "Herrn und Frau", below it "Max und Erika Muster": all words of the name are in the address.
+    // Lines below only count if the first one has no name yet, otherwise it could be a contact with the authority below
+    static bool InAddress(string text, string name)
+    {
+        var words = Regex.Matches(name, @"[\p{L}\d]+").Cast<Match>().Select(m => m.Value).ToArray();
+        const string Who = @"(?:Herrn?|Frau|Eheleuten?|Familie)";
+        return words.Length > 1
+            && Regex
+                .Matches(
+                    text,
+                    @"(?:^|\n)[^\S\n]*(?:An\s+)?"
+                        + Who
+                        + @"(?:[^\S\n]+(?:und|u\.|&|\+)[^\S\n]+"
+                        + Who
+                        + @")?(?:[^\S\n]+([^\n\d]+)|[^\S\n]*((?:\n[^\n\d]+(?=\n|$)){1,2}))",
+                    I
+                )
+                .Cast<Match>()
+                .Any(m => words.All(x => Contains(m.Groups[1].Value + m.Groups[2].Value, x)));
+    }
+
     // "Herrn Max Muster", or the name on a line of its own above street and town, with another name before it.
     // Without one before it, it could be the letterhead, except in letters from the employer
     static bool IsRecipient(string text, string name, string[] names)
@@ -322,8 +351,10 @@ public class Suggestion
         string words = Words(name);
         if (Regex.IsMatch(text, @"\b(?:Herrn?|Frau)\s+(?:(?:Dr|Prof|Dipl)\S*\s+)*" + words + @"(?!\w)", I))
             return true;
+        if (InAddress(text, name))
+            return true;
         // A company is not an employee, even if its address is on the payslip as well
-        bool toEmployee = ToEmployee.IsMatch(text);
+        bool toEmployee = NeverFromRecipient(text);
         if (toEmployee && Regex.IsMatch(name, @"\b(?:g?mbH|AG|KG|KGaA|OHG|GbR|UG|SE|eG|e\.?\s?V|Ltd|Inc|Co)\b", I))
             return false;
         // There the street is enough, the postcode may be misread
@@ -349,6 +380,11 @@ public class Suggestion
         var words = Regex.Matches(name, @"[\p{L}\d]+").Cast<Match>().Select(m => m.Value).ToArray();
         return string.Join(@"[^\p{L}\d\n]{1,4}", words.Select(x => Similar(x, string.Concat(words).Length > 4)));
     }
+
+    static readonly Regex IncomeTax = new Regex(
+        @"\büber\s+" + string.Join(@"\s?", "Einkommensteuer".Select(c => c.ToString())) + @"(?!\p{L})",
+        I
+    );
 
     // What the letter is about in its own words, if no rule knows it: the subject, otherwise the line above "Sehr geehrte ..."
     static string Heading(string text, string subject)
@@ -427,6 +463,9 @@ public class Suggestion
             if (english && builtInRules.Length > 0)
                 builtInRules = EnglishLetters.Rules.Concat(builtInRules).ToArray();
             kind = builtInRules.FirstOrDefault(x => x.Fits(subject)) ?? builtInRules.FirstOrDefault(x => x.Fits(first));
+            // The heading of the tax office is widely spaced and has several lines: "über", "E i n k o m m e n s t e u e r,"
+            if (kind != null && kind.Art == "Bescheid" && IncomeTax.IsMatch(first))
+                kind = builtInRules.FirstOrDefault(x => x.Art == "Einkommensteuerbescheid") ?? kind;
             if (kind != null)
                 v.Regeln.Add(kind);
         }

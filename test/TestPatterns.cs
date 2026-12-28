@@ -129,6 +129,26 @@ partial class T
         Ok("  and nobody if only the recipient is known", both == "", both);
         both = from("Erika Muster\nMusterstadt, 05.02.2025\nGehaltsabrechnung");
         Ok("  town and date are not a street", both == "Erika Muster", both);
+        // Tax office: a couple as the recipient, the heading widely spaced
+        const string Couple = "Herrn und Frau\nMax und Erika Muster\nMusterweg 1\n12345 Musterstadt\n";
+        const string Heading =
+            "Bescheid\nfür 2024\nüber\nE i n k o m m e n s t e u e r,\nSolidaritätszuschlag und\nKirchensteuer\n";
+        both = from("Finanzamt\n" + Couple + Heading);
+        Ok("notice to a couple: neither is the correspondent", both == "", both);
+        both = known("Finanzamt\n" + Couple + Heading, "Max Muster");
+        Ok("  also not the one whose surname is further away", both == "", both);
+        both = from("Finanzamt\nHerrn\nErika\nMuster\nMusterweg 1\n" + Heading + "Erika Muster");
+        Ok("  also with the name on two lines", both == "", both);
+        both = known("Finanzamt\nMusterstadt\n" + Couple + Heading, "Finanzamt Musterstadt");
+        Ok("  the tax office, although its name is on two lines", both == "Finanzamt Musterstadt", both);
+        both = known("Frau Beispiel\nFinanzamt Musterstadt\n" + Couple + Heading, "Finanzamt Musterstadt");
+        Ok("  also below a contact", both == "Finanzamt Musterstadt", both);
+        both = from(Address + "Finanzamt Musterstadt\nEinspruch gegen den Bescheid für 2024");
+        Ok("  an objection is from oneself", both == "Erika Muster", both);
+        Func<string, string> art = text => Suggestion.Make(new[] { text }, new string[0], new string[0], new string[0]).Art;
+        Ok("  widely spaced: income tax", art("Finanzamt\n" + Couple + Heading) == "Einkommensteuerbescheid", art(Heading));
+        Ok("  with a single gap", art("Der Bescheid\nüber\nEinkommensteue r,") == "Einkommensteuerbescheid");
+        Ok("  another notice stays one", art("Bescheid\nüber\nGrundsteuer") != "Einkommensteuerbescheid");
         string yearEnd = dated(Certificate + "Geburtsdatum:\n12.03.1980\n01.01. -31.12.");
         Ok("tax certificate without a date: the last day of the year", yearEnd == "31.12.2018", yearEnd);
         Ok("  a printed one counts", dated(Certificate + "Datum:\n12.03.1980\n14.12.2018") == "14.12.2018");
