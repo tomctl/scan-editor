@@ -11,12 +11,12 @@
 
 Click the version at the bottom, for example **v1.0.0** (or **Settings** → **Updates** → **Check for updates**), then **Update now**. The editor downloads and checks the new version and restarts, settings and open pages are kept. Replacing the old `Scan-Editor.exe` by hand still works.
 
-The program checks once a day and tells you, nothing is installed without your click. Change it under **Settings** → **Updates**:
+The program checks at every start (and once a day while it stays open) and tells you, nothing is installed without your click. Change it under **Settings** → **Updates**:
 
 | Setting | Meaning |
 |---|---|
 | Only check when I click | no request to the internet otherwise |
-| Check once a day and tell me | default, shows a note at the bottom with **Update now** |
+| Check at every start and tell me | default, shows a note at the bottom with **Update now** |
 | Update automatically | download in the background and install when you close the program |
 
 While scanning, loading or sending, nothing is downloaded or installed. If it does not work, for example because the folder is not writable, a cloud program locks the file or a second editor is open, your version stays untouched. With **Update now** you see the reason at once, after an error on closing at the next start.

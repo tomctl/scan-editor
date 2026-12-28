@@ -212,11 +212,13 @@ public class Updater
 
     // ---------- Searching ----------
 
-    // At most once a day. Without internet it may be tried again after an hour
+    bool searched; // successfully since the start
+
+    // At every start, then once a day while it stays open. Without internet it may be tried again after an hour
     public bool Due(DateTime current)
     {
         var f = Read<UpdateInfo>("gesucht.json");
-        return current >= nextTry && (f == null || f.Wann > current || current - f.Wann >= TimeSpan.FromDays(1));
+        return current >= nextTry && (!searched || f == null || f.Wann > current || current - f.Wann >= TimeSpan.FromDays(1));
     }
 
     // What the last search found, without a request. null = never searched
@@ -326,6 +328,7 @@ public class Updater
     void Remember(UpdateInfo f)
     {
         f.Wann = DateTime.UtcNow;
+        searched = true;
         try
         {
             Write("gesucht.json", f);

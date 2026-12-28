@@ -83,7 +83,7 @@ public partial class Editor
                 + (
                     updateMode == UpdateMode.Click
                         ? Lang.T("The program only looks for updates when you click it under “Updates”.")
-                        : Lang.T("The program looks for updates once a day, see “Updates”.")
+                        : Lang.T("The program looks for updates at every start, see “Updates”.")
                 )
         );
         InfoText(box, Lang.T("Free software under the GNU GPL, version 3 or later, without warranty."));

@@ -39,7 +39,7 @@ Commits, `CHANGELOG.md`, release texts, branches, file and folder names in Engli
 - Start the normal `Scan-Editor.exe` for testing: it takes the real settings and sends real documents. Only the version with `/define:TEST`.
 - Put the token into the log, into messages or send it to another address. Recognized text only leaves the PC towards Paperless.
 - Personal details (names, addresses, servers, paths) in code, pictures, commits or issues. Examples are made up: Erika Muster, `example.com`.
-- Go online by itself, except for the update check once a day, which can be switched off.
+- Go online by itself, except for the update check at the start (and once a day while it stays open), which can be switched off.
 - Add a new connection to the outside or newly stored data without changing `src/EditorPrivacy.cs`, `docs/privacy.de.md` and `docs/privacy.md`.
 
 ## Build and test (WSL)

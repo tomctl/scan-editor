@@ -418,7 +418,7 @@ partial class T
         gh.Offer("1.2.0", fresh);
         int before = gh.Figure;
         var a = UpWindow("1.0.0", true);
-        Ok("default: once a day and tell me", a.updateMode == UpdateMode.Notify && !a.UpdateBetas);
+        Ok("default: search and tell me", a.updateMode == UpdateMode.Notify && !a.UpdateBetas);
         await a.UpdateTick();
         await a.UpdateTick();
         Ok("default: one request, a notice", gh.Figure == before + 1 && a.UpNotice() == "Version 1.2.0 ist da", a.UpNotice());
@@ -505,7 +505,7 @@ partial class T
         Photo(a, o + @"\j8.png");
         await a.UpdateTick();
         await a.UpdateTick();
-        Ok("at most once a day, downloads nothing", gh.Figure == before + 1, gh.Figure - before);
+        Ok("while it stays open at most once a day, downloads nothing", gh.Figure == before + 1, gh.Figure - before);
         a.Close();
         Ok(
             "closing swaps nothing",
@@ -513,15 +513,18 @@ partial class T
         );
         a = UpWindow("1.0.0");
         Ok("the setting stays", a.updateMode == UpdateMode.Notify);
+        Ok("there at once after a restart, before the search", a.UpNotice() == "Version 1.2.0 ist da" && gh.Figure == before + 1);
         await a.UpdateTick();
         Ok(
-            "there at once after a restart, without a request",
-            a.UpNotice() == "Version 1.2.0 ist da" && gh.Figure == before + 1,
-            a.UpNotice()
+            "searches again after a restart",
+            a.UpNotice() == "Version 1.2.0 ist da" && gh.Figure == before + 2,
+            a.UpNotice() + " " + (gh.Figure - before)
         );
+        await a.UpdateTick();
+        Ok("but only once per start", gh.Figure == before + 2, gh.Figure - before);
         UpYesterday();
         await a.UpdateTick();
-        Ok("again the next day", gh.Figure == before + 2, gh.Figure - before);
+        Ok("again the next day", gh.Figure == before + 3, gh.Figure - before);
 
         foreach (var x in new[] { "1.0.0", "0.9.0", "1.0.0-beta.3" })
         {

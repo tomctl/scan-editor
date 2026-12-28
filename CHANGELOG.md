@@ -2,6 +2,10 @@
 
 One section `## 1.2.3` per version, `## 1.2.3-beta.1` for a beta. The release uses it as its text.
 
+## 1.2.0
+
+- Looks for updates at every start instead of once a day. A new version is shown at the bottom as before. Can still be switched off
+
 ## 1.1.0
 
 - Saved PDFs can carry title, author, subject, keywords and a date in their properties, so other programs show and find them. What goes in is up to you: **Settings** → **Save** → **PDF properties**. Off at the start

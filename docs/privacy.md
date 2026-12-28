@@ -12,7 +12,7 @@ Your documents stay on this PC and only go to the Paperless you enter. There are
 
 - Scanner: in your own network, to find it and to scan. When it starts and in the settings, it asks the scanners Windows knows whether they are there and what they can do. In the settings, and if none of them answers, it also asks around in this network for others.
 - Paperless: only the addresses you enter. The PDF and its details are sent. When it starts, when you switch and in the settings, it checks whether they can be reached and loads tags, types and correspondents. Before sending it asks whether the document already exists there. An address with http:// is not encrypted.
-- GitHub: only when looking for and downloading updates. It looks once a day, you can switch that off in the settings under “Updates”. As with any website, GitHub sees your IP address and the name of the program, nothing else.
+- GitHub: only when looking for and downloading updates. It looks at every start, and once a day while it stays open. You can switch that off in the settings under “Updates”. As with any website, GitHub sees your IP address and the name of the program, nothing else.
 - Links such as “Report a problem” open your browser. Only the versions of Scan-Editor and Windows are filled in. If you report an error report, it is filled in, too, just as you saw it before. None is ever sent on its own.
 
 ## Text recognition and suggestions

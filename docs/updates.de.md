@@ -11,12 +11,12 @@
 
 Klick unten auf die Version, zum Beispiel „v1.0.0“ (oder „Einstellungen“ → „Updates“ → „Nach Updates suchen“), dann „Jetzt aktualisieren“. Der Editor lädt und prüft die neue Version und startet neu, Einstellungen und offene Seiten bleiben. Von Hand geht es weiter: die alte `Scan-Editor.exe` ersetzen.
 
-Das Programm sucht einmal am Tag und sagt Bescheid, eingesetzt wird nichts ohne deinen Klick. Ändern unter „Einstellungen“ → „Updates“:
+Das Programm sucht bei jedem Start (und einmal am Tag, solange es offen bleibt) und sagt Bescheid, eingesetzt wird nichts ohne deinen Klick. Ändern unter „Einstellungen“ → „Updates“:
 
 | Neue Versionen | Bedeutung |
 |---|---|
 | Nur suchen, wenn ich es anklicke | sonst keine Anfrage ins Internet |
-| Einmal am Tag suchen und Bescheid sagen | Standard, Hinweis unten mit „Jetzt aktualisieren“ |
+| Bei jedem Start suchen und Bescheid sagen | Standard, Hinweis unten mit „Jetzt aktualisieren“ |
 | Von selbst aktualisieren | lädt im Hintergrund und setzt die neue Version beim Schließen ein |
 
 Während gescannt, geladen oder gesendet wird, wird nichts heruntergeladen oder eingesetzt. Geht es nicht, zum Beispiel weil der Ordner nicht beschreibbar, die Datei von einem Cloud-Programm gesperrt oder ein zweiter Editor offen ist, bleibt deine Version unverändert. Den Grund siehst du bei „Jetzt aktualisieren“ sofort, bei einem Fehler beim Schließen erst beim nächsten Start.

@@ -349,7 +349,12 @@ public partial class Editor
         BoxChoice(
             box,
             Lang.T("New versions"),
-            new[] { Lang.T("Only check when I click"), Lang.T("Check once a day and tell me"), Lang.T("Update automatically") },
+            new[]
+            {
+                Lang.T("Only check when I click"),
+                Lang.T("Check at every start and tell me"),
+                Lang.T("Update automatically"),
+            },
             Array.IndexOf(UpdateMode.All, fresh.Updates),
             number => fresh.Updates = UpdateMode.All[number]
         );
