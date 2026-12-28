@@ -303,10 +303,13 @@ partial class T
 
             // Paperless takes long to read: the uploads do not wait for that
             at.Reading = 1000000;
+            var uploading = Stopwatch.StartNew();
             ItemCount(p, "langsam", 30);
             Func<int> reads = () => p.All().Count(x => x.Stand == OutboxItem.Reading);
             Ok("uploads do not wait until Paperless has read them", await Until(() => reads() == 30), reads());
-            Ok("  hardly asks meanwhile", at.Asked <= 20, at.Asked);
+            // ten every five seconds, however long the PC takes for the uploads
+            double rounds = uploading.Elapsed.TotalSeconds / 5 + 1;
+            Ok("  hardly asks meanwhile", at.Asked <= 10 * rounds, at.Asked + " in " + uploading.Elapsed.TotalSeconds + " s");
             lock (at.Documents)
                 foreach (var d in at.Documents)
                     d.Pending = 0;
