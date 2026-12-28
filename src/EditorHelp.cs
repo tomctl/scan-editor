@@ -127,7 +127,7 @@ public partial class Editor
             right,
             Lang.T("Large archives"),
             Lang.T(
-                "1. Open several PDFs or scan stack after stack.\n2. Split with ✂, or select pages and use “⋯” → “Into single documents”.\n3. Ctrl+E: set names by pattern, for example {0}.\n4. Ctrl+L: check titles in the list, Enter for the next one, Ctrl+Enter sends it.\n5. Send the rest. This runs in the background, go on with the next stack.\n\nThe title comes from the name. Saved PDFs are always called like the name.",
+                "1. Open several PDFs or scan stack after stack.\n2. Split with ✂, or select pages and use “⋯” → “Into single documents”.\n3. Ctrl+E: set names by pattern, for example {0}.\n4. Ctrl+L: check titles in the list, Enter for the next one, Ctrl+Enter sends it.\n5. Send the rest. This runs in the background, go on with the next stack.\n\nThe title comes from the pattern under “Suggestions”, otherwise from the name. Saved PDFs are always called like the name.",
                 BulkEdit.Shown("{Datum} {Korrespondent} {Titel}")
             )
         );
@@ -135,7 +135,7 @@ public partial class Editor
             right,
             Lang.T("Another PDF"),
             Lang.T(
-                "It becomes its own document. “Join with document …” appends it or uses it as back pages. Dragged onto a document, it goes to the end of that document."
+                "It becomes its own document. If the last stack has no back pages yet, the editor asks whether it contains them. “Join with document …” appends it or uses it as back pages. Dragged onto a document, it goes to the end of that document."
             )
         );
         search.TextChanged += (s, e) =>

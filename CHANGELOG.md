@@ -2,9 +2,13 @@
 
 One section `## 1.2.3` per version, `## 1.2.3-beta.1` for a beta. The release uses it as its text.
 
+## 1.4.1
+
+- Guides, help and tooltips checked against the program: wrong, missing and unnecessary statements corrected, above all about back pages, undo, titles and privacy
+
 ## 1.4.0
 
-- New license: GPL-3.0-or-later. Nothing changes for using the program; whoever passes on a changed version has to provide its source code under the same license
+- License: GPL-3.0-or-later
 
 ## 1.3.0
 
@@ -81,7 +85,7 @@ The first final version.
 ## 1.0.0-beta.1
 
 **Language**
-- The program is available in English and German. It follows Windows; choose another language under “Settings” → “General”, without a restart
+- The program is available in English and German. It follows Windows; choose another language under “Settings” → “General”
 - Placeholders and dates follow the language, for example `{Date}` or `{Datum}`. Both are always understood, existing settings and patterns keep working
 - Letters are still recognized in German only
 

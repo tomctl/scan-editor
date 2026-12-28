@@ -15,7 +15,7 @@
 
 ## Trennen und prüfen
 
-Mit ✂ zwischen den Seiten in Dokumente trennen und die Vorschläge prüfen. Rechts oben stehen alle Importe. Sind es mehrere, zeigt ein Schild auf jeder Seite, aus welchem sie stammt. Die Seite darin steht im Tooltip und in der großen Ansicht.
+Mit ✂ zwischen den Seiten in Dokumente trennen und die Vorschläge prüfen. In der Seitenansicht stehen rechts oben alle Importe. Sind es mehrere, zeigt ein Schild auf jeder Seite, aus welchem sie stammt.
 
 Tags tippst du ins Feld, Enter übernimmt den Vorschlag. Neue legst du genauso an.
 
@@ -45,7 +45,7 @@ Umsortieren geht durch Ziehen, mit „⋯“ → „Reihenfolge umkehren“ für
 
 Ist „Einstellungen“ → „Scannen“ → „Schiefe Seiten begradigen“ aus, geht es auch nachträglich: für alle, für die Auswahl, über „↻“ an der Seite oder in der großen Ansicht.
 
-Mit „＋“ zwischen den Seiten scannst du dort eine Seite nach oder fügst ein PDF ein. „Rückgängig“ und „Wiederherstellen“ oben gelten für alles, und die offenen Seiten überstehen das Schließen und sogar einen Absturz.
+Mit „＋“ zwischen den Seiten scannst du dort eine Seite nach oder fügst ein PDF ein. „Rückgängig“ und „Wiederherstellen“ gelten für Trennen, Verbinden, Verschieben, Weglassen, Löschen und „Mehrere bearbeiten“, nicht für Drehen, Begradigen und Tippen in den Feldern. Die offenen Seiten überstehen das Schließen und sogar einen Absturz.
 
 ## Großer Bestand
 
@@ -59,7 +59,7 @@ Für einen großen Bestand geht es so am schnellsten:
 
 ## Mehrere bearbeiten
 
-„Mehrere bearbeiten“ ändert alle offenen Dokumente oder nur die mit markierten Seiten. Darunter steht gleich, was herauskommt, und „Rückgängig“ holt alles zurück. Name und Titel dürfen Platzhalter enthalten, zum Beispiel `{Datum} {Korrespondent} {Titel}` oder `Ordner 3 {Nr}`:
+„Mehrere bearbeiten“ ändert alle offenen Dokumente oder nur die mit markierten Seiten. „Rückgängig“ holt alles zurück. Name und Titel dürfen Platzhalter enthalten, zum Beispiel `{Datum} {Korrespondent} {Titel}` oder `Ordner 3 {Nr}`:
 
 | Platzhalter | wird zu |
 |---|---|
@@ -67,31 +67,31 @@ Für einen großen Bestand geht es so am schnellsten:
 | `{Datum}`, `{Jahr}`, `{Monat}` | 2024-12-16, 2024, 12 |
 | `{Korrespondent}`, `{Typ}` | Absender, Dokumenttyp |
 | `{Name ausgelesen}`, `{Datum ausgelesen}` … | dasselbe aus dem Text, egal was gerade dasteht. Lässt sich beliebig oft anwenden, ohne dass etwas doppelt wird |
-| `{Art}`, `{Lage}` | Rechnung, Vertrag, Kontoauszug …; Lage der Wohnung |
+| `{Art}`, `{Lage}` | Rechnung, Vertrag, Kontoauszug …; Lage der Wohnung, zum Beispiel „1. OG links“ (nur deutsche Briefe) |
 | `{Zeitraum}`, `{Zeitraum Jahr}`, `{Zeitraum Monat}` | wofür eine Abrechnung, Rechnung oder ein Kontoauszug ist: 2025-01 bei einem Monat, sonst 2025. Nicht eindeutig = leer |
 | `{Nr}` | laufende Nummer, beginnt jedes Mal bei 1 |
 | `{Zähler}` | zählt immer weiter, auch nach einem Neustart |
-| `{Seiten}`, `{Von}`, `{Bis}` | Anzahl der Seiten, erste und letzte Seite im ursprünglichen PDF |
+| `{Seiten}`, `{Von}`, `{Bis}` | Anzahl der Seiten, erste und letzte Seite im ursprünglichen PDF oder Stapel |
 
-Knöpfe setzen sie ein, geordnet nach „Aktuell“, „Ausgelesen“ und „Nummern“. Der Tooltip zeigt den Wert beim ersten Dokument.
+Knöpfe setzen sie ein, geordnet nach „Aktuell“, „Ausgelesen“ und „Nummern“.
 
 - **Gemerkt:** Das zuletzt benutzte Muster steht beim nächsten Mal wieder da, „Letzte ▾“ zeigt die davor. Wurde ein Dokument schon damit geändert und würde etwas doppelt, steht unten eine Warnung.
 - **Standard** setzt das Muster aus den Vorschlägen ein, **Als Standard speichern** macht deines dazu.
-- **Zähler:** Die nächste Nummer steht daneben und lässt sich ändern, `0001` heißt vier Stellen. Keine Nummer kommt doppelt vor, auch nicht mit zwei Fenstern. „Rückgängig“ gibt sie zurück, solange danach keine vergeben und nichts gespeichert oder gesendet wurde.
+- **Zähler:** Die nächste Nummer steht daneben und lässt sich ändern, `0001` heißt vier Stellen. Keine Nummer kommt doppelt vor, solange du den Zähler nicht zurückstellst. „Rückgängig“ gibt sie zurück, solange danach keine vergeben und nichts gespeichert oder gesendet wurde.
 - **Neu auslesen** füllt alles noch einmal aus dem Text aus, auch was du von Hand geändert hast.
 
 ![Mehrere bearbeiten: Muster für Namen und Titel, gemeinsame Felder und Vorschau](../assets/de/bulk-edit.png)
 
 ## Vorschläge anpassen
 
-„Einstellungen“ → „Vorschläge“ legt fest, womit neue Dokumente ausgefüllt werden. Unten steht sofort, was beim offenen Dokument herauskommt.
+„Einstellungen“ → „Vorschläge“ legt fest, womit neue Dokumente ausgefüllt werden. Unten steht, was beim offenen Dokument herauskommt.
 
-- **Name und Titel:** Muster mit den Platzhaltern von oben, außer `{Nr}` und `{Titel}`; `{Name}` geht nur im Titel. Hier ist alles ausgelesen. Enthält ein Muster `{Art}`, `{Lage}` oder einen Zeitraum, gibt es nur einen Vorschlag, wenn die Art erkannt wurde.
+- **Name und Titel:** Muster mit den Platzhaltern von oben, außer `{Nr}` und `{Titel}`; `{Name}` geht nur im Titel. Ein Titel mit `{Art}`, `{Lage}` oder Zeitraum wird nur vorgeschlagen, wenn Art oder Betreff erkannt wurde. Für den Namen reicht auch der Korrespondent.
 - **Zähler:** Mit `{Zähler}` im Muster steht der Platzhalter erst mal im Namen. Die Nummer kommt beim Speichern oder Senden dazu, Trennen und Verschieben verbrauchen also keine. „Nächster Zähler“ legt fest, womit es weitergeht. Es ist derselbe Zähler wie bei „Mehrere bearbeiten“.
-- **Für Paperless empfohlen:** Ein Klick setzt den Namen auf `{Datum} {Korrespondent} {Art} {Zeitraum}` und den Titel auf `{Art} {Zeitraum}`, der Rest kommt aus dem Text. Datum und Korrespondent hat Paperless als eigene Felder. Neue Installationen beginnen so. Wer den Editor schon benutzt, behält seine Namen, bis er sie selbst ändert.
+- **Für Paperless empfohlen:** Ein Klick setzt den Namen auf `{Datum} {Korrespondent} {Art} {Zeitraum}` und den Titel auf `{Art} {Zeitraum}`. Datum und Korrespondent hat Paperless als eigene Felder. Neue Installationen beginnen so. Wer den Editor schon benutzt, behält seine Namen, bis er sie selbst ändert.
 - **Datum:** aus dem Text, der Tag, an dem gescannt oder geöffnet wurde, oder leer.
 - **Korrespondent und Typ:** aus dem Text, immer dasselbe oder leer. Bei den Tags lassen sich welche wählen, die immer dazukommen.
-- **Regeln:** Steht ein Wort auf der ersten Seite, trägt der Editor Art, Korrespondent, Typ und Tags ein. Zum Beispiel „Garantie, Garantieschein“ → Art „Garantie“. Mit Komma getrennt reicht eins davon, `Versicherung*` findet alles, was so anfängt, und `…` steht für ein paar Wörter dazwischen. Eigene Regeln gelten vor den mitgelieferten, und auch die lassen sich ändern und zurücksetzen. Für englische Briefe gibt es feste Regeln, die hier nicht stehen; wer alle mitgelieferten löscht, schaltet auch sie ab. Regeln schlagen nur vor, was es in Paperless schon gibt. Passt keine Regel, steht statt der Art der Betreff oder die Zeile über „Sehr geehrte …“.
+- **Regeln:** Steht ein Wort auf der ersten Seite, trägt der Editor Art, Korrespondent, Typ und Tags ein. Zum Beispiel „Garantie, Garantieschein“ → Art „Garantie“. Mit Komma getrennt reicht eins davon, `Versicherung*` findet alles, was so anfängt, und `…` steht für ein paar Wörter dazwischen. Eigene Regeln gelten vor den mitgelieferten, und auch die lassen sich ändern und zurücksetzen. Für englische Briefe gibt es feste Regeln, die hier nicht stehen; wer alle mitgelieferten löscht, schaltet auch sie ab. Korrespondent, Typ und Tags werden nur vorgeschlagen, wenn es sie in Paperless schon gibt. Passt keine Regel, steht statt der Art der Betreff oder die Zeile über „Sehr geehrte …“.
 
 ![Einstellungen, Vorschläge: Muster für Name und Titel, unten die Vorschau](../assets/de/settings.png)
 
@@ -99,17 +99,17 @@ Mit dem Haken unten erneuert „Übernehmen“ gleich die offenen Dokumente. Was
 
 ## Liste
 
-Unten rechts auf „Liste“ umschalten. Dann stehen die Dokumente untereinander, daneben die Vorschau. Mit Paperless beginnt jede Zeile mit dem Titel, ohne mit dem Namen. Auch 500 Dokumente bleiben flüssig.
+Unten rechts auf „Liste“ umschalten. Dann stehen die Dokumente untereinander, daneben die Vorschau. Mit Paperless beginnt jede Zeile mit dem Titel, ohne mit dem Namen.
 
 ![Listenansicht mit Titel, Datum, Korrespondent, Typ, Tags und Seiten, rechts die Vorschau](../assets/de/list.png)
 
-- **Spalten:** „Spalten“ unten rechts oder ein Rechtsklick auf den Kopf der Liste blendet Felder ein und aus, zum Beispiel Name, Status und Quelle. Spaltenköpfe ziehen ändert die Reihenfolge, am Rand ziehen die Breite. Bis dahin richtet sich die Breite nach dem Inhalt. Ein Doppelklick auf den Rand macht die Spalte so breit wie ihren Inhalt.
-- **Titel und Name:** Der Titel kommt aus dem Namen, ohne Datum und Korrespondent. Änderst du ihn, bleibt der Name, wie er ist; leerst du ihn, gilt wieder der automatische. Beim Speichern als PDF heißt die Datei immer wie der Name.
+- **Spalten:** „Spalten“ unten rechts oder ein Rechtsklick auf den Kopf der Liste blendet Felder ein und aus, zum Beispiel Name, Status und Quelle. Spaltenköpfe ziehen ändert die Reihenfolge, am Rand ziehen die Breite. Ein Doppelklick auf den Rand macht die Spalte so breit wie ihren Inhalt.
+- **Titel und Name:** Der Titel kommt aus dem Muster unter „Vorschläge“. Ergibt das nichts, nimmt der Editor den Namen ohne Datum und Korrespondent. Änderst du ihn, bleibt der Name, wie er ist; leerst du ihn, gilt wieder der automatische. Beim Speichern als PDF heißt die Datei immer wie der Name.
 - **Bearbeiten:** In die erste Spalte schreibst du sofort. Die anderen Felder öffnen sich beim Anklicken oder mit F2. Enter geht dann in derselben Spalte zum nächsten Dokument, Tab zum nächsten Feld, Esc holt den alten Wert zurück.
 - **Vorschau:** Mit „Vorschau“ unten rechts oder F3 ein- und ausblenden, ohne sie hat die Liste die ganze Breite. Die Trennlinie lässt sich ziehen, ganz nach rechts blendet aus, Doppelklick stellt sie auf halb und halb.
-- **Seite groß ansehen:** Umschalt+F3 oder ein Klick auf die Seitenzahl, auch ohne Vorschau. Esc schließt sie wieder.
+- **Seite groß ansehen:** Umschalt+F3 oder ein Klick auf die Seitenzahl, auch ohne Vorschau.
 
-Der Editor merkt sich alles. „Wie am Anfang“ unter „Spalten“ stellt die ursprünglichen Spalten wieder her.
+„Wie am Anfang“ unter „Spalten“ stellt die ursprünglichen Spalten wieder her.
 
 ## Tasten
 
@@ -118,18 +118,18 @@ Der Editor merkt sich alles. „Wie am Anfang“ unter „Spalten“ stellt die 
 | F5 | der große blaue Knopf |
 | Strg+O | PDF öffnen |
 | Strg+H, Strg+R | gerade geöffnetes PDF anhängen, als Rückseiten einsortieren |
-| Strg+T | vor der Seite unter der Maus oder den markierten Seiten trennen, in der großen Ansicht auch T |
+| Strg+T | vor der Seite unter der Maus oder den markierten Seiten trennen, in der großen Ansicht auch T (nur Seitenansicht) |
 | Strg+D | doppelte Seiten und Dokumente vergleichen |
 | Strg+Klick, Umschalt+Klick | einzelne Seite, alle bis dorthin |
 | Strg+A | ganzes Dokument, nochmal = alle Dokumente |
 | Esc | Auswahl aufheben |
-| Entf, Umschalt+Entf | Auswahl weglassen, ganz löschen |
+| Entf, Umschalt+Entf | Auswahl weglassen (nochmal = zurück), ganz löschen |
 | Strg+Z, Strg+Y | rückgängig, wiederherstellen |
 | Strg+E | mehrere bearbeiten |
 | F6, F7 | Einzug scannen, vom Glas scannen |
-| Strg+J | Dokument unter der Maus hinten an das davor anhängen |
-| Strg+Umschalt+J | als Rückseiten des Dokuments davor einsortieren, bei gleicher Seitenzahl |
-| Strg+←, Strg+→ | Seite unter der Maus oder markierte Seiten drehen |
+| Strg+J | Dokument unter der Maus hinten an das davor anhängen (nur Seitenansicht) |
+| Strg+Umschalt+J | als Rückseiten des Dokuments davor einsortieren, bei gleicher Seitenzahl (nur Seitenansicht) |
+| Strg+←, Strg+→ | Seite unter der Maus oder markierte Seiten drehen (nur Seitenansicht) |
 | Strg+Mausrad | Größe der Bilder |
 | Strg+L | Seiten oder Liste |
 | Strg+Enter | aktuelles Dokument senden, weiter zum nächsten |

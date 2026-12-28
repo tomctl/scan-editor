@@ -263,7 +263,7 @@ partial class T
         await Task.Delay(100);
         Ok(
             "unknown printer: rejected, the section opens",
-            f.IsVisible && Last.StartsWith("Diesen Drucker kennt Windows nicht: Mein Drucker") && Entry(f, "Scannen").IsSelected,
+            f.IsVisible && Last.StartsWith("Diesen Scanner kennt Windows nicht: Mein Drucker") && Entry(f, "Scannen").IsSelected,
             Last
         );
         PrinterField(f).SelectedIndex = 3;

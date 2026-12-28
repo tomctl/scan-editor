@@ -1,6 +1,6 @@
 # Development
 
-[← Start page](../README.md)
+[← Start page](../README.md) · [Contributing](../CONTRIBUTING.md)
 
 ## Build
 

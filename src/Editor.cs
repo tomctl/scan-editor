@@ -337,7 +337,7 @@ public partial class Editor : Window
             top,
             Lang.T("Scan back pages"),
             Lang.T(
-                "Turn the stack over as a whole (do not reorder it) and load it again. Each back page goes behind its front page"
+                "Turn the stack over as a whole (do not reorder it) and load it again. Each back page goes behind its front page, starting with the last sheet"
             ),
             async () => await ScanBacks()
         );
@@ -876,7 +876,7 @@ public partial class Editor : Window
                 : withFeeder && NoFeeder ? Lang.T("This scanner has no feeder. Use “Scan from glass”.")
                 : !withFeeder ? ""
                 : can != null && can.Duplex && BothSides
-                    ? Lang.T("Front and back pages are scanned together, empty ones are left out.")
+                    ? Lang.T("Front and back pages are scanned together, blank ones do not go into the PDF.")
                 : Lang.T("If the sheets are printed on both sides, the back pages come afterwards.");
         }
         stepTitles.Text = headerLine;

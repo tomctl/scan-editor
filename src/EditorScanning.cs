@@ -547,7 +547,7 @@ public partial class Editor
             if (Device == null)
                 throw new Exception(
                     Lang.T(
-                        "{0} cannot be reached. Is it switched on and in the Wi-Fi, and is the VPN off?\n\nYou can choose another printer under “Settings” → “Scanning”.",
+                        "{0} cannot be reached. Is it switched on and in the Wi-Fi, and is the VPN off?\n\nYou can choose another scanner under “Settings” → “Scanning”.",
                         Choice == "" ? Lang.T("The scanner") : Lang.T("“{0}”", Choice)
                     )
                 );

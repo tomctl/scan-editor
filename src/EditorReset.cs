@@ -149,11 +149,11 @@ public partial class Editor
             c.Unchecked += (s, e) => show();
             check[what] = c;
         };
-        toAdd(Resettable.View, Lang.T("View"), Lang.T("Columns, preview, page size and filter."), true, false);
+        toAdd(Resettable.View, Lang.T("View"), Lang.T("Columns, preview, image size and filter."), true, false);
         toAdd(
             Resettable.Settings,
             Lang.T("Scanning, saving and updates"),
-            Lang.T("Including the chosen printer and the recently used save folders."),
+            Lang.T("Including the chosen scanner and the recently used save folders."),
             true,
             false
         );

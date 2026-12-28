@@ -310,7 +310,7 @@ public partial class Editor
             return Tuple.Create(
                 SectionScanning,
                 Lang.T(
-                    "Windows does not know this printer: {0}\n\nPlease choose one from the list or enter its IP address.",
+                    "Windows does not know this scanner: {0}\n\nPlease choose one from the list or enter its IP address.",
                     fresh.Printer
                 )
             );

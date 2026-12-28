@@ -358,9 +358,9 @@ public partial class Editor
     {
         string drag = Lang.T("Drag to move, drag the edge to change the width. Double-click the edge: as wide as the contents");
         if (s.Key == Columns.Title)
-            return Lang.T("Title in Paperless. Taken from the name until you change it; empty = automatic again") + "\n" + drag;
+            return Lang.T("Title in Paperless. Suggested until you change it; empty = automatic again") + "\n" + drag;
         if (s.Key == Columns.Name)
-            return Lang.T("File name when saving as PDF. With Paperless the title is taken from it too") + "\n" + drag;
+            return Lang.T("File name when saving as PDF") + "\n" + drag;
         return drag;
     }
 

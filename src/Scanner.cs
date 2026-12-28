@@ -444,7 +444,7 @@ public class Scanner
         if (!flatbed)
         {
             if (Reason(adf) != null)
-                throw new Exception(Lang.T("{0}. Please fix it at the printer.", Reason(adf)));
+                throw new Exception(Lang.T("{0}. Please fix it at the scanner.", Reason(adf)));
             if (adf.Contains("Empty"))
                 throw new Exception(Lang.T("There is no paper in the feeder."));
         }

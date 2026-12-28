@@ -503,7 +503,7 @@ public partial class Editor
         );
         // At the very bottom and with a fixed space: whether the scanner can do it may only be known later
         var both = BoxCheck(box, Lang.T("Scan both sides"), fresh.BothSides, on => fresh.BothSides = on);
-        both.ToolTip = Lang.T("Front and back in one pass, empty back pages are left out. Off = front pages only");
+        both.ToolTip = Lang.T("Front and back in one pass, blank pages do not go into the PDF. Off = front pages only");
 
         // Asking happens in the background, every answer shows at once
         bool pending = true;

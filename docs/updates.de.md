@@ -19,9 +19,9 @@ Das Programm sucht einmal am Tag und sagt Bescheid, eingesetzt wird nichts ohne 
 | Einmal am Tag suchen und Bescheid sagen | Standard, Hinweis unten mit „Jetzt aktualisieren“ |
 | Von selbst aktualisieren | lädt im Hintergrund und setzt die neue Version beim Schließen ein |
 
-Während gescannt, geladen oder gesendet wird, passiert nichts davon. Geht es nicht, zum Beispiel weil der Ordner nicht beschreibbar, die Datei von einem Cloud-Programm gesperrt oder ein zweiter Editor offen ist, bleibt deine Version unverändert, und du siehst den Grund.
+Während gescannt, geladen oder gesendet wird, wird nichts heruntergeladen oder eingesetzt. Geht es nicht, zum Beispiel weil der Ordner nicht beschreibbar, die Datei von einem Cloud-Programm gesperrt oder ein zweiter Editor offen ist, bleibt deine Version unverändert. Den Grund siehst du bei „Jetzt aktualisieren“ sofort, bei einem Fehler beim Schließen erst beim nächsten Start.
 
-**Startet die neue Version nicht?** Sie wird vor dem Einsetzen einmal unsichtbar ausprobiert. Die vorherige bleibt als `Scan-Editor (vorherige Version).exe` daneben, bis das Fenster der neuen einmal ein paar Sekunden offen war. Beendet sich die neue vorher, kommt die vorherige zurück: nach „Jetzt aktualisieren“ sofort, sonst beim dritten Versuch. Verhindert Windows oder ein Virenscanner den Start ganz oder hängt die neue, kann das Programm das nicht selbst beheben. Dann die vorherige Version doppelklicken, sie setzt sich wieder an ihre Stelle. Fehler, die erst beim Arbeiten auffallen, erkennt das Programm nicht.
+**Startet die neue Version nicht?** Beendet sie sich gleich nach dem Start, kommt die vorherige von selbst zurück, nach einem automatischen Update beim dritten Versuch. Startet sie gar nicht oder hängt sie, doppelklicke daneben `Scan-Editor (vorherige Version).exe`. Fehler, die erst beim Arbeiten auffallen, erkennt das Programm nicht.
 
 **Sicherheit:** Geladen wird nur über https aus den Releases dieses Projekts, und die SHA-256-Prüfsumme muss stimmen. Sie liegt im selben Release: Das schützt vor Fehlern beim Laden, nicht davor, dass jemand das GitHub-Konto übernimmt. Dagegen hilft erst eine Signatur, die ist geplant.
 
