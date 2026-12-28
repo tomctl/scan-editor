@@ -4,6 +4,7 @@ One section `## 1.2.3` per version, `## 1.2.3-beta.1` for a beta. The release us
 
 ## 1.2.1
 
+- PDF properties: the preview always shows what is in the file, also while they are off. Tags are no longer written unless you add them, because whoever gets the file could read them
 - German: the setting for updates is called “Automatisch aktualisieren”
 
 ## 1.2.0

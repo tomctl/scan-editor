@@ -435,11 +435,10 @@ public partial class Editor
         Action show = null;
         Action switched = () =>
         {
-            if (p.On && show == null)
-                show = PropertyFields(details, p, mark);
+            if (p.On && details.Children.Count == 0)
+                PropertyFields(details, p, show);
             details.Visibility = p.On ? Visibility.Visible : Visibility.Collapsed;
-            if (show != null)
-                show();
+            show();
         };
         BoxCheck(
             box,
@@ -454,23 +453,23 @@ public partial class Editor
         BoxNotice(
             box,
             Lang.T(
-                "Other programs show and find them, for example under “Properties”. Paperless does not need them, it has its own fields."
+                "Other programs show and find them, for example under “Properties”. Whoever gets the file can read them, too. Paperless does not need them."
             )
         );
+        show = PropertyPreview(box, p, mark);
         box.Children.Add(details);
         switched();
     }
 
-    // Fields, placeholders and the result right below. Returns what renews the preview
-    Action PropertyFields(Panel details, PdfProperties p, Action mark)
+    // Fields and placeholders
+    void PropertyFields(Panel details, PdfProperties p, Action show)
     {
-        Action show = () => { };
         TextBox last = null;
         Action<string, string, Action<string>> row = (name, value, setter) =>
         {
             var field = new TextBox { Text = BulkEdit.Shown(value), Padding = new Thickness(5, 4, 5, 4) };
             AutomationProperties.SetName(field, name);
-            BoxRow(details, name, WithHint(field, Lang.T("Leave empty")));
+            BoxRow(details, name, WithHint(field, Lang.T("empty")));
             field.TextChanged += (s, e) =>
             {
                 setter(BulkEdit.Saved(field.Text));
@@ -511,7 +510,11 @@ public partial class Editor
                 show();
             }
         );
+    }
 
+    // What the PDF will contain, also while it is off: then only the name of the program. Returns what renews it
+    Action PropertyPreview(Panel box, PdfProperties p, Action mark)
+    {
         var d = PreviewDoc();
         string header = d == null ? Lang.T("Preview with a sample letter") : Lang.T("Preview: document {0}", Docs.IndexOf(d) + 1);
         if (d == null)
@@ -526,13 +529,13 @@ public partial class Editor
             );
         }
         var preview = new StackPanel();
-        details.Children.Add(
+        box.Children.Add(
             new Border
             {
                 Background = Hue("#E8F0FD"),
                 CornerRadius = new CornerRadius(6),
                 Padding = new Thickness(14, 8, 14, 8),
-                Margin = new Thickness(0, 4, 0, 8),
+                Margin = new Thickness(0, 0, 0, 12),
                 Child = preview,
             }
         );
@@ -553,6 +556,7 @@ public partial class Editor
                 Tuple.Create("Subject", Lang.T("Subject")),
                 Tuple.Create("Keywords", Lang.T("Keywords")),
                 Tuple.Create("CreationDate", Lang.T("Created on")),
+                Tuple.Create("Producer", Lang.T("Program")),
             }
         )
         {
@@ -564,15 +568,16 @@ public partial class Editor
             line.Children.Add(results[x.Item1]);
             preview.Children.Add(line);
         }
-        show = () =>
+        return () =>
         {
             mark();
             string error = p.Error();
             title.Text = error ?? header;
             title.Foreground = Hue(error == null ? "#1B2430" : "#B8323F");
-            if (!p.On || error != null)
+            if (error != null)
                 return; // the last valid preview stays
-            var values = p.For(d, "Scan", Service.Url == "");
+            var values = p.For(d, "Scan", Service.Url == "") ?? new Dictionary<string, string>();
+            values["Producer"] = "Scan-Editor";
             foreach (var x in results)
             {
                 string value;
@@ -584,7 +589,6 @@ public partial class Editor
                 x.Value.ToolTip = present ? value : null;
             }
         };
-        return show;
     }
 
     // ---------- Scanning ----------

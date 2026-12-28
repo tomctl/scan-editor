@@ -48,8 +48,10 @@ Without Paperless, or if **Save** is the big button, these save instead of sendi
 
 **Title, date and more in the PDF itself:** **Settings** → **Save** → **PDF properties**. Other programs then show them, for example under "Properties".
 
-- Title, author, subject and keywords are filled with title, correspondent, type and tags. You can change that with placeholders, the preview shows the result. An empty field is left out.
+- Off at the start, then a PDF only says that it was made with Scan-Editor. The preview always shows what is in the file.
+- Title, author and subject are filled with title, correspondent and type. You can change that with placeholders. An empty field is left out.
 - The creation date is the date of the document, the day of the scan, or nothing.
+- **Whoever gets the file can read the properties.** So tags are not included at the start, click **Tags** if you want them under the keywords.
 - This applies to saved PDFs and to the copy when sending. The PDF for Paperless stays without them, because Paperless keeps its own fields and recognizes duplicates by equal files.
 
 ## Outbox

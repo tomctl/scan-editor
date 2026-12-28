@@ -41,7 +41,7 @@ Ein kleines Programm für Windows, ohne Installation, auf Deutsch und Englisch.
 - An Paperless senden, im Hintergrund, während du weiterarbeitest. Gibt es ein Dokument dort schon, fragt das Programm nach
 - Nach einem Ausfall oder Neustart geht es von selbst weiter, ein Protokoll zeigt, was wann gesendet wurde
 - Mehrere Paperless, zwischen denen du umschaltest
-- Oder als PDF speichern, ganz ohne Paperless. Titel, Datum und Tags können dabei mit in die PDF-Datei
+- Oder als PDF speichern, ganz ohne Paperless. Titel und Datum können dabei mit in die PDF-Datei
 
 **Privat:** Der Text wird nur auf deinem PC gelesen.
 

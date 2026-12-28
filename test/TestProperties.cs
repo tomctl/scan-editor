@@ -91,6 +91,9 @@ partial class T
 
             Properties.On = true;
             pdf = await save();
+            Ok("tags are private: only if wanted", !PropertiesIn(pdf).ContainsKey("Keywords"), Shown(PropertiesIn(pdf)));
+            Properties.Keywords = "{Tags}";
+            pdf = await save();
             string all = Shown(PropertiesIn(pdf));
             Ok(
                 "on: all fields, with every character",
@@ -150,7 +153,7 @@ partial class T
                 },
             };
             without.RenewSuggestion(new string[0], new string[0], new string[0], true);
-            var p = new PdfProperties { On = true }.For(without, "x", true);
+            var p = new PdfProperties { On = true, Keywords = "{Tags}" }.For(without, "x", true);
             Ok(
                 "without Paperless from the rules",
                 p["Author"] == "Stadtwerke"
@@ -223,6 +226,8 @@ partial class T
         Func<string, TextBox> field = n => Children<TextBox>(f).First(x => AutomationProperties.GetName(x) == n);
         var on = Children<CheckBox>(f).First(x => ((string)x.Content).StartsWith("Titel, Datum"));
         Ok("off: only the check box", Children<TextBox>(f).All(x => AutomationProperties.GetName(x) != "Verfasser"));
+        Ok("off: the preview shows what is in every PDF", Has(f, "Scan-Editor") && Has(f, "leer") && !Has(f, "Mietvertrag"));
+        Photo(f, o + @"\z-properties-off.png");
         on.IsChecked = true;
         f.UpdateLayout();
         Ok(

@@ -22,7 +22,7 @@ public class PdfProperties
     public string Title = "{Titel}";
     public string Author = "{Korrespondent}";
     public string Subject = "{Typ}";
-    public string Keywords = "{Tags}";
+    public string Keywords = ""; // tags are private notes, whoever gets the file could read them
     public string Date = DateText;
 
     public PdfProperties Copy()
