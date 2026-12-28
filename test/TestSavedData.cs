@@ -47,13 +47,14 @@ partial class T
         return js.Serialize(js.Deserialize<X>(text));
     }
 
+    // A field added since then may be there as long as it is empty
     static void Same<X>(string file)
     {
         var js = new JavaScriptSerializer();
         string text = File.ReadAllText(file);
         object old = js.DeserializeObject(text);
         object now = js.DeserializeObject(Again<X>(text));
-        string lost = Lost(old, now, "") ?? Lost(now, old, "new: ");
+        string lost = Lost(old, now, "") ?? Lost(now, old, New);
         Ok(typeof(X).Name + " of the beta reads and writes the same", lost == null, lost);
     }
 
@@ -66,6 +67,8 @@ partial class T
         Ok(typeof(X).Name + " from before 1.0.0 is read completely", lost == null, lost);
     }
 
+    const string New = "new: ";
+
     static string Lost(object old, object now, string path)
     {
         var d = old as Dictionary<string, object>;
@@ -74,7 +77,8 @@ partial class T
             var other = now as Dictionary<string, object>;
             return other == null
                 ? path
-                : d.Select(x => other.ContainsKey(x.Key) ? Lost(x.Value, other[x.Key], path + "/" + x.Key) : path + "/" + x.Key)
+                : d.Where(x => x.Value != null || other.ContainsKey(x.Key) || !path.StartsWith(New))
+                    .Select(x => other.ContainsKey(x.Key) ? Lost(x.Value, other[x.Key], path + "/" + x.Key) : path + "/" + x.Key)
                     .FirstOrDefault(x => x != null);
         }
         var list = old as object[];
