@@ -389,6 +389,34 @@ partial class T
             await Calm();
             await Task.Delay(100);
             Ok("then back in the title", Mark() == "5 titel", Mark());
+            Action<RoutedEvent> mouse = what =>
+                Lines()[3]
+                    .Cells["tags"]
+                    .RaiseEvent(
+                        new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
+                        {
+                            RoutedEvent = what,
+                        }
+                    );
+            mouse(MouseLeftButtonDownEvent);
+            await Task.Delay(100);
+            Ok(
+                "click on tags: not open before the button is released, that would close it",
+                !tagPopup.IsOpen && Mark() == "4 titel",
+                Mark()
+            );
+            mouse(MouseLeftButtonUpEvent);
+            await Task.Delay(200);
+            Ok(
+                "  then open and ready to type",
+                tagPopup.IsOpen && Children<TextBox>(tagPopup.Child).Any(x => x.IsKeyboardFocused)
+            );
+            tagPopup.IsOpen = false;
+            await Calm();
+            await Task.Delay(100);
+            mouse(MouseLeftButtonUpEvent);
+            Ok("  releasing alone opens nothing", !tagPopup.IsOpen);
+            FocusCell(Lines()[4], "titel");
 
             // Drag columns by the header
             Ok("order before", Lines()[0].Cells.Keys.First() == "name");

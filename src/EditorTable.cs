@@ -879,6 +879,7 @@ public partial class Editor
         }
         if (!s.Writable)
             return cell;
+        bool pressed = false;
         cell.Cursor = Cursors.IBeam;
         cell.MouseEnter += (o, e) => cell.BorderBrush = cell.Child is TextBlock ? Hue("#A3ACB9") : Brushes.Transparent;
         cell.MouseLeave += (o, e) => cell.BorderBrush = Brushes.Transparent;
@@ -887,8 +888,19 @@ public partial class Editor
             if (!(cell.Child is TextBlock))
                 return;
             e.Handled = true;
+            pressed = s.Key == Columns.Tags;
+            FocusCell(z, pressed ? MainColumn : s.Key);
+        };
+        // Only when the button is released: the menu would take that for a click beside it and close at once
+        cell.MouseLeftButtonUp += (o, e) =>
+        {
+            if (!pressed)
+                return;
+            pressed = false;
+            e.Handled = true;
             FocusCell(z, s.Key);
         };
+        cell.MouseLeave += (o, e) => pressed = false;
         return cell;
     }
 
