@@ -887,6 +887,16 @@ partial class T
         );
         Ok("eight at once: 160 different ones", all.Distinct().Count() == 160 && a.State().Next == 261, a.State());
 
+        // Somebody else needs longer than usual, for example because the disk is busy
+        var slow = new FileStream(file + ".sperre", FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        var release = Task.Run(() =>
+        {
+            System.Threading.Thread.Sleep(3500);
+            slow.Dispose();
+        });
+        Ok("busy for 3.5 s: waits instead of an error", a.Take(1).Von == 261);
+        release.Wait();
+
         // Unknown and corrupt content
         File.WriteAllText(file, "{\"Zaehler\":7,\"Neues\":{\"A\":[1]}}");
         a.ToFront(Remembered.Names, "{Name}");

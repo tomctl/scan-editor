@@ -7,6 +7,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -404,18 +405,21 @@ public class Remembered
         }
     }
 
+    // Each change waits for the disk, which takes long while scanning. Uneven pauses, so nobody always comes too late
     FileStream TryLock()
     {
-        for (int i = 0; ; i++)
+        var waiting = Stopwatch.StartNew();
+        var pause = new Random(Guid.NewGuid().GetHashCode());
+        while (true)
             try
             {
                 return new FileStream(file + ".sperre", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
             }
             catch (IOException)
             {
-                if (i == 100)
+                if (waiting.ElapsedMilliseconds > 10000)
                     throw;
-                Thread.Sleep(20);
+                Thread.Sleep(pause.Next(5, 25));
             }
     }
 }

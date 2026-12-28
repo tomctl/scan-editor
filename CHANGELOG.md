@@ -9,6 +9,7 @@ One section `## 1.2.3` per version, `## 1.2.3-beta.1` for a beta. The release us
 - Notices from authorities: the recipient is no longer taken as the correspondent, also with couples (“Herrn und Frau …”). The field then stays empty
 - Scanning front and back pages: if the scanner delivers a blank page too many, the editor offers to leave it out and sorts in the others correctly
 - Income tax notices are also recognized if their heading is widely spaced or has several lines
+- Running numbers and remembered values: no error any more if the disk is very busy
 
 ## 1.3.0
 
