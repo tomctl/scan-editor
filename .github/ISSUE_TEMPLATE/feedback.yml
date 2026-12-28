@@ -1,0 +1,17 @@
+name: 💬 Feedback or question / Rückmeldung oder Frage
+description: What you like, what is confusing, or whether your scanner works / Was gefällt, was unklar ist oder ob dein Scanner geht
+labels: [question]
+body:
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Your feedback or question / Deine Rückmeldung oder Frage
+      description: This is public, so no private details, please. / Das hier ist öffentlich, also bitte nichts Privates.
+    validations:
+      required: true
+  - type: input
+    id: scanner
+    attributes:
+      label: Your scanner, and does it work? / Dein Scanner, und klappt er?
+      description: This helps others. Can it scan both sides in one pass? / Das hilft anderen. Kann er beide Seiten in einem Durchgang?
+      placeholder: Brother MFC-L2750DW, works, both sides / geht, beide Seiten

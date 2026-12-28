@@ -1,0 +1,78 @@
+name: 🐞 Something does not work / Etwas funktioniert nicht
+description: Report a problem / Problem melden
+labels: [bug]
+# The program fills in version, setup and report (EditorAbout.cs), so these ids must stay
+body:
+  - type: markdown
+    attributes:
+      value: |
+        German or English, both are fine. A few words are enough. / Deutsch oder Englisch, ein paar Worte reichen.
+
+        ⚠️ **This is public.** No Paperless token, no real letters, no private addresses. / **Das hier ist öffentlich.** Kein Paperless-Token, keine echten Briefe, keine privaten Adressen.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens? / Was passiert?
+      description: And what did you expect instead? The exact message helps. / Und was hättest du erwartet? Die genaue Meldung hilft.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can it be repeated? / Wie lässt es sich nachstellen?
+      placeholder: |
+        1. Scan feeder / Einzug scannen
+        2. …
+      description: If it only happened once, just say so. / Ist es nur einmal passiert, schreib einfach das.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where? / Wo?
+      options:
+        - Scanning / Scannen
+        - Opening PDFs / PDFs öffnen
+        - Pages, splitting, list / Seiten, Trennen, Liste
+        - Suggestions and text recognition / Vorschläge und Texterkennung
+        - Sending to Paperless / Senden an Paperless
+        - Saving as PDF / Als PDF speichern
+        - Settings / Einstellungen
+        - Update
+        - Something else / Etwas anderes
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Scan-Editor version / Version
+      description: “Settings” → “Info”. Already filled in if you come from the program. / „Einstellungen“ → „Info“. Schon ausgefüllt, wenn du aus dem Programm kommst.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Windows version / Windows-Version
+      placeholder: Windows 11
+  - type: input
+    id: scanner
+    attributes:
+      label: Scanner, if it is about scanning / Scanner, wenn es ums Scannen geht
+      placeholder: HP OfficeJet Pro 9020
+  - type: input
+    id: paperless
+    attributes:
+      label: Paperless-ngx version, if it is about sending / Paperless-Version, wenn es ums Senden geht
+      placeholder: "3.6"
+  - type: textarea
+    id: report
+    attributes:
+      label: Error report / Fehlerbericht
+      description: Only if the program offered one. / Nur wenn das Programm einen angeboten hat.
+      render: text
+  - type: textarea
+    id: more
+    attributes:
+      label: Pictures or anything else / Bilder oder sonst etwas
+      description: Please black out private details first. / Private Angaben bitte vorher schwärzen.

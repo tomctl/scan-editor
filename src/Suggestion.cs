@@ -1,0 +1,345 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (c) 2026 tomctl and contributors
+// Reads pages with the text recognition of Windows (stays on this PC) and suggests name, date, correspondent, type and tags
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Text.RegularExpressions;
+using System.Web.Script.Serialization;
+
+public class Suggestion
+{
+    public string Name = "";
+    public string Datum = "";
+    public string Korrespondent = "";
+    public string Typ = "";
+    public List<string> Tags = new List<string>();
+
+    // For the placeholders: "Jahresabrechnung", "2023", "OG Links"
+    public string Art = "";
+    public string Zeitraum = ""; // as it always was: only the year of a statement, see Presets.NameGenau
+    public string Lage = "";
+
+    // More exact: for a month both, longer = only the year
+    public string ZeitraumJahr = "";
+    public string ZeitraumMonat = "";
+
+    // "2025-01" or "2025"
+    public string PeriodExact()
+    {
+        return ZeitraumMonat == "" ? ZeitraumJahr : ZeitraumJahr + "-" + ZeitraumMonat;
+    }
+
+    [ScriptIgnore]
+    public List<Rule> Regeln = new List<Rule>(); // which ones matched
+
+    // With the German recognition, it can also read English well enough to notice it. Then again with the English one, if Windows has it
+    public static string Read(string image)
+    {
+        string text = Read(image, true, "de-DE");
+        if (!EnglishLetters.Is(text))
+            return text;
+        string english = Read(image, false, "en-US", "en-GB", "en-AU", "en-CA", "en-IN");
+        return Readable(english) >= Readable(text) ? english : text;
+    }
+
+    // orOther: rather another language than none. Empty = Windows cannot do any of them
+    static string Read(string image, bool orOther, params string[] languages)
+    {
+        Type ocr = WinRt.TypeOf("Media.Ocr.OcrEngine");
+        Type dec = WinRt.TypeOf("Graphics.Imaging.BitmapDecoder");
+        Type bmp = WinRt.TypeOf("Graphics.Imaging.SoftwareBitmap");
+        Type resultType = WinRt.TypeOf("Media.Ocr.OcrResult");
+        var m = languages
+            .Select(x =>
+                WinRt.Call(
+                    ocr,
+                    "TryCreateFromLanguage",
+                    null,
+                    Activator.CreateInstance(WinRt.TypeOf("Globalization.Language"), x)
+                )
+            )
+            .FirstOrDefault(x => x != null);
+        if (m == null && orOther)
+            m = WinRt.Call(ocr, "TryCreateFromUserProfileLanguages", null);
+        if (m == null)
+            return "";
+        using (var s = WinRt.FilePath(image, false))
+        {
+            var d = WinRt.WaitFor(
+                dec.GetMethods()
+                    .First(x => x.Name == "CreateAsync" && x.GetParameters().Length == 1)
+                    .Invoke(null, new object[] { s }),
+                dec
+            );
+            using (
+                var b = (IDisposable)
+                    WinRt.WaitFor(
+                        dec.GetMethods()
+                            .First(x => x.Name == "GetSoftwareBitmapAsync" && x.GetParameters().Length == 0)
+                            .Invoke(d, null),
+                        bmp
+                    )
+            )
+            {
+                var r = WinRt.WaitFor(WinRt.Call(ocr, "RecognizeAsync", m, b), resultType);
+                var z = WinRt.TypeOf("Media.Ocr.OcrLine").GetProperty("Text");
+                return string.Join(
+                    "\n",
+                    ((System.Collections.IEnumerable)resultType.GetProperty("Lines").GetValue(r, null))
+                        .Cast<object>()
+                        .Select(x => (string)z.GetValue(x, null))
+                );
+            }
+        }
+    }
+
+    // How many different common words occur? Text that is upside down gives almost none
+    static readonly HashSet<string> Common = new HashSet<string>(
+        (
+            "der die das den dem des und oder in im von vom zu zum zur mit für auf ist sind war wird werden nicht ein eine einer eines einem einen als auch an am bei beim bis nach aus um über unter durch sich sie ihr ihre ihren ihrer wir uns unser unsere ich haben hat sowie wenn dass nur noch kann können bitte sehr geehrte geehrter damen herren herr frau freundlichen grüßen datum seite rechnung betrag summe euro eur nummer straße telefon gmbh konto iban bank vertrag betreff kunde kundennummer jahr monat tag januar februar märz april mai juni juli august september oktober november dezember gesamt preis menge anlage name anschrift "
+            + "the and of to for with from this that your you our are is date page invoice amount total number have has been will please dear sincerely regards we our not by at or as on if any statement account payment due per tax address january february march may june july october december"
+        ).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)
+    );
+
+    public static int Readable(string text)
+    {
+        return Regex
+            .Matches((text ?? "").ToLower(), @"\p{L}{2,}")
+            .Cast<Match>()
+            .Select(m => m.Value)
+            .Distinct()
+            .Count(Common.Contains);
+    }
+
+    static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-DE");
+    const RegexOptions I = RegexOptions.IgnoreCase;
+    const string Tag =
+        @"(\d{1,2}\s?\.\s?(?:\d{1,2}\s?\.|Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\s?(?:19|20)\d\d)";
+
+    static DateTime? Time(string t)
+    {
+        DateTime d;
+        t = Regex.Replace(t, @"\s+", "");
+        t = Regex.Replace(t, @"(\p{L}+)", " $1 ");
+        return
+            DateTime.TryParseExact(t, new[] { "d.M.yyyy", "d. MMMM yyyy" }, De, DateTimeStyles.None, out d)
+            && d <= DateTime.Today.AddDays(31)
+            ? d
+            : (DateTime?)null;
+    }
+
+    static DateTime? LetterDate(string t)
+    {
+        foreach (
+            var pattern in new[]
+            {
+                @"\b(?:Datum(?:\s+der\s+Abrechnung)?|Rechnungsdatum|erstellt\s+am|Ausstellungsdatum)\s*:?\s*" + Tag,
+                @"\p{L}{3,}\s*,\s*(?:den\s+)?" + Tag,
+                @"(?:^|\n)\s*(?:den\s+)?" + Tag + @"\s*(?:\n|$)",
+            }
+        )
+        foreach (Match m in Regex.Matches(t, pattern, I))
+        {
+            var d = Time(m.Groups[1].Value);
+            if (d != null)
+                return d;
+        }
+        foreach (Match m in Regex.Matches(t, Tag, I))
+        { // any date, but no periods, deadlines or birthdays
+            string previous = t.Substring(Math.Max(0, m.Index - 25), Math.Min(25, m.Index));
+            if (
+                Regex.IsMatch(previous, @"(vom|von|bis|zum|ab|seit|geb\w*|-|–)\W*$", I)
+                || Regex.IsMatch(t.Substring(m.Index + m.Length), @"^\s*(bis|-|–)", I)
+            )
+                continue;
+            var d = Time(m.Groups[1].Value);
+            if (d != null)
+                return d;
+        }
+        return null;
+    }
+
+    static bool Contains(string t, string name)
+    {
+        var w = Regex.Matches(name, @"[\p{L}\d]+").Cast<Match>().Select(m => m.Value).ToArray();
+        return w.Length > 0
+            && string.Concat(w).Length > 2
+            && Regex.IsMatch(
+                t,
+                @"(?<![\p{L}\d])" + string.Join(@"[^\p{L}\d]{1,4}", w.Select(Regex.Escape)) + @"(?![\p{L}\d])",
+                I
+            );
+    }
+
+    static string Present(IEnumerable<string> l, string n)
+    {
+        return n == "" ? "" : l.FirstOrDefault(x => string.Equals(x, n, StringComparison.CurrentCultureIgnoreCase)) ?? "";
+    }
+
+    // For rules: the English name, or what it is called in German
+    static string PresentInBoth(IEnumerable<string> l, string n)
+    {
+        string present = Present(l, n);
+        return present != "" ? present : Present(l, EnglishLetters.GermanName(n));
+    }
+
+    // What the letter is about in its own words, if no rule knows it: the subject, otherwise the line above "Sehr geehrte ..."
+    static string Heading(string text, string subject)
+    {
+        string line = subject;
+        if (line == "")
+        {
+            var m = Regex.Match(text, @"(?:^|\n)([^\n]+)\n+\s*(?:Sehr geehrte|Guten Tag|Hallo|Liebe[rs]?\s|Dear\s)", I);
+            line = m.Success ? m.Groups[1].Value : "";
+        }
+        line = Regex.Replace(line.Split('\n')[0], @"\s+", " ").Trim(' ', ':', '.', ',', '-');
+        bool address = Regex.IsMatch(
+            line,
+            @"^\d{5}\s|@|www\.|\b\p{L}*(?:nummer|Nr|Tel|Telefon|Fax|Datum|Date|IBAN|Zeichen|Seite|Page)\b|\bPhone\b|^(?:Herrn?|Frau|Mrs?|Ms)\b|(?:str\.|straße|weg|platz|street|road)\s*\d|"
+                + Tag,
+            I
+        );
+        if (address || line.Count(char.IsLetter) < 5)
+            return "";
+        if (line.Length <= 60)
+            return line;
+        int end = line.LastIndexOf(' ', 60);
+        return line.Substring(0, end > 20 ? end : 60).TrimEnd(' ', ',', '-');
+    }
+
+    static string ExistingOrNew(IEnumerable<string> l, string n)
+    {
+        string present = Present(l, n);
+        return present != "" ? present : n;
+    }
+
+    // Lists from Paperless (empty if not connected): only existing ones are suggested
+    public static Suggestion Make(
+        IList<string> pages,
+        IEnumerable<string> correspondent,
+        IEnumerable<string> types,
+        IEnumerable<string> tags
+    )
+    {
+        return Make(pages, correspondent, types, tags, new Presets(), pages.Count, "", false);
+    }
+
+    // pages: what is already read, pageCount: all pages of the document. Fixed values may not exist in Paperless yet,
+    // then the usual question comes when sending. withoutPaperless: correspondent and type from rules are only in the name
+    public static Suggestion Make(
+        IList<string> pages,
+        IEnumerable<string> correspondent,
+        IEnumerable<string> types,
+        IEnumerable<string> tags,
+        Presets presets,
+        int pageCount,
+        string scanTag,
+        bool withoutPaperless,
+        string[] fromTo = null
+    )
+    {
+        var v = new Suggestion();
+        var defaults = presets.Vorgaben;
+        string first = pages.FirstOrDefault(x => !string.IsNullOrWhiteSpace(x)) ?? "";
+        string everything = string.Join("\n", pages);
+        bool english = EnglishLetters.Is(everything);
+        var b = Regex.Match(
+            first,
+            english ? @"\b(?:Subject|Regarding|Re)\s*:\s*(.{4,80})" : @"\b(?:Betreff|Betr\.)\s*:?\s*(.{4,80})",
+            I
+        );
+        string subject = b.Success ? b.Groups[1].Value.Trim() : "";
+
+        // All matching own rules apply, with several values the upper one counts. Of the built-in ones only one matches, first in the subject
+        v.Regeln = defaults.Eigene.Where(x => x.Fits(first)).ToList();
+        var kind = v.Regeln.FirstOrDefault(x => x.Art != "");
+        if (kind == null)
+        {
+            var builtInRules = defaults.CurrentBuiltIn();
+            // whoever deleted all built-in rules does not want the English ones either
+            if (english && builtInRules.Length > 0)
+                builtInRules = EnglishLetters.Rules.Concat(builtInRules).ToArray();
+            kind = builtInRules.FirstOrDefault(x => x.Fits(subject)) ?? builtInRules.FirstOrDefault(x => x.Fits(first));
+            if (kind != null)
+                v.Regeln.Add(kind);
+        }
+        v.Art = kind != null ? kind.Art : Heading(first, subject);
+        if (english)
+        {
+            bool monthFirst = EnglishLetters.MonthFirst(everything, CultureInfo.CurrentCulture);
+            first = EnglishLetters.DatesAsGerman(first, monthFirst);
+            everything = EnglishLetters.DatesAsGerman(everything, monthFirst);
+            subject = EnglishLetters.DatesAsGerman(subject, monthFirst);
+        }
+
+        if (defaults.KorrespondentArt == Defaults.Fixed)
+            v.Korrespondent = ExistingOrNew(correspondent, defaults.Korrespondent);
+        else if (defaults.KorrespondentArt != Defaults.Empty)
+            v.Korrespondent =
+                v.Regeln.Select(x => Present(correspondent, x.Korrespondent)).FirstOrDefault(x => x != "") ?? correspondent
+                    .Where(k => Contains(first, k))
+                    .OrderByDescending(k => k.Length)
+                    .FirstOrDefault()
+                ?? "";
+        if (defaults.TypArt == Defaults.Fixed)
+            v.Typ = ExistingOrNew(types, defaults.Typ);
+        else if (defaults.TypArt != Defaults.Empty)
+            v.Typ = v.Regeln.Select(x => PresentInBoth(types, x.Typ)).FirstOrDefault(x => x != "") ?? "";
+        var fromText =
+            defaults.TagsArt == Defaults.Empty
+                ? new string[0]
+                : v.Regeln.SelectMany(x => x.Tags).Select(x => PresentInBoth(tags, x));
+        v.Tags = fromText
+            .Concat(defaults.TagsImmer.Select(x => ExistingOrNew(tags, x)))
+            .Where(x => x != "")
+            .Distinct(StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+
+        if (presets.Datum == Presets.DateScan)
+            v.Datum = scanTag;
+        else if (presets.Datum != Presets.DateEmpty)
+        {
+            var d = LetterDate(first);
+            if (d != null)
+                v.Datum = d.Value.ToString("dd.MM.yyyy");
+        }
+        if (kind != null && Regex.IsMatch(v.Art, "abrechnung|bescheid|bescheinigung", I))
+        {
+            var j = Regex.Match(subject, @"\b((?:19|20)\d\d)\b");
+            if (!j.Success)
+                j = Regex.Match(everything, @"0?1\.\s?0?1\.\s?((?:19|20)\d\d)\s*(?:bis|-|–)", I);
+            if (!j.Success)
+                j = Regex.Match(everything, kind.Pattern() + @"\s+(?:für\s+)?((?:19|20)\d\d)\b", I);
+            if (j.Success)
+                v.Zeitraum = j.Groups[1].Value;
+        }
+        if (kind != null)
+        {
+            var exact = global::Period.Read(first, everything, subject, kind);
+            v.ZeitraumJahr = exact.Item1;
+            v.ZeitraumMonat = exact.Item2;
+        }
+        if (english && kind != null && Regex.IsMatch(v.Art, "statement|assessment", I))
+            v.Zeitraum = v.ZeitraumJahr;
+        // only for the flat: otherwise "EG links" from the postal address would get into the name
+        if (kind != null && kind.Tags.Contains("Wohnung"))
+        {
+            var l = Regex.Match(everything, @"\b((?:\d\.\s?)?(?:EG|OG|DG|UG))\s+(links|rechts|mitte)\b", I);
+            if (l.Success)
+                v.Lage = l.Groups[1].Value.ToUpper() + " " + De.TextInfo.ToTitleCase(l.Groups[2].Value.ToLower());
+        }
+        string sender = v.Korrespondent;
+        string type = v.Typ;
+        if (withoutPaperless)
+        {
+            if (defaults.KorrespondentArt == Defaults.Text)
+                sender = v.Regeln.Select(x => x.Korrespondent).FirstOrDefault(x => x != "") ?? "";
+            if (defaults.TypArt == Defaults.Text)
+                type = v.Regeln.Select(x => x.Typ).FirstOrDefault(x => x != "") ?? "";
+        }
+        v.Name = presets.NameFor(v.Datum, sender, type, v, pageCount, fromTo);
+        return v;
+    }
+}

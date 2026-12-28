@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 📖 Guide / Anleitung
+    url: https://github.com/tomctl/scan-editor/blob/main/README.md
+    about: How it works, connecting Paperless, shortcuts / Bedienung, Paperless verbinden, Tasten (Deutsch oben verlinkt)
+  - name: 🔒 Security / Sicherheit
+    url: https://github.com/tomctl/scan-editor/security/advisories/new
+    about: Report a vulnerability privately / Sicherheitslücke vertraulich melden

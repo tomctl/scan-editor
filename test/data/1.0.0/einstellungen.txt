@@ -1,0 +1,13 @@
+ordner=C:\Users\Erika\Scans
+paperless=https://paperless.example.com:8081
+drucker=192.0.2.7
+ordnerauf=0
+kopie=1
+dpi=2
+farbe=1
+gerade=0
+richten=0
+haupt=speichern
+bildgroesse=300
+weggelassene=0
+ansicht=liste

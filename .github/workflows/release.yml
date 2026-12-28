@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (c) 2026 tomctl and contributors
+# On GitHub: Actions → Release → "Run workflow". Without a number it counts by itself, see .github/version.sh.
+# Normal versions only from main, betas also from the branch beta: gh workflow run release.yml --ref beta -f kind=Beta
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "Normal version or a beta to try out"
+        type: choice
+        options: [Normal, Beta]
+        default: Normal
+      version:
+        description: "Version, e.g. 1.2.0 or 1.2.0-beta.1 (empty = automatic)"
+        required: false
+permissions:
+  contents: read
+concurrency: release
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+    secrets: inherit
+  release:
+    needs: check
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/beta'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write # for the proof of origin
+      attestations: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: May this branch publish?
+        env:
+          KIND: ${{ inputs.kind }}
+        run: |
+          if [ "$KIND" != Beta ] && [ "$GITHUB_REF" != refs/heads/main ]; then echo "::error::Normal versions only come from the branch main"; exit 1; fi
+          # Otherwise GitHub rejects the release at the end with 403 or 404
+          different=$(git diff --name-only origin/main HEAD -- .github/workflows)
+          if [ -n "$different" ]; then echo "::error::Merge into main first, it must have the same:" $different; exit 1; fi
+      - name: Set the version
+        env:
+          KIND: ${{ inputs.kind }}
+          WANTED: ${{ inputs.version }}
+        run: |
+          bash .github/version.sh "$KIND" "$WANTED" > number.txt; cat number.txt; cat number.txt >> "$GITHUB_ENV"; . ./number.txt
+          sed -i "s/\"0\.0\.0\.0\"/\"$V4\"/; s/\"0\.0\.0\"/\"$V\"/" src/Version.cs; grep -qF "\"$V4\"" src/Version.cs; grep -qF "\"$V\"" src/Version.cs
+      - name: Build
+        shell: cmd
+        run: call build.cmd
+      - name: Does the program start?
+        shell: pwsh
+        run: |
+          $v = (Get-Item Scan-Editor.exe).VersionInfo; if ($v.FileVersion -ne $env:V4 -or $v.ProductVersion -ne $env:V) { throw "Wrong version: $($v.FileVersion) $($v.ProductVersion)" }
+          # The first start on a fresh machine can take a while
+          $p = Start-Process .\Scan-Editor.exe -PassThru; $clock = [Diagnostics.Stopwatch]::StartNew()
+          do { Start-Sleep 1; $p.Refresh() } until ($p.HasExited -or $p.MainWindowTitle -or $clock.Elapsed.TotalSeconds -gt 60)
+          if ($p.HasExited) { throw "The program exits at once (code $($p.ExitCode))" }
+          if ($p.MainWindowTitle -ne 'Scan-Editor') { throw "No main window after $([int]$clock.Elapsed.TotalSeconds) s: '$($p.MainWindowTitle)'" }
+          "Window after $([int]$clock.Elapsed.TotalSeconds) s"
+          Start-Sleep 5; $p.Refresh(); if ($p.HasExited) { throw "The program exits after the start (code $($p.ExitCode))" }
+          $p.Kill()
+      - name: Proof of origin
+        # Check it with: gh attestation verify Scan-Editor.exe -R tomctl/scan-editor
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: Scan-Editor.exe
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ inputs.kind == 'Beta' && '--prerelease --latest=false' || '' }}
+        run: |
+          new=$(awk -v v="## $V" '{ sub(/\r$/, "") } /^## / { on = ($0 == v); next } on' CHANGELOG.md); [ -n "$new" ] || new=$(git log --format='- %s' ${OLD:+$OLD..}HEAD)
+          sha256sum Scan-Editor.exe | sed 's/ \*/  /' > Scan-Editor.exe.sha256
+          { [ -z "$PRERELEASE" ] || printf 'Beta to try out, it may still have bugs. It uses your existing data and backs up the settings first, more in the [guide](https://github.com/tomctl/scan-editor/blob/v%s/docs/updates.md#trying-a-beta).\n\n' "$V"
+            echo "Download \`Scan-Editor.exe\` and start it, no installation needed (Windows 10/11)."; echo; echo "$new"; } > text.md
+          gh release create "v$V" Scan-Editor.exe Scan-Editor.exe.sha256 $PRERELEASE --target "$GITHUB_SHA" --title "Scan-Editor $V" --notes-file text.md

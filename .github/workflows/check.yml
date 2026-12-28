@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (c) 2026 tomctl and contributors
+# Runs on every push: passwords, personal details and version numbers
+name: Checks
+on: [push, pull_request, workflow_dispatch, workflow_call]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Passwords and tokens
+        if: always()
+        run: |
+          curl -sSfLo /tmp/gl.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/gl.tgz" | sha256sum -c
+          tar xzf /tmp/gl.tgz -C /tmp gitleaks
+          /tmp/gitleaks git . --redact=100 --no-banner -v
+      - name: Personal details
+        # Pull requests from forks do not get the secret
+        if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        env:
+          PRIVATE_PATTERN: ${{ secrets.PRIVAT_MUSTER }}
+        run: bash .github/private-scan.sh
+      - name: Version numbers
+        if: always()
+        run: bash test/version.sh
+      - name: License headers
+        if: always()
+        run: bash test/headers.sh
