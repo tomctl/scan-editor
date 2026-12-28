@@ -99,6 +99,11 @@ public partial class Editor : Window
     Button selectionStop; // the bar covers the real one
     Button selectionStraight;
     Button selectionSingle;
+    Button selectionRotate;
+    Button selectionDelete;
+    Button selectionEdit; // these three only in the list
+    Button selectionSend;
+    Button selectionSave;
     Button[] onlyAfterScanning; // what moves or removes pages
     Button straightButton;
     ProgressBar bar;
@@ -514,7 +519,29 @@ public partial class Editor : Window
             MinWidth = 150, // the buttons stay in place when the number grows
         };
         wl.Children.Add(selectionText);
-        WithIcon(AddButton(wl, Lang.T("Rotate"), Lang.T("Rotate right"), () => RotateSelection(90)), "\uE7AD");
+        selectionEdit = AddButton(
+            wl,
+            Lang.T("Edit many"),
+            Lang.T("Name, title, date, correspondent, type and tags of the selected documents (Ctrl+E)"),
+            EditSeveral
+        );
+        WithIcon(selectionEdit, "\uE70F");
+        selectionSend = AddButton(
+            wl,
+            Lang.T("Send"),
+            Lang.T("Send the selected documents to Paperless"),
+            async () => await FileSingle(BulkDocs(), false, false)
+        );
+        WithIcon(selectionSend, "\uE724");
+        selectionSave = AddButton(
+            wl,
+            Lang.T("Save"),
+            Lang.T("Save the selected documents as PDF"),
+            async () => await FileSingle(BulkDocs(), false, true)
+        );
+        WithIcon(selectionSave, "\uE74E");
+        selectionRotate = AddButton(wl, Lang.T("Rotate"), Lang.T("Rotate right"), () => RotateSelection(90));
+        WithIcon(selectionRotate, "\uE7AD");
         selectionStraight = AddButton(wl, Lang.T("Straighten"), null, () => StraightenSelection(Selection, null));
         WithIcon(selectionStraight, "\uE7A8");
         selectionStraight.Loaded += (s, e) =>
@@ -546,13 +573,18 @@ public partial class Editor : Window
         );
         WithIcon(selectionOmit, "\uED1A");
         selectionOmit.Loaded += (s, e) => FixWidth(selectionOmit, Lang.T("Leave out"), Lang.T("Keep"));
-        var delete = AddButton(wl, Lang.T("Delete"), Lang.T("Delete completely (Shift+Delete)"), () => Delete(Selection));
-        WithIcon(delete, "\uE74D");
+        selectionDelete = AddButton(
+            wl,
+            Lang.T("Delete"),
+            Lang.T("Delete completely (Shift+Delete)"),
+            () => Delete(SelectionToDelete)
+        );
+        WithIcon(selectionDelete, "\uE74D");
         var more = AddButton(wl, null, Lang.T("More for the selection"), null);
         more.Click += (s, e) => SelectionMenu(more).IsOpen = true;
         WithIcon(more, "\uE712");
         AutomationProperties.SetName(more, Lang.T("More for the selection"));
-        onlyAfterScanning = new[] { together, delete, more };
+        onlyAfterScanning = new[] { together, more };
     }
 
     // Everything would not fit on one line, then the pages below would jump
@@ -561,9 +593,15 @@ public partial class Editor : Window
         get { return ActualWidth < 1080; }
     }
 
+    // In the list whole documents, also with the pages that are hidden there
+    Page[] SelectionToDelete
+    {
+        get { return asList ? Docs.Where(DocSelected).SelectMany(d => d.Pages).ToArray() : Selection; }
+    }
+
     void ShowSelectionSingle()
     {
-        selectionSingle.Visibility = IsScanning || SelectionNarrow ? Visibility.Collapsed : Visibility.Visible;
+        selectionSingle.Visibility = IsScanning || asList || SelectionNarrow ? Visibility.Collapsed : Visibility.Visible;
     }
 
     void RotateSelection(int angle)
@@ -760,11 +798,11 @@ public partial class Editor : Window
         if (e.Key == Key.Delete && Keyboard.Modifiers == ModifierKeys.Shift && !inField && !IsScanning && selected.Count > 0)
         {
             e.Handled = true;
-            Delete(Selection);
+            Delete(SelectionToDelete);
         }
         if (Keyboard.Modifiers == ModifierKeys.None && !inField && selected.Count > 0)
         {
-            if (e.Key == Key.Delete)
+            if (e.Key == Key.Delete && !asList)
             {
                 e.Handled = true;
                 Omit(Selection);
@@ -784,7 +822,17 @@ public partial class Editor : Window
         }
         if (Keyboard.Modifiers != ModifierKeys.Control)
             return;
-        if (e.Key == Key.A && !inField && !IsScanning)
+        if (e.Key == Key.A && asList && !IsScanning)
+        {
+            // In a field first its text, the second time all documents
+            var field = Keyboard.FocusedElement as TextBox;
+            if (field == null || field.SelectionLength == field.Text.Length)
+            {
+                e.Handled = true;
+                SelectEverything();
+            }
+        }
+        else if (e.Key == Key.A && !inField && !IsScanning)
         {
             e.Handled = true;
             SelectAll(underMouse);

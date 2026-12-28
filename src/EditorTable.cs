@@ -22,6 +22,7 @@ public partial class Editor
         public int Number;
         public Border Edge;
         public Grid Grid; // null = not built right now
+        public CheckBox Check;
         public TextBlock NumberText;
         public TextBox Main; // title, without Paperless the name
         public TextBlock Empty; // on top of it when it is empty
@@ -31,7 +32,7 @@ public partial class Editor
     }
 
     protected const double RowHeight = 28;
-    const double NumberWidth = 30;
+    const double NumberWidth = 54; // with the check box before it
     const double FileButtonWidth = 34;
     const double CellMargins = 23; // around the text of a cell
     const double RowMargin = 8;
@@ -315,6 +316,12 @@ public partial class Editor
     {
         tableHeader.Children.Clear();
         SetUpColumns(tableHeader);
+        headerCheck = RowCheck();
+        headerCheck.HorizontalAlignment = HorizontalAlignment.Left;
+        headerCheck.ToolTip = Lang.T("Select all documents (Ctrl+A)");
+        headerCheck.Click += (s, e) => ToggleEverything();
+        tableHeader.Children.Add(headerCheck);
+        ShowHeaderCheck();
         for (int i = 0; i < shownColumns.Length; i++)
         {
             var s = shownColumns[i];
@@ -482,6 +489,55 @@ public partial class Editor
             DrawSoon();
     }
 
+    // ---------- Selection ----------
+
+    protected CheckBox headerCheck;
+    Doc lastChosen;
+
+    static CheckBox RowCheck()
+    {
+        return new CheckBox
+        {
+            Focusable = false, // typing goes on where it was
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(2, 0, 7, 0),
+        };
+    }
+
+    // The same selection as in the view "Seiten", only for whole documents
+    protected bool DocSelected(Doc d)
+    {
+        return d.Pages.Any(selected.Contains);
+    }
+
+    // range = Shift: everything from the last one up to here
+    protected void ChooseDoc(Doc d, bool range)
+    {
+        var all = Docs.Where(DocShown).ToList();
+        int from = range && lastChosen != null ? all.IndexOf(lastChosen) : -1;
+        int to = all.IndexOf(d);
+        if (from >= 0 && to >= 0)
+            foreach (var x in all.Skip(Math.Min(from, to)).Take(Math.Abs(from - to) + 1))
+                selected.UnionWith(x.Pages);
+        else if (DocSelected(d))
+            selected.ExceptWith(d.Pages);
+        else
+            selected.UnionWith(d.Pages);
+        lastChosen = d;
+        Draw();
+    }
+
+    void ShowHeaderCheck()
+    {
+        if (headerCheck == null)
+            return;
+        headerCheck.IsEnabled = !IsScanning;
+        headerCheck.IsChecked =
+            EverythingSelected ? true
+            : selected.Count > 0 ? (bool?)null
+            : false;
+    }
+
     // ---------- Rows ----------
 
     void SetUpColumns(Grid grid)
@@ -621,7 +677,17 @@ public partial class Editor
         z.Edge.Tag = z;
         TextElement.SetFontSize(z.Edge, 13);
         z.Edge.GotKeyboardFocus += (s, e) => RowSelected(z);
-        z.Edge.PreviewKeyDown += (s, e) => RowKey(z, e);
+        z.Edge.PreviewKeyDown += (s, e) =>
+        {
+            if (e.Key == Key.Space && Keyboard.Modifiers == ModifierKeys.Control)
+            {
+                e.Handled = true;
+                if (!e.IsRepeat && !IsScanning)
+                    ChooseDoc(z.Doc, false);
+                return;
+            }
+            RowKey(z, e);
+        };
         z.Edge.MouseLeftButtonDown += (s, e) =>
         {
             e.Handled = true;
@@ -710,7 +776,12 @@ public partial class Editor
         z.Grid = new Grid();
         SetUpColumns(z.Grid);
         z.NumberText = new TextBlock { FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center };
-        z.Grid.Children.Add(z.NumberText);
+        z.Check = RowCheck();
+        z.Check.Click += (s, e) => ChooseDoc(d, Keyboard.Modifiers == ModifierKeys.Shift);
+        var front = new StackPanel { Orientation = Orientation.Horizontal };
+        front.Children.Add(z.Check);
+        front.Children.Add(z.NumberText);
+        z.Grid.Children.Add(front);
         z.Cells = new Dictionary<string, Border>();
         for (int i = 0; i < shownColumns.Length; i++)
         {
@@ -829,6 +900,8 @@ public partial class Editor
             return;
         var d = z.Doc;
         z.NumberText.Text = (z.Number + 1).ToString();
+        z.Check.IsChecked = DocSelected(d);
+        z.Check.IsEnabled = !IsScanning && Shown(d).Length > 0;
         z.NumberText.Foreground = Colors[z.Number % Colors.Length];
         string main = MainText(d);
         // Leave spaces at the end and cleared text alone while typing

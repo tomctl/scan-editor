@@ -48,6 +48,64 @@ partial class T
             e.Save(f);
     }
 
+    async Task ListSelectionTest(string o)
+    {
+        await Open(o + @"\v.pdf", ImportKind.Finished);
+        await Open(o + @"\v.pdf", ImportKind.Finished);
+        selected.UnionWith(workspace.Pages);
+        SplitUp(Selection);
+        await WaitFor(() => !images.Pending(workspace.Pages) && !texts.Pending(workspace.Pages));
+        int all = Docs.Count;
+        SetView(true);
+        UpdateLayout();
+        double before = PageTop();
+        Func<int, CheckBox> check = i =>
+            Children<CheckBox>(Children<Border>(this).First(x => x.Tag is ListRow && ((ListRow)x.Tag).Doc == Docs[i])).First();
+        Action<CheckBox> press = x => x.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        Func<string> chosen = () => string.Join(",", Enumerable.Range(0, Docs.Count).Where(i => DocSelected(Docs[i])));
+        Func<string> shown = () =>
+            string.Join(
+                ",",
+                Buttons(selectionBar).Where(x => x.IsVisible).Select(x => x.Content as string).Where(x => x != null)
+            );
+        press(check(1));
+        UpdateLayout();
+        Ok(
+            "list: check box selects the document",
+            chosen() == "1" && check(1).IsChecked == true && headerCheck.IsChecked == null,
+            chosen()
+        );
+        Ok("  bar for documents", shown() == "✕,Mehrere bearbeiten,Speichern,Löschen", shown());
+        Ok("  nothing jumps", Math.Abs(PageTop() - before) < 1, before + " " + PageTop());
+        ChooseDoc(Docs[3], true);
+        Ok("  Shift: everything in between", chosen() == "1,2,3", chosen());
+        Photo(this, o + @"\yk.png");
+        Ok("  only these are edited", BulkDocs().SequenceEqual(Docs.Skip(1).Take(3)));
+        SetView(false);
+        Ok("  stays in the view with the pages", chosen() == "1,2,3" && selectionBar.IsVisible, chosen());
+        SetView(true);
+        UpdateLayout();
+        Ok("  and back", chosen() == "1,2,3" && check(2).IsChecked == true, chosen());
+        press(headerCheck);
+        Ok("  header: all", Docs.All(DocSelected) && headerCheck.IsChecked == true, chosen());
+        press(headerCheck);
+        Ok("  again: none", chosen() == "" && !selectionBar.IsVisible, chosen());
+        ChooseDoc(Docs[0], false);
+        ChooseDoc(Docs[2], false);
+        Width = 900;
+        UpdateLayout();
+        Ok("  narrow: one row", SelectionRows() == 1, SelectionRows());
+        Width = 1240;
+        UpdateLayout();
+        var stay = Docs.Where((d, i) => i != 0 && i != 2).ToArray();
+        Buttons(selectionBar).First(x => "Löschen".Equals(x.Content)).RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+        Ok("  delete: only these documents", Docs.SequenceEqual(stay), Docs.Count);
+        Undo();
+        Ok("  undo brings them back", Docs.Count == all, Docs.Count);
+        SelectNothing();
+        SetView(false);
+    }
+
     async Task SelectionTest(string o)
     {
         Application.Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
@@ -169,6 +227,8 @@ partial class T
             Draw();
             Click(this, "✕");
             Ok("✕ clears the selection", selected.Count == 0 && !selectionBar.IsVisible);
+            Clear();
+            await ListSelectionTest(o);
             Clear();
             await PageRuleTest(o);
             await UndoImagesTest(o);

@@ -6,6 +6,9 @@ One section `## 1.2.3` per version, `## 1.2.3-beta.1` for a beta. The release us
 
 - **Edit many**: the buttons for placeholders show their value right away, from the first document or the one you click in the preview
 - **Own document** is now called **Into one document**, and **Into single documents** is right next to it instead of behind **⋯**
+- List: select several documents with the check boxes, Shift+click or Ctrl+A, then edit, send, save or delete only these. The selection stays when switching between list and pages
+- Rules can say what counts if no period was read (month of the date, the month before, the year) and have a title of their own: **⋯** at the rule. Payslips use the month of the date. **Edit many** shows where that happened
+- New placeholder `{Day}`
 - Payslips headed “Abrechnung der Brutto/Netto-Bezüge” and the notice to the social insurance (“Meldebescheinigung zur Sozialversicherung”) are recognized
 - The month of a bill or payslip is also found if it was misread or torn apart (“Au qust”)
 - Your own name in the address is no longer taken as the correspondent if another one is in the letter

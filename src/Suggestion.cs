@@ -31,6 +31,37 @@ public class Suggestion
         return ZeitraumMonat == "" ? ZeitraumJahr : ZeitraumJahr + "-" + ZeitraumMonat;
     }
 
+    // From the rules: what counts as the period if none was read, and a title pattern of its own. null = none
+    public string Ersatz;
+    public string RegelTitel;
+
+    // date = the one in the document: if it is corrected there, the period follows
+    public bool PeriodFromDate(string date)
+    {
+        return ZeitraumJahr == "" && !string.IsNullOrEmpty(Ersatz) && !string.IsNullOrEmpty(FileNames.DateIso(date ?? ""));
+    }
+
+    // Year and month
+    public string[] Period(string date)
+    {
+        if (!PeriodFromDate(date))
+            return new[] { ZeitraumJahr, ZeitraumMonat };
+        var day = DateTime.Parse(FileNames.DateIso(date), CultureInfo.InvariantCulture);
+        if (Ersatz == Rule.MonthBefore)
+            day = day.AddMonths(-1);
+        return new[]
+        {
+            day.ToString("yyyy", CultureInfo.InvariantCulture),
+            Ersatz == Rule.YearOfDate ? "" : day.ToString("MM", CultureInfo.InvariantCulture),
+        };
+    }
+
+    public string PeriodExact(string date)
+    {
+        var x = Period(date);
+        return x[1] == "" ? x[0] : x[0] + "-" + x[1];
+    }
+
     [ScriptIgnore]
     public List<Rule> Regeln = new List<Rule>(); // which ones matched
 
@@ -296,6 +327,8 @@ public class Suggestion
                 v.Regeln.Add(kind);
         }
         v.Art = kind != null ? kind.Art : Heading(first, subject);
+        v.Ersatz = v.Regeln.Select(x => x.Ersatz).FirstOrDefault(x => !string.IsNullOrEmpty(x));
+        v.RegelTitel = v.Regeln.Select(x => x.Titel).FirstOrDefault(x => !string.IsNullOrEmpty(x));
         if (english)
         {
             bool monthFirst = EnglishLetters.MonthFirst(everything, CultureInfo.CurrentCulture);

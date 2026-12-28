@@ -30,6 +30,7 @@ Unten rechts auf „Liste“ umschalten. Dann stehen die Dokumente untereinander
 
 - **Spalten:** „Spalten“ unten rechts oder ein Rechtsklick auf den Kopf der Liste blendet Felder ein und aus, zum Beispiel Name, Status und Quelle. Spaltenköpfe ziehen ändert die Reihenfolge, am Rand ziehen die Breite. Ein Doppelklick auf den Rand macht die Spalte so breit wie ihren Inhalt.
 - **Titel und Name:** Der Titel kommt aus dem Muster unter „Vorschläge“. Ergibt das nichts, nimmt der Editor den Namen ohne Datum und Korrespondent. Änderst du ihn, bleibt der Name, wie er ist; leerst du ihn, gilt wieder der automatische. Beim Speichern als PDF heißt die Datei immer wie der Name.
+- **Mehrere auswählen:** die Kästchen links, mit Umschalt + Klick alles dazwischen, mit dem Kästchen im Kopf oder Strg+A alle, mit Strg+Leertaste die aktuelle Zeile. Oben stehen dann „Mehrere bearbeiten“, „Senden“, „Speichern“ und „Löschen“ nur für diese Dokumente.
 - **Bearbeiten:** In die erste Spalte schreibst du sofort. Die anderen Felder öffnen sich beim Anklicken oder mit F2. Enter geht dann in derselben Spalte zum nächsten Dokument, Tab zum nächsten Feld, Esc holt den alten Wert zurück.
 - **Vorschau:** Mit „Vorschau“ unten rechts oder F3 ein- und ausblenden, ohne sie hat die Liste die ganze Breite. Die Trennlinie lässt sich ziehen, ganz nach rechts blendet aus, Doppelklick stellt sie auf halb und halb.
 - **Seite groß ansehen:** Umschalt+F3 oder ein Klick auf die Seitenzahl, auch ohne Vorschau.
@@ -38,7 +39,7 @@ Unten rechts auf „Liste“ umschalten. Dann stehen die Dokumente untereinander
 
 ## Mehrere bearbeiten
 
-„Mehrere bearbeiten“ (Strg+E) ändert alle offenen Dokumente, oder nur die mit markierten Seiten. „Rückgängig“ holt alles zurück.
+„Mehrere bearbeiten“ (Strg+E) ändert alle offenen Dokumente, oder nur die ausgewählten. „Rückgängig“ holt alles zurück.
 
 ![Mehrere bearbeiten: Muster für Namen und Titel, gemeinsame Felder und Vorschau](../assets/de/bulk-edit.png)
 
@@ -54,7 +55,7 @@ Name und Titel dürfen [Platzhalter](#platzhalter) enthalten, zum Beispiel `{Dat
 | Platzhalter | wird zu |
 |---|---|
 | `{Name}`, `{Titel}` | Name und Titel, wie sie gerade dastehen |
-| `{Datum}`, `{Jahr}`, `{Monat}` | 2024-12-16, 2024, 12 |
+| `{Datum}`, `{Jahr}`, `{Monat}`, `{Tag}` | 2024-12-16, 2024, 12, 16 |
 | `{Korrespondent}`, `{Typ}` | Absender, Dokumenttyp |
 | `{Name ausgelesen}`, `{Datum ausgelesen}` … | dasselbe aus dem Text, egal was gerade dasteht. Lässt sich beliebig oft anwenden, ohne dass etwas doppelt wird |
 | `{Art}`, `{Lage}` | Rechnung, Vertrag, Kontoauszug …; Lage der Wohnung, zum Beispiel „1. OG links“ (nur deutsche Briefe) |
@@ -72,6 +73,7 @@ Name und Titel dürfen [Platzhalter](#platzhalter) enthalten, zum Beispiel `{Dat
 - **Für Paperless empfohlen:** Ein Klick setzt den Namen auf `{Datum} {Korrespondent} {Art} {Zeitraum}` und den Titel auf `{Art} {Zeitraum}`. Datum und Korrespondent hat Paperless als eigene Felder. So ist es am Anfang eingestellt.
 - **Datum:** aus dem Text, der Tag, an dem gescannt oder geöffnet wurde, oder leer.
 - **Korrespondent und Typ:** aus dem Text, immer dasselbe oder leer. Bei den Tags lassen sich welche wählen, die immer dazukommen.
+- **Wenn kein Zeitraum gefunden, eigener Titel:** „⋯“ an der Regel. Als Ersatz gilt der Monat aus dem Datum, der Monat davor oder das Jahr. Bei Gehaltsabrechnungen ist es der Monat aus dem Datum. „Mehrere bearbeiten“ zeigt, bei welchen Dokumenten das so ist.
 - **Regeln:** Steht ein Wort auf der ersten Seite, trägt der Editor Art, Korrespondent, Typ und Tags ein. Zum Beispiel „Garantie, Garantieschein“ → Art „Garantie“. Mit Komma getrennt reicht eins davon, `Versicherung*` findet alles, was so anfängt, und `…` steht für ein paar Wörter dazwischen. Eigene Regeln gelten vor den mitgelieferten, und auch die lassen sich ändern und zurücksetzen. Für englische Briefe gibt es feste Regeln, die hier nicht stehen; wer alle mitgelieferten löscht, schaltet auch sie ab. Korrespondent, Typ und Tags werden nur vorgeschlagen, wenn es sie in Paperless schon gibt. Passt keine Regel, steht statt der Art der Betreff oder die Zeile über „Sehr geehrte …“.
 
 ![Einstellungen, Vorschläge: Muster für Name und Titel, unten die Vorschau](../assets/de/settings.png)

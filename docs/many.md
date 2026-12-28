@@ -30,6 +30,7 @@ Switch to **List** at the bottom right (Ctrl+L). It shows one row per document w
 
 - **Columns:** **Columns** at the bottom right or a right-click on the list header shows or hides fields, for example name, status and source. Drag a header to move it, drag its edge to resize it. A double-click on the edge makes the column as wide as its contents.
 - **Title and name:** the title comes from the pattern under **Suggestions**. If that gives nothing, the editor uses the name without date and correspondent. Changing it leaves the name alone, clearing it brings back the automatic one. When saving as PDF, the file is always called like the name.
+- **Selecting several:** the check boxes on the left, Shift+click for everything in between, the one in the header or Ctrl+A for all, Ctrl+Space for the current row. The top then offers **Edit many**, **Send**, **Save** and **Delete** for these documents only.
 - **Editing:** type into the first column right away. Other fields open on click or with F2. Enter then goes to the next document in the same column, Tab to the next field, Esc restores the old value.
 - **Preview:** show or hide it with **Preview** at the bottom right or F3; without it the list gets the full width. Drag the divider to resize, all the way right to hide, double-click for half and half.
 - **View a page large:** Shift+F3 or click the page count, also without the preview.
@@ -38,7 +39,7 @@ Switch to **List** at the bottom right (Ctrl+L). It shows one row per document w
 
 ## Edit many
 
-**Edit many** (Ctrl+E) changes all open documents, or only those with selected pages. **Undo** brings everything back.
+**Edit many** (Ctrl+E) changes all open documents, or only the selected ones. **Undo** brings everything back.
 
 ![Edit many documents: pattern for name and title, common fields and preview](../assets/en/bulk-edit.png)
 
@@ -54,7 +55,7 @@ Name and title may contain [placeholders](#placeholders), for example `{Date} {C
 | Placeholder | Meaning |
 |---|---|
 | `{Name}`, `{Title}` | name and title as they are now |
-| `{Date}`, `{Year}`, `{Month}` | date (2024-12-16), year, month |
+| `{Date}`, `{Year}`, `{Month}`, `{Day}` | date (2024-12-16), year, month, day |
 | `{Correspondent}`, `{Type}` | correspondent, document type |
 | `{Name from text}`, `{Date from text}` … | the same from the text, no matter what is there now. Can be applied as often as you like without repeating anything |
 | `{Kind}`, `{Location}` | kind (invoice, contract, bank statement …), where the flat is, for example "1. OG links" (German letters only) |
@@ -74,6 +75,7 @@ In German the placeholders have German names. Both are always understood, so you
 - **Recommended for Paperless:** one click sets the name to `{Date} {Correspondent} {Kind} {Period}` and the title to `{Kind} {Period}`. Paperless has its own fields for date and correspondent. This is how it is set at first.
 - **Date:** from the text, the day it was scanned or opened, or empty.
 - **Correspondent and type:** from the text, always the same, or empty. For tags you can choose some that are always added.
+- **If no period is found, title of its own:** **⋯** at the rule. Instead of the period it can use the month of the date, the month before or the year. For payslips it is the month of the date. **Edit many** shows for which documents this is so.
 - **Rules:** if a word is on the first page, the editor fills in kind, correspondent, type and tags. For example “warranty, guarantee” → kind “Warranty”. Separated by commas, one of them is enough, `insur*` finds everything that starts like this, and `…` stands for a few words in between. Your own rules come before the built-in ones. Those for German words can be changed and reset, those for English letters are fixed and are not shown; delete all built-in rules to switch both off. Correspondent, type and tags are only suggested if they already exist in Paperless. If no rule fits, the subject or the line above “Dear …” takes the place of the kind.
 
 ![Settings, suggestions: patterns for name and title, the preview at the bottom](../assets/en/settings.png)

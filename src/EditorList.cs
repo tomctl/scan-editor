@@ -105,7 +105,6 @@ public partial class Editor
     public void SetView(bool list)
     {
         asList = list;
-        selected.Clear();
         listDoc = null;
         Draw();
         if (list)

@@ -62,6 +62,131 @@ partial class T
             string actual = Zr(text);
             Ok("period: " + text.Replace("\n", " / "), x.Split('=')[1].Split('|').Contains(actual), actual);
         }
+        // No period in the text: the rule decides
+        Func<string, string, string, string> without = (text, instead, pattern) =>
+            V(
+                text,
+                new Presets
+                {
+                    NameGenau = true,
+                    Name = pattern,
+                    Vorgaben = new Defaults
+                    {
+                        Eigene =
+                            instead == null
+                                ? new Rule[0]
+                                : new[]
+                                {
+                                    new Rule
+                                    {
+                                        Wort = "Abrechnung",
+                                        Art = "Abrechnung",
+                                        Ersatz = instead,
+                                    },
+                                },
+                    },
+                }
+            ).Name;
+        const string Unclear = "Musterstadt, 25.09.2025\nGehaltsabrechnung";
+        const string Bill = "Musterstadt, 05.01.2025\nAbrechnung";
+        const string All = "{Art} {Zeitraum} {Zeitraum Jahr} {Zeitraum Monat}";
+        Ok(
+            "payslip without a period: month of the date",
+            without(Unclear, null, All) == "Gehaltsabrechnung 2025-09 2025 09",
+            without(Unclear, null, All)
+        );
+        Ok(
+            "  a period in the text comes first",
+            without(Payroll, null, All) == "Gehaltsabrechnung 2025-01 2025 01",
+            without(Payroll, null, All)
+        );
+        Ok(
+            "  without a date nothing",
+            without("Gehaltsabrechnung", null, All) == "Gehaltsabrechnung",
+            without("Gehaltsabrechnung", null, All)
+        );
+        Ok("rule: leave empty", without(Bill, "", All) == "Abrechnung", without(Bill, "", All));
+        Ok(
+            "  month before, also over the year",
+            without(Bill, Rule.MonthBefore, All) == "Abrechnung 2024-12 2024 12",
+            without(Bill, Rule.MonthBefore, All)
+        );
+        Ok("  year", without(Bill, Rule.YearOfDate, All) == "Abrechnung 2025 2025", without(Bill, Rule.YearOfDate, All));
+        Ok("day of the date", without(Bill, "", "{Art} {Tag}") == "Abrechnung 05", without(Bill, "", "{Art} {Tag}"));
+        var titled = new Presets
+        {
+            Titel = "{Art} {Zeitraum}",
+            TitelGenau = true,
+            Vorgaben = new Defaults
+            {
+                Eigene = new[]
+                {
+                    new Rule
+                    {
+                        Wort = "Abrechnung",
+                        Art = "Abrechnung",
+                        Titel = "Meine {Art} {Jahr}",
+                    },
+                },
+            },
+        };
+        Func<string, Doc> docFor = text =>
+        {
+            var x = new Doc { Presets = titled, Pages = { new Page { Content = text } } };
+            x.RenewSuggestion(VKorr, new string[0], new string[0], false);
+            return x;
+        };
+        var own = docFor(Bill);
+        Ok("rule: title of its own", FileNames.TitleOf(own, "") == "Meine Abrechnung 2025", FileNames.TitleOf(own, ""));
+        Ok(
+            "  others as before",
+            FileNames.TitleOf(docFor(Payroll), "") == "Gehaltsabrechnung 2025-01",
+            FileNames.TitleOf(docFor(Payroll), "")
+        );
+        var several = new BulkEdit { Title = "{Art} {Zeitraum}", Default = titled };
+        Ok(
+            "  also with the default in Edit many",
+            several.TitleAfterwards(own, several.For(own, 1, 1)) == "Meine Abrechnung 2025"
+        );
+        several.Title = "{Art} {Datum}";
+        Ok(
+            "  not with another pattern",
+            several.TitleAfterwards(own, several.For(own, 1, 1)) == "Abrechnung 2025-01-05",
+            several.TitleAfterwards(own, several.For(own, 1, 1))
+        );
+        var slip = docFor(Unclear);
+        several.Title = "{Art} {Zeitraum}";
+        Ok(
+            "Edit many knows where the period is from the date",
+            several.PeriodFromDate(slip, several.For(slip, 1, 1))
+                && !several.PeriodFromDate(docFor(Payroll), docFor(Payroll).Fields)
+        );
+        several.Date = "2025-08-14";
+        Ok(
+            "  a corrected date counts",
+            several.TitleAfterwards(slip, several.For(slip, 1, 1)) == "Gehaltsabrechnung 2025-08",
+            several.TitleAfterwards(slip, several.For(slip, 1, 1))
+        );
+        Ok("rule: wrong title is reported", new Rule { Wort = "Abrechnung", Titel = "{Quatsch}" }.Error() != null);
+        var kept = new Defaults
+        {
+            Eigene = new[]
+            {
+                new Rule
+                {
+                    Wort = "Abrechnung",
+                    Ersatz = Rule.MonthBefore,
+                    Titel = "{Art}",
+                },
+            },
+        };
+        var again = Defaults.Read(new System.Web.Script.Serialization.JavaScriptSerializer().DeserializeObject(kept.Content()));
+        Ok(
+            "rule: both are saved",
+            again.Eigene[0].Ersatz == Rule.MonthBefore && again.Eigene[0].Titel == "{Art}",
+            again.Content()
+        );
+
         var fresh = new Presets { NameGenau = true };
         Func<string, string, string> n = (m, text) =>
         {

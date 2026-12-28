@@ -59,7 +59,7 @@ public partial class Editor
                 { BulkEdit.Shown("{Name}"), Lang.T("name as it is now") },
                 { BulkEdit.Shown("{Titel}"), Lang.T("title as it is now") },
                 { BulkEdit.Shown("{Datum}"), "2024-12-16" },
-                { BulkEdit.Shown("{Jahr} {Monat}"), Lang.T("year and month") },
+                { BulkEdit.Shown("{Jahr} {Monat} {Tag}"), Lang.T("year, month and day") },
                 { BulkEdit.Shown("{Korrespondent}"), Lang.T("correspondent") },
                 { BulkEdit.Shown("{Typ}"), Lang.T("document type") },
                 {

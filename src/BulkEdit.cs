@@ -27,7 +27,7 @@ public class BulkEdit
     const string Suffix = " ausgelesen";
 
     // What the document contains right now
-    public static readonly string[] Current = { "Name", "Titel", "Datum", "Jahr", "Monat", "Korrespondent", "Typ" };
+    public static readonly string[] Current = { "Name", "Titel", "Datum", "Jahr", "Monat", "Tag", "Korrespondent", "Typ" };
 
     // Only available from the text, so also without the suffix: this way the patterns from "Vorschläge anpassen" work here, too
     public static readonly string[] OnlyReadOut = { "Art", "Zeitraum", "Zeitraum Jahr", "Zeitraum Monat", "Lage" };
@@ -44,6 +44,7 @@ public class BulkEdit
         { "Datum", () => Lang.T("Date") },
         { "Jahr", () => Lang.T("Year") },
         { "Monat", () => Lang.T("Month") },
+        { "Tag", () => Lang.T("Day") },
         { "Korrespondent", () => Lang.T("Correspondent") },
         { "Typ", () => Lang.T("Type") },
         { "Art", () => Lang.T("Kind") },
@@ -64,6 +65,7 @@ public class BulkEdit
         { "Date", "Datum" },
         { "Year", "Jahr" },
         { "Month", "Monat" },
+        { "Day", "Tag" },
         { "Correspondent", "Korrespondent" },
         { "Type", "Typ" },
         { "Kind", "Art" },
@@ -288,7 +290,7 @@ public class BulkEdit
         }
         if (NewTitle)
         {
-            string title = Insert(Title, x => value(x, TitleExact), 128);
+            string title = Insert(TitlePattern(d), x => value(x, TitleExact), 128);
             if (title != "")
             {
                 fresh.Titel = title == FileNames.AutomaticTitle(d, fresh, "") ? "" : title;
@@ -296,6 +298,24 @@ public class BulkEdit
             }
         }
         return fresh;
+    }
+
+    // With the pattern for all, a rule with a title of its own counts, just as for new documents
+    string TitlePattern(Doc d)
+    {
+        string own = d.LastSuggestion.RegelTitel;
+        return Default != null && Title.Trim() == Default.Titel && own != null ? own : Title;
+    }
+
+    // Was no period read, and is one from the date used instead?
+    public bool PeriodFromDate(Doc d, DocFields fresh)
+    {
+        var q = Fresh == null ? d : Fresh[d];
+        return In((NewName ? Name : "") + " " + (NewTitle ? TitlePattern(q) : ""))
+            .Any(x =>
+                WithoutSuffix(x).StartsWith("Zeitraum", StringComparison.OrdinalIgnoreCase)
+                && q.LastSuggestion.PeriodFromDate(IsReadOut(x) ? q.LastSuggestion.Datum : fresh.Datum)
+            );
     }
 
     bool NameExact
@@ -313,6 +333,7 @@ public class BulkEdit
         string x = WithoutSuffix(placeholders).ToLower();
         bool read = IsReadOut(placeholders);
         var v = d.LastSuggestion;
+        string date = read ? v.Datum : fresh.Datum;
         switch (x)
         {
             case "name":
@@ -322,9 +343,11 @@ public class BulkEdit
             case "datum":
             case "jahr":
             case "monat":
-                string iso = FileNames.DateIso(read ? v.Datum : fresh.Datum) ?? "";
+            case "tag":
+                string iso = FileNames.DateIso(date) ?? "";
                 return iso == "" || x == "datum" ? iso
                     : x == "jahr" ? iso.Substring(0, 4)
+                    : x == "tag" ? iso.Substring(8, 2)
                     : iso.Substring(5, 2);
             case "korrespondent":
                 return read ? v.Korrespondent : fresh.Korrespondent;
@@ -333,11 +356,11 @@ public class BulkEdit
             case "art":
                 return v.Art;
             case "zeitraum":
-                return exact ? v.PeriodExact() : v.Zeitraum;
+                return exact ? v.PeriodExact(date) : v.Zeitraum;
             case "zeitraum jahr":
-                return v.ZeitraumJahr;
+                return v.Period(date)[0];
             case "zeitraum monat":
-                return v.ZeitraumMonat;
+                return v.Period(date)[1];
             case "lage":
                 return v.Lage;
             case "seiten":
@@ -364,7 +387,7 @@ public class BulkEdit
     public IEnumerable<string> Missing(Doc d, DocFields fresh, int number, int origin)
     {
         var q = Fresh == null ? d : Fresh[d];
-        return In((NewName ? Name : "") + " " + (NewTitle ? Title : ""))
+        return In((NewName ? Name : "") + " " + (NewTitle ? TitlePattern(q) : ""))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .Where(x => string.IsNullOrWhiteSpace(Value(x, q, fresh, number, origin, true)));
     }

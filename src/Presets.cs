@@ -17,6 +17,12 @@ public class Rule
     public string Korrespondent = "";
     public string Typ = "";
     public string[] Tags = new string[0];
+    public string Ersatz; // what counts as the period if none was read, see below. null = nothing, as in rules of older versions
+    public string Titel; // pattern of its own, null = the one for all
+
+    public const string MonthOfDate = "monat";
+    public const string MonthBefore = "vormonat";
+    public const string YearOfDate = "jahr";
 
     Regex regex;
     string regexFrom;
@@ -62,7 +68,7 @@ public class Rule
 
     public bool Empty()
     {
-        return (Wort + Art + Korrespondent + Typ).Trim() == "" && Tags.Length == 0;
+        return (Wort + Art + Korrespondent + Typ + Ersatz + Titel).Trim() == "" && Tags.Length == 0;
     }
 
     // What is wrong, otherwise null. "*" alone would match everything
@@ -72,7 +78,9 @@ public class Rule
         if (words.Length == 0)
             return Lang.T("A rule is missing the word to look for.");
         var shortText = words.FirstOrDefault(x => x.Count(char.IsLetterOrDigit) < 2);
-        return shortText != null ? Lang.T("“{0}” is too short as a word in a rule.", shortText) : null;
+        return shortText != null
+            ? Lang.T("“{0}” is too short as a word in a rule.", shortText)
+            : Presets.Error(Titel ?? "", true);
     }
 
     public Rule Copy()
@@ -84,10 +92,12 @@ public class Rule
             Korrespondent = Korrespondent,
             Typ = Typ,
             Tags = Tags.ToArray(),
+            Ersatz = Ersatz,
+            Titel = Titel,
         };
     }
 
-    // word | kind | type | tags; the more specific first
+    // word | kind | type | tags | what counts as the period if none was read; the more specific first
     public static Rule[] BuiltIn()
     {
         return FromLines(
@@ -95,7 +105,7 @@ public class Rule
 betriebskostenabrechnung|Nebenkostenabrechnung|Abrechnung|Wohnung
 heizkostenabrechnung|Heizkostenabrechnung|Abrechnung|Wohnung
 stromabrechnung|Stromabrechnung|Abrechnung|Wohnung
-gehaltsabrechnung, lohnabrechnung, entgeltabrechnung, verdienstabrechnung, bezügeabrechnung, abrechnung der brutto…bezüge|Gehaltsabrechnung|Abrechnung|Arbeit
+gehaltsabrechnung, lohnabrechnung, entgeltabrechnung, verdienstabrechnung, bezügeabrechnung, abrechnung der brutto…bezüge|Gehaltsabrechnung|Abrechnung|Arbeit|monat
 jahresabrechnung|Jahresabrechnung|Abrechnung|
 mietvertrag|Mietvertrag|Vertrag|Wohnung
 arbeitsvertrag|Arbeitsvertrag|Vertrag|Arbeit
@@ -134,6 +144,7 @@ bescheid|Bescheid|Bescheid|"
                 Art = z[1],
                 Typ = z[2],
                 Tags = z[3].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries),
+                Ersatz = z.Length > 4 ? z[4] : null,
             })
             .ToArray();
     }
@@ -218,6 +229,8 @@ public class Defaults
                     Korrespondent = (x.Korrespondent ?? "").Trim(),
                     Typ = (x.Typ ?? "").Trim(),
                     Tags = (x.Tags ?? new string[0]).Where(t => t != null).ToArray(),
+                    Ersatz = string.IsNullOrWhiteSpace(x.Ersatz) ? null : x.Ersatz.Trim(),
+                    Titel = string.IsNullOrWhiteSpace(x.Titel) ? null : x.Titel.Trim(),
                 })
                 .Where(x => !x.Empty())
                 .ToArray();
@@ -250,6 +263,7 @@ public class Presets
         "Datum",
         "Jahr",
         "Monat",
+        "Tag",
         "Korrespondent",
         "Typ",
         "Art",
@@ -313,12 +327,13 @@ public class Presets
     public string TitleFor(DocFields f, Suggestion v, int pages, Func<string[]> fromTo = null)
     {
         string name = FileNames.WithoutPdf(f.Name);
-        if (Titel == "" || NeedsKind(Titel) && v.Art == "" || name == "" && Contains(Titel, "Name"))
+        string pattern = v.RegelTitel ?? Titel;
+        if (pattern == "" || NeedsKind(pattern) && v.Art == "" || name == "" && Contains(pattern, "Name"))
             return "";
-        var values = Values(f.Datum, f.Korrespondent, f.Typ, v, pages, TitelGenau);
-        AddFromTo(values, fromTo != null && Contains(Titel, "Von", "Bis") ? fromTo() : null);
+        var values = Values(f.Datum, f.Korrespondent, f.Typ, v, pages, TitelGenau || v.RegelTitel != null);
+        AddFromTo(values, fromTo != null && Contains(pattern, "Von", "Bis") ? fromTo() : null);
         values["Name"] = name;
-        return BulkEdit.Insert(Titel, values, 128);
+        return BulkEdit.Insert(pattern, values, 128);
     }
 
     public string NameFor(string date, string correspondent, string type, Suggestion v, int pages, string[] fromTo = null)
@@ -342,17 +357,19 @@ public class Presets
     static Dictionary<string, string> Values(string date, string correspondent, string type, Suggestion v, int pages, bool exact)
     {
         string iso = FileNames.DateIso(date) ?? "";
+        var period = v.Period(date);
         return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
             { "Datum", iso },
             { "Jahr", iso == "" ? "" : iso.Substring(0, 4) },
             { "Monat", iso == "" ? "" : iso.Substring(5, 2) },
+            { "Tag", iso == "" ? "" : iso.Substring(8, 2) },
             { "Korrespondent", correspondent },
             { "Typ", type },
             { "Art", v.Art },
-            { "Zeitraum", exact ? v.PeriodExact() : v.Zeitraum },
-            { "Zeitraum Jahr", v.ZeitraumJahr },
-            { "Zeitraum Monat", v.ZeitraumMonat },
+            { "Zeitraum", exact ? v.PeriodExact(date) : v.Zeitraum },
+            { "Zeitraum Jahr", period[0] },
+            { "Zeitraum Monat", period[1] },
             { "Lage", v.Lage },
             { "Zähler", BulkEdit.Shown("{Zähler}") }, // the number comes when saving or sending
             { "Seiten", pages.ToString() },

@@ -303,7 +303,8 @@ public partial class Editor
     {
         foreach (var x in Docs)
             selected.UnionWith(x.Pages);
-        Keyboard.Focus(this);
+        if (!asList)
+            Keyboard.Focus(this);
         Draw();
     }
 
@@ -338,17 +339,25 @@ public partial class Editor
     {
         selected.IntersectWith(Docs.SelectMany(Shown)); // what is not visible is not selected either
         var a = Selection;
-        selectionBar.Visibility = a.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
-        if (a.Length == 0)
+        bool visible = a.Length > 0 && !(asList && IsScanning); // nothing in the list works while scanning
+        selectionBar.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        ShowHeaderCheck();
+        if (!visible)
             return;
-        selectionText.Text = Lang.N("{0} page selected", "{0} pages selected", a.Length);
+        selectionText.Text = asList
+            ? Lang.N("{0} document selected", "{0} documents selected", Docs.Count(DocSelected))
+            : Lang.N("{0} page selected", "{0} pages selected", a.Length);
         selectionOmit.Content = a.All(x => x.Omitted) ? Lang.T("Keep") : Lang.T("Leave out");
         // While scanning only what leaves the pages where they are. Straightening is in the menu otherwise
         ShowButton(selectionStop, IsScanning, true, loading != null ? Lang.T("Cancel") : Lang.T("Stop"), "#B8323F");
         selectionStraight.Visibility = IsScanning ? Visibility.Visible : Visibility.Collapsed;
         selectionStraight.Content = a.All(x => x.Before != null) ? Lang.T("Undo straightening") : Lang.T("Straighten");
         foreach (var x in onlyAfterScanning)
-            x.Visibility = IsScanning ? Visibility.Collapsed : Visibility.Visible;
+            x.Visibility = IsScanning || asList ? Visibility.Collapsed : Visibility.Visible;
+        selectionDelete.Visibility = IsScanning ? Visibility.Collapsed : Visibility.Visible;
+        selectionRotate.Visibility = selectionOmit.Visibility = asList ? Visibility.Collapsed : Visibility.Visible;
+        selectionEdit.Visibility = selectionSave.Visibility = asList ? Visibility.Visible : Visibility.Collapsed;
+        selectionSend.Visibility = asList && Service.Ready ? Visibility.Visible : Visibility.Collapsed;
         ShowSelectionSingle();
     }
 

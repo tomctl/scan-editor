@@ -235,6 +235,8 @@ public partial class Editor
                 return Lang.T("Only the year of the date");
             case "Monat":
                 return Lang.T("Only the month of the date, for example 02");
+            case "Tag":
+                return Lang.T("Only the day of the date, for example 25");
             case "Korrespondent":
                 return read ? Lang.T("The correspondent from the text") : Lang.T("The correspondent in the field");
             case "Typ":
@@ -799,6 +801,14 @@ public partial class Editor
                                 .Distinct(StringComparer.OrdinalIgnoreCase)
                                 .Select(x => BulkEdit.Shown("{" + x + "}"))
                         )
+                    )
+                );
+            var fromDate = docs.Where((d, i) => what.PeriodFromDate(d, afterwards[i])).Select(d => Docs.IndexOf(d) + 1).ToArray();
+            if (fromDate.Length > 0)
+                notices.Add(
+                    Lang.T(
+                        "No period was read, so it comes from the date. Please check document {0}.",
+                        string.Join(", ", fromDate.Take(8)) + (fromDate.Length > 8 ? " …" : "")
                     )
                 );
             if (what.UsesCounter && what.CounterByHand != null && what.CounterByHand.Next < what.CounterSeen)

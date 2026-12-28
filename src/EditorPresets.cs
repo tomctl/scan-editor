@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
@@ -353,7 +354,7 @@ public partial class Editor
             var g = new Grid { Margin = new Thickness(0, 0, 0, 4) };
             foreach (var b in widths)
                 g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(b, GridUnitType.Star) });
-            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(58) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(86) });
             return g;
         };
         Action<Grid, FrameworkElement, int> into = (g, x, column) =>
@@ -496,11 +497,78 @@ public partial class Editor
                 }
             );
             small("✕", Lang.T("Delete rule"), true, () => rules.RemoveAt(number));
+            var further = RuleDetails(r, paperless, show);
+            further.Visibility =
+                !string.IsNullOrEmpty(r.Ersatz) || !string.IsNullOrEmpty(r.Titel) ? Visibility.Visible : Visibility.Collapsed;
+            var expand = AddButton(
+                atEnd,
+                "⋯",
+                Lang.T("What to do without a period, title of its own"),
+                () => further.Visibility = further.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible
+            );
+            Flat(expand).Padding = new Thickness(0);
+            expand.Width = expand.Height = 28;
+            expand.MinHeight = 0;
+            expand.Margin = new Thickness(0);
             into(g, atEnd, widths.Length);
             destination.Children.Add(g);
+            destination.Children.Add(further);
             if (number == focus)
                 word.Loaded += (s, e) => word.Focus();
         }
+    }
+
+    // Second line of a rule, only there if it is used or opened
+    FrameworkElement RuleDetails(Rule r, bool paperless, Action show)
+    {
+        var line = new WrapPanel { Margin = new Thickness(12, 0, 0, 8) };
+        var values = new[] { "", Rule.MonthOfDate, Rule.MonthBefore, Rule.YearOfDate };
+        var instead = new ComboBox
+        {
+            ItemsSource = new[]
+            {
+                Lang.T("Leave empty"),
+                Lang.T("Month of the date"),
+                Lang.T("Month before the date"),
+                Lang.T("Year of the date"),
+            },
+            SelectedIndex = Math.Max(0, Array.IndexOf(values, r.Ersatz ?? "")),
+            Width = 190,
+            Margin = new Thickness(0, 0, 16, 0),
+            ToolTip = Lang.T(
+                "For {0}, if the letter does not say clearly which period it is for. “Month before the date” fits if the bill always comes a month later",
+                BulkEdit.Shown("{Zeitraum}")
+            ),
+        };
+        AutomationProperties.SetName(instead, Lang.T("If no period is found"));
+        instead.SelectionChanged += (s, e) =>
+        {
+            r.Ersatz = values[instead.SelectedIndex];
+            show();
+        };
+        line.Children.Add(FieldLabel(Lang.T("If no period is found")));
+        line.Children.Add(instead);
+        if (!paperless)
+            return line; // there are no titles then
+        var title = new TextBox
+        {
+            Text = BulkEdit.Shown(r.Titel ?? ""),
+            Width = 230,
+            Padding = new Thickness(5, 4, 5, 4),
+            ToolTip = Lang.T(
+                "Instead of the title pattern above, for example {0}. Empty = as above",
+                BulkEdit.Shown("{Art} {Zeitraum Jahr} {Lage}")
+            ),
+        };
+        AutomationProperties.SetName(title, Lang.T("Title of its own"));
+        title.TextChanged += (s, e) =>
+        {
+            r.Titel = BulkEdit.Saved(title.Text);
+            show();
+        };
+        line.Children.Add(FieldLabel(Lang.T("Title of its own")));
+        line.Children.Add(title);
+        return line;
     }
 
     // The document the preview starts with: the one being typed in, the marked one or the topmost visible one
