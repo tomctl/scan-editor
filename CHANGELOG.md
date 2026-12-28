@@ -2,6 +2,10 @@
 
 One section `## 1.2.3` per version, `## 1.2.3-beta.1` for a beta. The release uses it as its text.
 
+## 1.2.1
+
+- German: the setting for updates is called “Automatisch aktualisieren”
+
 ## 1.2.0
 
 - Looks for updates at every start instead of once a day. A new version is shown at the bottom as before. Can still be switched off

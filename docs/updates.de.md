@@ -17,7 +17,7 @@ Das Programm sucht bei jedem Start (und einmal am Tag, solange es offen bleibt) 
 |---|---|
 | Nur suchen, wenn ich es anklicke | sonst keine Anfrage ins Internet |
 | Bei jedem Start suchen und Bescheid sagen | Standard, Hinweis unten mit „Jetzt aktualisieren“ |
-| Von selbst aktualisieren | lädt im Hintergrund und setzt die neue Version beim Schließen ein |
+| Automatisch aktualisieren | lädt im Hintergrund und setzt die neue Version beim Schließen ein |
 
 Während gescannt, geladen oder gesendet wird, wird nichts heruntergeladen oder eingesetzt. Geht es nicht, zum Beispiel weil der Ordner nicht beschreibbar, die Datei von einem Cloud-Programm gesperrt oder ein zweiter Editor offen ist, bleibt deine Version unverändert. Den Grund siehst du bei „Jetzt aktualisieren“ sofort, bei einem Fehler beim Schließen erst beim nächsten Start.
 
