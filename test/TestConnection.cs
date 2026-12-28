@@ -173,7 +173,7 @@ partial class T
         present.Remember("token-a");
         db.Remember("token-b");
         string kb = Connection.NewId();
-        // from version 1.0.0: the field is missing
+        // from before 1.0.0: the field is missing
         Directory.CreateDirectory(folder);
         File.WriteAllText(folder + @"\alt-1.pdf", "%PDF alt");
         File.WriteAllText(
@@ -221,12 +221,12 @@ partial class T
         );
         send("spaeter-b", 3, kb);
         Ok("one has a problem: the other one still sends", await Until(() => ExactlyOnce(b, "spaeter-b", 3), 15));
-        // Version 1.0.0 only reads *.json right in the folder
+        // Versions before 1.0.0 only reads *.json right in the folder
         p.Pause();
         await Task.Delay(300);
         send("warten-b", 2, kb);
         Ok(
-            "version 1.0.0 only sees what is for the first one",
+            "a version before 1.0.0 only sees what is for the first one",
             Directory.GetFiles(folder, "*.json").Length == 6
                 && Directory.GetFiles(folder, "*.json").All(x => !File.ReadAllText(x).Contains(kb))
         );
@@ -401,7 +401,7 @@ partial class T
     // In the editor: switch while something is waiting
     async Task SwitchTest(string o, FakePaperless a, FakePaperless b)
     {
-        // State of version 1.0.0: only address and token.dat
+        // State from before 1.0.0: only address and token.dat
         ConfigFile = o + @"\v\einstellungen.txt";
         OutboxFolder = o + @"\v\ausgang";
         Directory.CreateDirectory(o + @"\v");
@@ -530,9 +530,9 @@ partial class T
         Ok("every token only at its Paperless", a.Seen.SetEquals(new[] { "token-a" }) && b.Seen.SetEquals(new[] { "token-b" }));
         outboxWindow.Close();
 
-        // Version 1.0.0 only knows these two
+        // Versions before 1.0.0 only knows these two
         Ok(
-            "version 1.0.0 still starts with the first one",
+            "a version before 1.0.0 still starts with the first one",
             File.ReadAllLines(ConfigFile).Contains("paperless=" + a.Url)
                 && File.ReadAllLines(ConfigFile).Contains("neueres=bleibt")
                 && Encoding.UTF8.GetString(
@@ -629,7 +629,7 @@ partial class T
         Ok("only one again: no choice any more", !DisplayLabel().Contains("▾"), DisplayLabel());
         Outbox.Resume();
 
-        // Delete the first: the other one stays, version 1.0.0 then finds none
+        // Delete the first: the other one stays, a version before 1.0.0 then finds none
         Change(x => x.Connections.Add(Inputs("Test", b.Url, "token-b")));
         Change(x => x.Connections.RemoveAt(0));
         Ok(

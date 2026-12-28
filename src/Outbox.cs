@@ -17,7 +17,7 @@ public class OutboxItem
     public const string Error = "fehler";
 
     public string Id;
-    public string Verbindung; // id of the Paperless it goes to, and never to another one; null = from version 1.0.0
+    public string Verbindung; // id of the Paperless it goes to, and never to another one; null = from before 1.0.0
     public string Verbindungsname; // only for display, in case the connection no longer exists
     public string Stand = Waiting;
     public string Titel;
@@ -84,7 +84,7 @@ public class Outbox
 
     // ---------- Connections ----------
 
-    // The first one is right in the folder as in version 1.0.0. The others are below it: version 1.0.0 does not see them
+    // The first one is right in the folder as before 1.0.0, when there was only one. The others are below it
     // and so cannot send them to the wrong Paperless
     string FolderOf(string connection)
     {

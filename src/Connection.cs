@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 tomctl and contributors
 // The Paperless connections and their file. Whatever differs per Paperless belongs to the class Connection.
-// The address of the first one is still under "paperless" in einstellungen.txt and its token in token.dat, so that version 1.0.0
+// The address of the first one is still under "paperless" in einstellungen.txt and its token in token.dat, so that versions before 1.0.0
 // can start with it. Usable without a window
 using System;
 using System.Collections.Generic;
@@ -13,7 +13,7 @@ using System.Web.Script.Serialization;
 
 public class Connection
 {
-    public const string First = "1"; // also everything from version 1.0.0, which only had one
+    public const string First = "1"; // also everything from before 1.0.0, when there was only one
 
     public readonly string Id; // stays the same forever and is never given out again; name and address may change
     public string Name = "";

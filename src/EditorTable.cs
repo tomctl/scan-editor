@@ -38,7 +38,7 @@ public partial class Editor
     const double SmallestList = 330;
     const double SmallestPreview = 340;
     const double DefaultPreview = 0.01; // so always SmallestPreview, until someone drags it
-    const double OldDefault = 0.4; // until 1.1.0, saved without anyone having chosen it
+    const double OldDefault = 0.4; // before 1.0.0, saved without anyone having chosen it
 
     protected Columns columns = new Columns();
     protected bool previewOn = true;

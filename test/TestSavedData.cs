@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 tomctl and contributors
-// Files saved by 1.0.0 and by the first beta (test/data) stay readable, and what we write keeps their names.
+// Files saved by versions before 1.0.0 (test/data) stay readable, and what we write keeps their names.
 // The files were written by those versions. Never change them to make this test pass
 using System;
 using System.Collections;
@@ -15,7 +15,7 @@ partial class T
     {
         try
         {
-            string old = o + @"\test\data\1.0.0\";
+            string old = o + @"\test\data\before-1.0.0\";
             string beta = o + @"\test\data\beta\";
             Kept<SavedState>(old + "Gesichert.json");
             Kept<OutboxItem>(old + "Sendung.json");
@@ -63,7 +63,7 @@ partial class T
         var js = new JavaScriptSerializer();
         string text = File.ReadAllText(file);
         string lost = Lost(js.DeserializeObject(text), js.DeserializeObject(Again<X>(text)), "");
-        Ok(typeof(X).Name + " of 1.0.0 is read completely", lost == null, lost);
+        Ok(typeof(X).Name + " from before 1.0.0 is read completely", lost == null, lost);
     }
 
     static string Lost(object old, object now, string path)
@@ -143,7 +143,7 @@ partial class T
         w.Continue();
         w.Show();
         Ok(
-            "settings of 1.0.0",
+            "settings from before 1.0.0",
             w.TargetFolder == @"C:\Users\Erika\Scans"
                 && w.Service.Url == "https://paperless.example.com:8081"
                 && w.Choice == "192.0.2.7"
@@ -160,8 +160,8 @@ partial class T
         var view = new[] { "bildgroesse", "weggelassene", "ansicht" };
         var now = File.ReadAllLines(file);
         var lost = before.Except(now).Where(x => !view.Contains(x.Split('=')[0])).ToArray();
-        Ok("1.0.0 finds the view settings", view.All(x => now.Any(y => y.StartsWith(x + "="))));
-        Ok("1.0.0 finds its settings again", lost.Length == 0, string.Join(" | ", lost));
+        Ok("a version before 1.0.0 finds the view settings", view.All(x => now.Any(y => y.StartsWith(x + "="))));
+        Ok("a version before 1.0.0 finds its settings again", lost.Length == 0, string.Join(" | ", lost));
         w.Unsaved = false;
         w.Close();
     }
