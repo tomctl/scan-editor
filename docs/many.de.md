@@ -17,7 +17,7 @@ Für einen großen Bestand und für alle, die Namen und Vorschläge selbst festl
 Für einen großen Bestand geht es so am schnellsten:
 
 1. Mehrere PDFs auf einmal öffnen oder Stapel für Stapel scannen.
-2. Mit ✂ trennen, oder [viele auf einmal](editing.de.md#viele-auf-einmal-trennen) mit Strg+F: nach fester Seitenzahl oder vor bestimmten Wörtern.
+2. Mit ✂ trennen, oder [viele auf einmal](editing.de.md#viele-auf-einmal-trennen) mit Strg+F: nach fester Seitenzahl oder vor bestimmten Wörtern. Mit [Trennblättern](scanning.de.md#trennblätter) im Stapel geht das von selbst.
 3. Mit Strg+E Namen nach Muster setzen, dazu Korrespondent, Typ und Tags.
 4. Mit Strg+L die Titel in der Liste prüfen (ohne Paperless die Namen), Enter springt zum nächsten. Oder gleich Strg+Enter: senden und zum nächsten.
 5. Den Rest senden. Das läuft im Hintergrund, du machst gleich mit dem nächsten Stapel weiter.

@@ -188,6 +188,7 @@ public partial class Editor
         var files = workspace.TakenBack.Peek().Files;
         workspace.Redo();
         SwapFiles(files);
+        SheetsAfterRedo();
         Draw();
         Report(what == null ? Lang.T("Restored.") : Lang.T("Restored: {0}.", what));
     }

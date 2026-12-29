@@ -916,6 +916,16 @@ will be left out => wird weggelassen
 Select => Auswählen
 Keep this page after all => Seite doch übernehmen
 Rotate, straighten or rescan this page => Diese Seite drehen, begradigen oder neu scannen
+# Separator sheet
+SEPARATOR SHEET => TRENNBLATT
+Separator sheet => Trennblatt
+Separator sheet\nwill be left out => Trennblatt\nwird weggelassen
+Put this sheet between two documents before scanning. A new document starts after it, and the sheet itself is left out. => Dieses Blatt vor dem Scannen zwischen zwei Dokumente legen. Danach beginnt ein neues Dokument, das Blatt selbst wird weggelassen.
+Put one between the documents of a stack: the editor splits there by itself and leaves the sheet out. Can be used again and again. => Zwischen die Dokumente eines Stapels legen: Der Editor trennt dort von selbst und lässt das Blatt weg. Lässt sich immer wieder verwenden.
+Open to print => Zum Drucken öffnen
+Split at separator sheets => An Trennblättern getrennt
+Separator sheets are still being looked for, try again in a moment => Trennblätter werden noch gesucht, gleich nochmal versuchen
+The separator sheet cannot be opened: {0} => Das Trennblatt lässt sich nicht öffnen: {0}
 # Paperless, scanner, PDF, sending, log
 This connection does not exist any more. => Diese Verbindung gibt es nicht mehr.
 The Paperless token is not valid. => Der Paperless-Token ist ungültig.

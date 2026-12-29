@@ -43,7 +43,7 @@ public partial class Editor
                     {
                         s.Content = text;
                         DrawSoon();
-                        Compare(s);
+                        PageRead(s);
                     });
                 }
                 catch { }
@@ -112,7 +112,7 @@ public partial class Editor
                     if (!busy)
                         ShowStep();
                     if (text != null)
-                        Compare(s);
+                        PageRead(s);
                 });
             }
         );

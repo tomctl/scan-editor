@@ -6,6 +6,7 @@
 
 - [Does my printer work?](#does-my-printer-work)
 - [Scan the feeder](#scan-the-feeder)
+- [Separator sheets](#separator-sheets)
 - [Back pages](#back-pages)
 - [Open PDFs](#open-pdfs)
 - [Quality](#quality)
@@ -60,6 +61,18 @@ Scanning both sides in one pass has only been tested with a simulated scanner so
 **Scan from glass** gets one page per click. If something is already open, you choose whether to append it or start its own document. Blank pages are kept here.
 
 While the feeder is running, **Split up right away** is next to **Stop**: every sheet becomes its own document, what is already there and every further one. Front and back stay together. You can already enter names meanwhile. **Stop splitting up** ends it, for example for a letter with several pages; with the next scan it is off again.
+
+## Separator sheets
+
+For a stack with many documents: put a separator sheet between them, and the editor splits there by itself.
+
+1. **Settings** → **Scanning** → **Separator sheet** → **Open to print**. Print it a few times, one-sided. The sheets can be used again and again.
+2. Put one between two documents. It does not matter which way round, the printed side faces the same way as the front pages.
+3. Scan as usual, also with back pages or from a PDF.
+
+The split comes as soon as the text of the sheet has been read, sometimes a moment after scanning. The sheet and its back stay visible in pale but do not go into the PDF. **Undo** takes back all these splits at once.
+
+A blank sheet does not work, because blank back pages look the same.
 
 ## Back pages
 

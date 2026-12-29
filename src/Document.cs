@@ -70,6 +70,22 @@ public class Page
     public string Scanned = DateTime.Today.ToString("dd.MM.yyyy"); // or opened
     public string Text;
     public string Content;
+    string separatorFrom;
+    bool separator;
+
+    // Read as a separator sheet, see SeparatorSheet.cs
+    public bool IsSeparator
+    {
+        get
+        {
+            if (separatorFrom != Content)
+            {
+                separator = SeparatorSheet.Is(Content);
+                separatorFrom = Content;
+            }
+            return separator;
+        }
+    }
     public int Stack; // stack: number for backs, otherwise 0
     public int Number;
     public int Dpi = 300;

@@ -134,6 +134,7 @@ public partial class Editor
             Splittable(d, s),
             s.Image,
             s.Omitted,
+            s.IsSeparator,
             size.Value,
             IsScanning,
             s == newest,
@@ -303,7 +304,10 @@ public partial class Editor
             field.Children.Add(
                 new TextBlock
                 {
-                    Text = s.Dark < PageImage.EmptyLimit ? Lang.T("empty\nwill be left out") : Lang.T("will be left out"),
+                    Text =
+                        s.IsSeparator ? Lang.T("Separator sheet\nwill be left out")
+                        : s.Dark < PageImage.EmptyLimit ? Lang.T("empty\nwill be left out")
+                        : Lang.T("will be left out"),
                     TextAlignment = TextAlignment.Center,
                     TextWrapping = TextWrapping.Wrap,
                     HorizontalAlignment = HorizontalAlignment.Center,

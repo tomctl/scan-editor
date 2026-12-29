@@ -321,6 +321,8 @@ public partial class Editor
                 present++;
                 loading = Lang.T("Loading PDF: page {0} of {1}", present, total);
                 sortIn(s, origin);
+                workspace.LeaveOutBack(s);
+                SplitAtSheets();
                 ShowPage(s, present == 1);
                 Prepare(s, straighten, setUpright);
             };
@@ -341,9 +343,11 @@ public partial class Editor
         }
         if (error == null && !stopRequested)
         {
+            SheetsBecomeStep();
             Draw();
             return true;
         }
+        splitBySheet.Clear();
         if (started)
         {
             workspace.Undo();

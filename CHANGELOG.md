@@ -2,6 +2,10 @@
 
 One section `## 1.2.3` per version, `## 1.2.3-beta.1` for a beta. The release uses it as its text.
 
+## 1.4.0
+
+- **Separator sheets**: put a printed sheet between the documents of a stack, and the editor splits there by itself. The sheet and its back do not go into the PDF. Works with one and with both sides, and with opened PDFs. **Settings** → **Scanning** → **Separator sheet** opens it to print
+
 ## 1.3.1
 
 - Correspondents are also found if the text recognition confuses l, I and 1 or O and 0 in their name

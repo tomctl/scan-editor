@@ -14,7 +14,7 @@ public partial class Editor
     // only = null: everything there is
     public async Task Save(ICollection<Doc> only = null)
     {
-        if (!CanFile(only))
+        if (!CanFile(only) || only == null && SheetsMissing())
             return;
         DrawIfDue();
         var what = Docs.Where(d => d.Pages.Any(x => !x.Omitted) && (only == null || only.Contains(d))).ToList();
@@ -158,7 +158,7 @@ public partial class Editor
     // only = null: everything there is
     public async Task Send(ICollection<Doc> only = null)
     {
-        if (!CanFile(only))
+        if (!CanFile(only) || only == null && SheetsMissing())
             return;
         DrawIfDue();
         if (Service.Lists == null)

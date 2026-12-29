@@ -669,6 +669,16 @@ public partial class Editor
             fresh.SetUpright,
             on => fresh.SetUpright = on
         );
+        var sheet = new WrapPanel();
+        AddButton(sheet, Lang.T("Open to print"), null, OpenSeparatorSheet).Margin = new Thickness(0);
+        BoxRow(box, Lang.T("Separator sheet"), sheet);
+        BoxNotice(
+            box,
+            Lang.T(
+                "Put one between the documents of a stack: the editor splits there by itself and leaves the sheet out. Can be used again and again."
+            ),
+            2
+        ).Margin = new Thickness(PresetsLeft, 0, 0, 10);
         // At the very bottom and with a fixed space: whether the scanner can do it may only be known later
         var both = BoxCheck(box, Lang.T("Scan both sides"), fresh.BothSides, on => fresh.BothSides = on);
         both.ToolTip = Lang.T("Front and back in one pass, blank pages do not go into the PDF. Off = front pages only");

@@ -840,6 +840,8 @@ partial class T : Editor
                 await t.DevicesTest(a[0]);
             else if (a[1] == "feeder")
                 await t.FeederTest(a[0]);
+            else if (a[1] == "separator" || a[1] == "separatorfeeder")
+                await t.SeparatorTest(a[0], a[1] == "separatorfeeder");
             else if (a[1] == "append" || a[1] == "drag")
                 await t.AppendTest(a[0], a[1] == "drag");
             else if (a[1] == "post")

@@ -6,6 +6,7 @@
 
 - [Geht mein Drucker?](#geht-mein-drucker)
 - [Einzug scannen](#einzug-scannen)
+- [Trennblätter](#trennblätter)
 - [Rückseiten](#rückseiten)
 - [PDFs öffnen](#pdfs-öffnen)
 - [Qualität](#qualität)
@@ -60,6 +61,18 @@ Das beidseitige Scannen in einem Durchgang ist bisher nur mit einem nachgemachte
 „Vom Glas scannen“ holt eine Seite pro Klick. Ist schon etwas offen, wählst du: hinten anhängen oder eigenes Dokument. Leere Seiten bleiben hier drin.
 
 Solange der Einzug läuft, steht neben „Anhalten“ „Direkt aufteilen“: Jedes Blatt wird ein eigenes Dokument, was schon da ist und jedes weitere. Vorder- und Rückseite bleiben zusammen. Namen kannst du dabei schon vergeben. „Nicht mehr aufteilen“ beendet es, zum Beispiel für einen Brief mit mehreren Seiten; beim nächsten Scan ist es wieder aus.
+
+## Trennblätter
+
+Für einen Stapel mit vielen Dokumenten: Leg ein Trennblatt dazwischen, dann trennt der Editor dort von selbst.
+
+1. „Einstellungen“ → „Scannen“ → „Trennblatt“ → „Zum Drucken öffnen“. Ein paar Mal einseitig drucken. Die Blätter lassen sich immer wieder verwenden.
+2. Je eins zwischen zwei Dokumente legen. Wie herum, ist egal, nur die bedruckte Seite zeigt dorthin, wo auch die Vorderseiten hinzeigen.
+3. Wie gewohnt scannen, auch mit Rückseiten oder aus einem PDF.
+
+Getrennt wird, sobald der Text des Blatts gelesen ist, manchmal erst kurz nach dem Scannen. Das Blatt und seine Rückseite bleiben blass sichtbar, kommen aber nicht ins PDF. „Rückgängig“ nimmt alle diese Trennungen auf einmal zurück.
+
+Ein leeres Blatt geht nicht, weil leere Rückseiten genauso aussehen.
 
 ## Rückseiten
 

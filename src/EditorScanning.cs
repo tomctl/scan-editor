@@ -361,7 +361,7 @@ public partial class Editor
     void WithoutBlankFronts(Page[] backs)
     {
         var last = lastStackNumber.Where(Fronts.Contains).ToArray();
-        var blank = last.Where(x => x.Omitted).ToArray();
+        var blank = last.Where(x => x.Omitted && !x.IsSeparator).ToArray();
         if (blank.Length == 0 || blank.Length != last.Length - backs.Length)
             return;
         if (
@@ -681,6 +681,8 @@ public partial class Editor
                                 count++;
                                 lastValue = s;
                                 string message = sortIn(s);
+                                workspace.LeaveOutBack(s);
+                                SplitAtSheets();
                                 ShowPage(s, count == 1);
                                 Prepare(s, straighten, setUpright);
                                 Report(message);
@@ -707,6 +709,10 @@ public partial class Editor
         }
         else if (kind == ImportKind.Fronts && (faulty || stopRequested))
             interrupted.Add(lastValue);
+        if (kind == ImportKind.Backs)
+            splitBySheet.Clear(); // "Rückgängig" has to take back the back pages first
+        else
+            SheetsBecomeStep();
         Draw();
         if (error != null)
         {
