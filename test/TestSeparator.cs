@@ -93,15 +93,18 @@ partial class T
     static void SheetLogic(string o)
     {
         foreach (string name in new[] { "sep", "sep-en" })
-            foreach (float angle in new[] { 0f, 180f, 1.5f, -2f, 178f })
-                foreach (double scale in new[] { 1, 0.5 })
-                {
-                    string z = o + @"\bad.jpg";
-                    AsScanned(o + "\\" + name + ".jpg", z, angle, scale);
-                    string text = Suggestion.Read(z);
-                    Ok("recognized: " + name + ", " + angle + "°, " + 300 * scale + " dpi", SeparatorSheet.Is(text), text);
-                }
-        Ok("letters are none", !SeparatorSheet.Is(Suggestion.Read(o + @"\b1.jpg")) && !SeparatorSheet.Is(null) && !SeparatorSheet.Is(""));
+        foreach (float angle in new[] { 0f, 180f, 1.5f, -2f, 178f })
+        foreach (double scale in new[] { 1, 0.5 })
+        {
+            string z = o + @"\bad.jpg";
+            AsScanned(o + "\\" + name + ".jpg", z, angle, scale);
+            string text = Suggestion.Read(z);
+            Ok("recognized: " + name + ", " + angle + "°, " + 300 * scale + " dpi", SeparatorSheet.Is(text), text);
+        }
+        Ok(
+            "letters are none",
+            !SeparatorSheet.Is(Suggestion.Read(o + @"\b1.jpg")) && !SeparatorSheet.Is(null) && !SeparatorSheet.Is("")
+        );
         Ok("mentioning it is not enough", !SeparatorSheet.Is("Trennblatt A4, 100 Stück"));
         Ok(
             "nor a longer text about it",
@@ -181,7 +184,11 @@ partial class T
         Put(o, "b1", "b2", sep, "b4");
         await ScanBacks();
         await AllRead();
-        Ok("not turned over: printed fronts stay", Docs.SelectMany(d => d.Visible).Count(x => x.Text.EndsWith("vorne")) == 3, Sequence());
+        Ok(
+            "not turned over: printed fronts stay",
+            Docs.SelectMany(d => d.Visible).Count(x => x.Text.EndsWith("vorne")) == 3,
+            Sequence()
+        );
         Answer.Clear();
 
         // Two in a row, and every sheet its own document
@@ -190,7 +197,11 @@ partial class T
         Put(o, "b1", sep, sep + "-en", "b3");
         await ScanFeeder();
         await AllRead();
-        Ok("two sheets in a row: no empty document", Sequence() == "1v,-2v,-3v | 4v" || Sequence() == "1v,-2v | -3v,4v", Sequence());
+        Ok(
+            "two sheets in a row: no empty document",
+            Sequence() == "1v,-2v,-3v | 4v" || Sequence() == "1v,-2v | -3v,4v",
+            Sequence()
+        );
         Newer("s");
         at.Pause = 200;
         Put(o, sep, "b1", sep, "b3", "b4");
@@ -228,18 +239,17 @@ partial class T
         Put(o, "b1", "b2", sep, "r1", "b3", "r1", sep, "r3", "b4", "r1", "r1", sep, "b1", "r1");
         await ScanFeeder();
         await AllRead();
-        Ok(
-            "both sides in one pass",
-            Sequence() == "1v,1h,-2v,-2h | 3v,-3h,-4v,-4h | 5v,-5h,-6v,-6h | 7v,-7h",
-            Sequence()
-        );
+        Ok("both sides in one pass", Sequence() == "1v,1h,-2v,-2h | 3v,-3h,-4v,-4h | 5v,-5h,-6v,-6h | 7v,-7h", Sequence());
         at.Pause = 30;
     }
 
     async Task SheetsInPdf(string o)
     {
         string pdf = o + @"\stack.pdf";
-        Pdf.Write(new[] { "b1", sep, "r1", "b3", "b2", sep, "b4" }.Select(x => Tuple.Create(o + "\\" + x + ".jpg", 300)).ToList(), pdf);
+        Pdf.Write(
+            new[] { "b1", sep, "r1", "b3", "b2", sep, "b4" }.Select(x => Tuple.Create(o + "\\" + x + ".jpg", 300)).ToList(),
+            pdf
+        );
         Newer("s");
         await Open(pdf, ImportKind.Finished);
         await AllRead();
@@ -276,14 +286,22 @@ partial class T
         {
             int before = Docs.Count;
             await Save();
-            Ok("saving waits until every page is read", Docs.Count >= before && status.Text.StartsWith("Trennblätter"), status.Text);
+            Ok(
+                "saving waits until every page is read",
+                Docs.Count >= before && status.Text.StartsWith("Trennblätter"),
+                status.Text
+            );
         }
         await AllRead();
         foreach (var f in Directory.GetFiles(TargetFolder, "*.pdf"))
             File.Delete(f);
         await Save();
         var files = Directory.GetFiles(TargetFolder, "*.pdf");
-        Ok("saved: one PDF per document, without sheets", files.Length == 2 && files.Sum(x => PageCount(x)) == 5, files.Length + " " + Last);
+        Ok(
+            "saved: one PDF per document, without sheets",
+            files.Length == 2 && files.Sum(x => PageCount(x)) == 5,
+            files.Length + " " + Last
+        );
 
         opened = null;
         var w = OpenSettings(SectionScanning);

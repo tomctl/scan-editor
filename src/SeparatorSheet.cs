@@ -18,7 +18,8 @@ public static class SeparatorSheet
         if (string.IsNullOrEmpty(text) || text.Length > MostCharacters)
             return false;
         string t = Letters(text);
-        return t.Contains(Letters("Scan-Editor")) && (t.Contains(Letters("Separator sheet")) || t.Contains(Letters("Trennblatt")));
+        return t.Contains(Letters("Scan-Editor"))
+            && (t.Contains(Letters("Separator sheet")) || t.Contains(Letters("Trennblatt")));
     }
 
     // Without spaces and what text recognition easily confuses
