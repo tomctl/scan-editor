@@ -207,7 +207,7 @@ public static class Reset
         });
     }
 
-    // Virus scanners or a last step of the outbox sometimes hold on to files for a moment
+    // Virus scanners, a last step of the outbox or a page still being read can hold on to files, on a busy PC for some seconds
     static void RetryIo(Action run)
     {
         for (int i = 0; ; i++)
@@ -218,13 +218,13 @@ public static class Reset
             }
             catch (IOException)
             {
-                if (i == 30)
+                if (i == 100)
                     throw;
                 Thread.Sleep(100);
             }
             catch (UnauthorizedAccessException)
             {
-                if (i == 30)
+                if (i == 100)
                     throw;
                 Thread.Sleep(100);
             }

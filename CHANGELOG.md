@@ -11,6 +11,7 @@ One section `## 1.2.3` per version, `## 1.2.3-beta.1` for a beta. The release us
 - **Select pages** by words: the beginning of a word is enough, pages are found while you type. Or choose **Whole word**, **Anywhere** or **Regex** beside it
 - PDF properties: the fields are empty when you switch them on, nothing is filled in by itself any more. If they were already on, everything stays as it was
 - PDF properties: **Program** can be changed or left empty, too
+- Reset: waits longer if a page is still being read, instead of stopping with an error
 
 ## 1.3.1
 
