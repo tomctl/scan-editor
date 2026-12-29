@@ -41,6 +41,7 @@ The source code is in `src/`:
 | `PageRule.cs` | Finds pages by number or by words |
 | `Presets.cs` | What suggestions are made with: patterns, fixed values, rules |
 | `Pdf.cs`, `PdfReader.cs`, `PdfProperties.cs` | Create PDFs; open existing ones; title, author and more inside saved ones |
+| `PageText.cs`, `PdfText.cs` | Words of a page and their places; the invisible text and its font in saved PDFs |
 | `Rotation.cs`, `PageImage.cs` | Straighten pages and set them upright; load images, detect blank pages |
 | `StateStore.cs` | Continuous backup of the current state |
 | `AppVersion.cs`, `Version.cs`, `BetaBackup.cs` | Compare version numbers; own number; backup before a beta |

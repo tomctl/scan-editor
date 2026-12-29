@@ -79,7 +79,7 @@ Umdrehen vergessen? Der Editor merkt es meist am Text, wenn nochmal die Vorderse
 
 „PDF öffnen“ anklicken oder PDFs ins Fenster ziehen. Jedes wird ein eigenes Dokument, leere Seiten kommen nicht ins neue PDF.
 
-Vorhandene PDFs werden dabei zu Bildern (300 dpi). Markierbarer Text geht verloren, Paperless liest ihn beim Einlesen neu.
+Vorhandene PDFs werden dabei zu Bildern (300 dpi). Markierbarer Text geht verloren, er wird für gespeicherte PDFs und von Paperless neu gelesen.
 
 **Gehört ein PDF zu einem anderen Dokument?**
 

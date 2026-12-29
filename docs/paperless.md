@@ -46,6 +46,8 @@ Without Paperless, or if **Save** is the big button, these save instead of sendi
 
 **Folder for PDFs:** The small arrow next to **Save** shows the last folders and **Another folder …**. The chosen one stays. If it is missing, for example a USB stick, the editor asks for another one and nothing is lost.
 
+**Searchable text:** in saved PDFs you can search, select and copy the text. It lies invisibly over the pages, exactly as the text recognition of Windows read it, so it can contain mistakes. PDFs for Paperless and the copy when sending stay without it, because Paperless reads the text itself and recognizes duplicates by equal files.
+
 **Title, date and more in the PDF itself:** **Settings** → **Save** → **PDF properties**. Other programs then show them, for example under "Properties".
 
 - Off at the start, then a PDF only says that it was made with Scan-Editor. The preview always shows what is in the file.

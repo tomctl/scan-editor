@@ -86,7 +86,11 @@ partial class T
             string pdf = await save();
             string plain = Latin(pdf);
             string expected = o + @"\plain.pdf";
-            Pdf.Write(Docs[0].Visible.Select(x => Tuple.Create(x.Jpg, x.Dpi)).ToList(), expected);
+            Pdf.Write(
+                Docs[0].Visible.Select(x => Tuple.Create(x.Jpg, x.Dpi)).ToList(),
+                expected,
+                Docs[0].Visible.Select(x => PageText.Of(x.Jpg)).ToArray()
+            );
             Ok("off: the file as always", plain == Latin(expected) && PropertiesIn(pdf) == null);
 
             Properties.On = true;

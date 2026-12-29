@@ -850,6 +850,8 @@ partial class T : Editor
                 await t.CounterTest(a[0]);
             else if (a[1] == "properties")
                 await t.PropertiesTest(a[0]);
+            else if (a[1] == "searchable")
+                await t.SearchableTest(a[0]);
             else if (a[1] == "folder")
                 await t.FolderTest(a[0]);
             else if (a[1] == "name")
