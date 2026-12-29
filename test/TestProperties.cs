@@ -218,7 +218,7 @@ partial class T
         // Switched on with an older version, where unchanged fields are not in the file
         var old = PdfProperties.Read(new Dictionary<string, string> { { "pdfeigenschaften", "1" }, { "pdfautor", "" } });
         Ok(
-            "already on before 1.4.0: stays as it was",
+            "already on before 1.3.2: stays as it was",
             old.Title == "{Titel}"
                 && old.Author == ""
                 && old.Subject == "{Typ}"
