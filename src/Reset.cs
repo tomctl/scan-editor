@@ -53,6 +53,7 @@ public static class Reset
         "gerade",
         "richten",
         "beideseiten",
+        "trennzeichen",
         "scannerkann",
         "scannerzuletzt",
         "glasbekannt",

@@ -102,6 +102,7 @@ public partial class Editor
         Straight = Value("gerade", "1") == "1";
         SetUpright = Value("richten", "1") == "1";
         BothSides = Value("beideseiten", "1") == "1";
+        SeparatorSheet.Own = SeparatorSheet.Lines(Value("trennzeichen", ""));
         // What the scanner could do last time: this way the right buttons are there at once. Only valid for the same printer
         string capabilities = Value("scannerkann", "");
         int separator = capabilities.IndexOf('|');
@@ -147,6 +148,7 @@ public partial class Editor
         public bool Straight;
         public bool SetUpright;
         public bool BothSides;
+        public string[] SeparatorMarks;
         public bool SavingIsMain;
         public int Dpi;
         public int Color;
@@ -170,6 +172,7 @@ public partial class Editor
             Straight = Straight,
             SetUpright = SetUpright,
             BothSides = BothSides,
+            SeparatorMarks = SeparatorSheet.Own,
             SavingIsMain = SavingIsMain,
             Dpi = DpiIndex,
             Color = ColorIndex,
@@ -203,6 +206,8 @@ public partial class Editor
         fresh["gerade"] = a.Straight ? "1" : "0";
         fresh["richten"] = a.SetUpright ? "1" : "0";
         fresh["beideseiten"] = a.BothSides ? "1" : "0";
+        if (a.SeparatorMarks.Length > 0 || fresh.ContainsKey("trennzeichen"))
+            fresh["trennzeichen"] = string.Join("\t", a.SeparatorMarks);
         fresh["scannerkann"] = can == null || a.Printer != Choice ? "" : can + "|" + a.Printer;
         if (scannerLast != "")
             fresh["scannerzuletzt"] = scannerLast;
@@ -229,6 +234,7 @@ public partial class Editor
     static readonly string[][] SideSettingGroups =
     {
         new[] { "ordner" },
+        new[] { "trennzeichen" },
         new[] { "vorschlagname", "vorschlagtitel", "vorschlagzeitraum", "vorschlagdatum" },
     };
     Dictionary<string, string> sideSettings; // what they were in this window when it last read or wrote
@@ -236,6 +242,8 @@ public partial class Editor
     Dictionary<string, string> SideSettings()
     {
         var d = new Dictionary<string, string> { { "ordner", TargetFolder } };
+        if (SeparatorSheet.Own.Length > 0 || config.ContainsKey("trennzeichen"))
+            d["trennzeichen"] = string.Join("\t", SeparatorSheet.Own);
         WritePresetConfig(d);
         return d;
     }
@@ -391,6 +399,7 @@ public partial class Editor
         Straight = fresh.Straight;
         SetUpright = fresh.SetUpright;
         BothSides = fresh.BothSides;
+        SeparatorSheet.Own = fresh.SeparatorMarks;
         DpiIndex = fresh.Dpi;
         ColorIndex = fresh.Color;
         reports = fresh.Reports;

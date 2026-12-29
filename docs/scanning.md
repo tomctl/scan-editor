@@ -74,6 +74,13 @@ The split comes as soon as the text of the sheet has been read, sometimes a mome
 
 A blank sheet does not work, because blank back pages look the same.
 
+**Do you already have separator sheets?** Scan one, click **↻** on the page and choose **Use as separator sheet**. The editor suggests what to recognize it by, and splits the document at every such sheet right away. The next stacks split by themselves.
+
+- It is recognized by a **barcode** (Code 128, Code 39), a **QR code** or its **text**. Codes must match exactly. Text only counts on pages with little text, at least 4 characters.
+- Choose something that is on no letter: pages that are recognized as separator sheets do not go into the PDF.
+- **Settings** → **Scanning** → **Own separators** lists them, one per line. You can also type them in there, for example `PATCHT`. **Open to print** then has a page for each of them, with its text.
+- Pictures and logos alone are not recognized.
+
 ## Back pages
 
 Turn the stack over as a whole, do not re-sort it, and click **Scan back pages**.

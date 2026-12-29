@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 
 public partial class Editor
 {
@@ -84,8 +85,109 @@ public partial class Editor
         return true;
     }
 
+    // The sheet the user already has: from now on it separates, here in its document at once
+    public async Task UseAsSeparator(Page sheet)
+    {
+        if (IsScanning || busy)
+            return;
+        var pages = workspace.DocOf(sheet).Pages.ToArray();
+        var codes = new string[pages.Length];
+        string text = sheet.Content;
+        // Also those of the others: the same sheet may be in there several times
+        bool done = await Work(
+            Lang.T("Looking for text and codes …"),
+            () =>
+            {
+                images.Wait();
+                Parallel.For(
+                    0,
+                    pages.Length,
+                    new ParallelOptions { MaxDegreeOfParallelism = 3 },
+                    i =>
+                    {
+                        try
+                        {
+                            codes[i] = string.Join("\n", Barcode.Read(pages[i].Jpg));
+                        }
+                        catch (Exception) { } // then it has none
+                    }
+                );
+                text = text ?? Suggestion.Read(sheet.Jpg);
+            }
+        );
+        if (!done || workspace.DocOf(sheet) == null)
+            return;
+        string found = codes[Array.IndexOf(pages, sheet)];
+        if (!SeparatorSheet.Is(text, found) && !NewSeparator(text, found))
+            return;
+        for (int i = 0; i < pages.Length; i++)
+            pages[i].Codes = string.IsNullOrEmpty(codes[i]) ? null : codes[i];
+        sheet.Content = text;
+        Remember(Lang.T("Split at separator sheets"));
+        sheetStep = null; // undo brings the sheets back, too
+        var sheets = pages.Where(x => x.IsSeparator && workspace.DocOf(x) != null).ToArray();
+        foreach (var s in sheets)
+        {
+            sheetsSeen.Remove(s);
+            LeaveOutSheet(s);
+        }
+        sheetStep = workspace.Elapsed.Peek();
+        int before = Docs.Count;
+        SplitAtSheets();
+        Unsaved = true;
+        Draw();
+        Report(
+            Lang.N("{0} separator sheet left out", "{0} separator sheets left out", sheets.Length)
+                + ", "
+                + Lang.N("split {0} time", "split {0} times", Docs.Count - before)
+        );
+    }
+
+    // Asks what to recognize it by. false = nothing was changed
+    bool NewSeparator(string text, string codes)
+    {
+        string own = SeparatorSheet.Suggest(text, codes);
+        if (own == null)
+        {
+            Notice(
+                Lang.T(
+                    "This page cannot be a separator sheet\n\nIt needs a barcode, a QR code or a few words, and without a code only little text. Otherwise letters would be taken for one, too."
+                )
+            );
+            return false;
+        }
+        for (; ; )
+        {
+            own = Prompt(
+                Lang.T("Recognize separator sheets by this?"),
+                Lang.T(
+                    "Every page with this text or code separates from now on and is left out. So choose something that is on no letter. You can change it under “Settings” → “Scanning”."
+                ),
+                own
+            );
+            if (own == null)
+                return false;
+            own = own.Trim();
+            if (SeparatorSheet.Fits(own, text, codes))
+                break;
+            Notice(
+                Lang.T(
+                    "This was not found on the page\n\nPlease enter at least 4 characters exactly as they are on it, or the whole content of the code."
+                )
+            );
+        }
+        SeparatorSheet.Own = SeparatorSheet.Own.Concat(new[] { own }).Distinct().ToArray();
+        try
+        {
+            WriteConfig(Current());
+        }
+        catch (IOException) { } // again when closing
+        catch (UnauthorizedAccessException) { }
+        return true;
+    }
+
     // In the PDF program it can be printed as often as needed, or saved
-    void OpenSeparatorSheet()
+    void OpenSeparatorSheet(string[] own)
     {
         try
         {
@@ -93,7 +195,7 @@ public partial class Editor
             string file = Path.Combine(Folder, FileNames.FileName(Lang.T("Separator sheet"), "Separator") + ".pdf");
             try
             {
-                SeparatorSheet.Write(file);
+                SeparatorSheet.Write(file, own);
             }
             catch (IOException)
             {

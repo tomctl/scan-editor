@@ -925,6 +925,18 @@ Put one between the documents of a stack: the editor splits there by itself and 
 Open to print => Zum Drucken öffnen
 Split at separator sheets => An Trennblättern getrennt
 Separator sheets are still being looked for, try again in a moment => Trennblätter werden noch gesucht, gleich nochmal versuchen
+Own separators => Kennzeichen
+For separator sheets you already have: what is on them, one per line. Text (at least 4 characters) or the content of a barcode or QR code. Easier: scan one, then “↻” on the page → “Use as separator sheet”. => Für Trennblätter, die du schon hast: was darauf steht, eins je Zeile. Text (mindestens 4 Zeichen) oder der Inhalt eines Strichcodes oder QR-Codes. Einfacher: eins scannen, dann „↻“ an der Seite → „Als Trennblatt verwenden“.
+Use as separator sheet => Als Trennblatt verwenden
+Looking for text and codes … => Text und Codes werden gesucht …
+{0} separator sheet left out => {0} Trennblatt weggelassen
+{0} separator sheets left out => {0} Trennblätter weggelassen
+split {0} time => {0}-mal getrennt
+split {0} times => {0}-mal getrennt
+This page cannot be a separator sheet\n\nIt needs a barcode, a QR code or a few words, and without a code only little text. Otherwise letters would be taken for one, too. => Diese Seite geht nicht als Trennblatt\n\nEs braucht einen Strichcode, einen QR-Code oder ein paar Wörter, und ohne Code nur wenig Text. Sonst würden auch Briefe dafür gehalten.
+Recognize separator sheets by this? => Trennblätter daran erkennen?
+Every page with this text or code separates from now on and is left out. So choose something that is on no letter. You can change it under “Settings” → “Scanning”. => Jede Seite mit diesem Text oder Code trennt ab jetzt und wird weggelassen. Nimm also etwas, das auf keinem Brief steht. Ändern kannst du es unter „Einstellungen“ → „Scannen“.
+This was not found on the page\n\nPlease enter at least 4 characters exactly as they are on it, or the whole content of the code. => Das wurde auf der Seite nicht gefunden\n\nBitte mindestens 4 Zeichen genau so eingeben, wie sie dort stehen, oder den ganzen Inhalt des Codes.
 The separator sheet cannot be opened: {0} => Das Trennblatt lässt sich nicht öffnen: {0}
 # Paperless, scanner, PDF, sending, log
 This connection does not exist any more. => Diese Verbindung gibt es nicht mehr.

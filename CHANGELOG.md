@@ -2,12 +2,16 @@
 
 One section `## 1.2.3` per version, `## 1.2.3-beta.1` for a beta. The release uses it as its text.
 
-## 1.3.2
+## 1.4.0
 
 - **Separator sheets**: put a printed sheet between the documents of a stack, and the editor splits there by itself. The sheet and its back do not go into the PDF. Works with one and with both sides, and with opened PDFs. **Settings** → **Scanning** → **Separator sheet** opens it to print
+- **Separator sheets of your own**: scan one you already have, then **↻** on the page → **Use as separator sheet**. Recognized by its text, a barcode (Code 128, Code 39) or a QR code, for example “PATCHT”. All of them are listed in the settings
+- **Searchable text in saved PDFs**: words can be found, selected and copied in PDF programs. PDFs sent to Paperless stay as they are, it reads the text itself
+
+## 1.3.2
+
 - PDF properties: the fields are empty when you switch them on, nothing is filled in by itself any more. If they were already on, everything stays as it was
 - PDF properties: **Program** can be changed or left empty, too
-- **Searchable text in saved PDFs**: words can be found, selected and copied in PDF programs. PDFs sent to Paperless stay as they are, it reads the text itself
 
 ## 1.3.1
 

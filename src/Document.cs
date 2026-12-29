@@ -70,7 +70,10 @@ public class Page
     public string Scanned = DateTime.Today.ToString("dd.MM.yyyy"); // or opened
     public string Text;
     public string Content;
+    public string Codes; // what barcodes contain, one per line. Only read if the user has separator sheets of their own
     string separatorFrom;
+    string separatorCodes;
+    string[] separatorOwn;
     bool separator;
 
     // Read as a separator sheet, see SeparatorSheet.cs
@@ -78,10 +81,12 @@ public class Page
     {
         get
         {
-            if (separatorFrom != Content)
+            if (separatorFrom != Content || separatorCodes != Codes || separatorOwn != SeparatorSheet.Own)
             {
-                separator = SeparatorSheet.Is(Content);
+                separator = SeparatorSheet.Is(Content, Codes);
                 separatorFrom = Content;
+                separatorCodes = Codes;
+                separatorOwn = SeparatorSheet.Own;
             }
             return separator;
         }
