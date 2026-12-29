@@ -51,9 +51,15 @@ public static class Pdf
                 {
                     source.CopyTo(f);
                     long info = f.Position;
+                    string program;
+                    if (!properties.TryGetValue("Producer", out program)) // from the outbox of an older version
+                        program = PdfProperties.OwnProgram;
                     string text =
-                        "3 0 obj\n<</Producer(Scan-Editor)"
-                        + string.Concat(properties.Select(x => "/" + x.Key + PropertyValue(x.Key, x.Value)))
+                        "3 0 obj\n<<"
+                        + (program == "" ? "" : "/Producer" + PropertyValue("Producer", program))
+                        + string.Concat(
+                            properties.Where(x => x.Key != "Producer").Select(x => "/" + x.Key + PropertyValue(x.Key, x.Value))
+                        )
                         + ">>\nendobj\n";
                     text +=
                         "xref\n3 1\n"

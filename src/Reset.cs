@@ -45,6 +45,7 @@ public static class Reset
         "pdfthema",
         "pdfstichwoerter",
         "pdfdatum",
+        "pdfprogramm",
         "haupt",
         "drucker",
         "dpi",

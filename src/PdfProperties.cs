@@ -18,27 +18,34 @@ public class PdfProperties
         .Concat(Presets.ForName.Except(new[] { "Korrespondent", "Typ" }).Where(x => !BulkEdit.HasCounter("{" + x + "}")))
         .ToArray();
 
+    public const string OwnProgram = "Scan-Editor"; // is in every PDF unless something else is wanted
+
+    // Everything empty at the start: whoever gets the file could read it, so only what the user puts there
     public bool On;
-    public string Title = "{Titel}";
-    public string Author = "{Korrespondent}";
-    public string Subject = "{Typ}";
-    public string Keywords = ""; // tags are private notes, whoever gets the file could read them
-    public string Date = DateText;
+    public string Title = "";
+    public string Author = "";
+    public string Subject = "";
+    public string Keywords = "";
+    public string Date = DateEmpty;
+    public string Program = OwnProgram;
 
     public PdfProperties Copy()
     {
         return (PdfProperties)MemberwiseClone();
     }
 
-    static readonly string[] Keys = { "pdftitel", "pdfautor", "pdfthema", "pdfstichwoerter", "pdfdatum" };
+    static readonly string[] Keys = { "pdftitel", "pdfautor", "pdfthema", "pdfstichwoerter", "pdfdatum", "pdfprogramm" };
 
-    // Missing = as at the start, empty = the user wants this field empty
+    // Up to 1.3.1 these were filled in at the start and are missing in the file if they were left like that
+    static readonly string[] Before = { "{Titel}", "{Korrespondent}", "{Typ}", "", DateText, OwnProgram };
+
+    // Missing = as at the start, empty = the user wants this field empty. Once it is on, all of them are in the file
     public static PdfProperties Read(IDictionary<string, string> config)
     {
         var p = new PdfProperties();
         string value;
         p.On = config.TryGetValue("pdfeigenschaften", out value) && value == "1";
-        var all = p.Values();
+        var all = p.On ? (string[])Before.Clone() : p.Values();
         for (int i = 0; i < Keys.Length; i++)
             if (config.TryGetValue(Keys[i], out value))
                 all[i] = value;
@@ -46,7 +53,8 @@ public class PdfProperties
         p.Author = all[1];
         p.Subject = all[2];
         p.Keywords = all[3];
-        p.Date = new[] { DateText, DateScan, DateEmpty }.Contains(all[4]) ? all[4] : DateText;
+        p.Date = new[] { DateText, DateScan, DateEmpty }.Contains(all[4]) ? all[4] : DateEmpty;
+        p.Program = all[5];
         return p;
     }
 
@@ -60,14 +68,14 @@ public class PdfProperties
         for (int i = 0; i < Keys.Length; i++)
         {
             config.Remove(Keys[i]);
-            if (now[i].Trim() != atStart[i])
+            if (On || now[i].Trim() != atStart[i])
                 config[Keys[i]] = now[i].Trim();
         }
     }
 
     string[] Values()
     {
-        return new[] { Title, Author, Subject, Keywords, Date };
+        return new[] { Title, Author, Subject, Keywords, Date, Program };
     }
 
     // What is wrong, otherwise null
@@ -75,7 +83,7 @@ public class PdfProperties
     {
         if (!On)
             return null;
-        foreach (string pattern in new[] { Title, Author, Subject, Keywords })
+        foreach (string pattern in new[] { Title, Author, Subject, Keywords, Program })
         {
             foreach (Match m in Regex.Matches(pattern, @"\{([^{}]*)\}"))
                 if (!Placeholders.Contains(m.Groups[1].Value, StringComparer.OrdinalIgnoreCase))
@@ -90,7 +98,7 @@ public class PdfProperties
         return null;
     }
 
-    // Name in the PDF -> value, without empty ones. null = write nothing. otherwise = name of the file if the document has none
+    // Name in the PDF -> value, without empty ones, only "Producer" is always there. null = write nothing. otherwise = name of the file if the document has none
     public Dictionary<string, string> For(Doc d, string otherwise, bool withoutPaperless)
     {
         if (!On)
@@ -113,6 +121,7 @@ public class PdfProperties
         string iso = FileNames.DateIso(date) ?? "";
         if (iso != "")
             p["CreationDate"] = iso;
+        p["Producer"] = BulkEdit.Insert(Program, x => Value(x, d, otherwise, withoutPaperless), 1000); // empty = leave it out
         return p;
     }
 

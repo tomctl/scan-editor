@@ -32,7 +32,7 @@ In `%LOCALAPPDATA%\Scan-Editor`:
 - After an unexpected error a report with versions, kind of error and places in the program, until you report or discard it. Can be switched off.
 - With betas a backup of settings, tokens (encrypted) and the outbox list, with updates the new version.
 
-Saved PDFs are in the folder you choose. Title, correspondent and type are only written into their properties if you switch that on, tags only if you add them there. Whoever gets the file can read them.
+Saved PDFs are in the folder you choose. Title, correspondent, type and tags are only written into their properties if you switch that on and add them there. Whoever gets the file can read them.
 
 ## Delete everything
 

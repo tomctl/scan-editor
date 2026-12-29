@@ -49,9 +49,10 @@ Ist „Speichern“ der große Knopf oder kein Paperless eingerichtet, wird hier
 **Titel, Datum und mehr in der PDF-Datei selbst:** „Einstellungen“ → „Speichern“ → „PDF-Eigenschaften“. Andere Programme zeigen sie dann, zum Beispiel unter „Eigenschaften“.
 
 - Am Anfang ist das aus, dann steht im PDF nur, dass es mit Scan-Editor gemacht wurde. Die Vorschau zeigt immer, was in der Datei steht.
-- Titel, Verfasser und Thema werden mit Titel, Korrespondent und Typ gefüllt. Mit Platzhaltern änderst du das. Ein leeres Feld wird weggelassen.
-- Als Erstelldatum kommt das Datum des Dokuments hinein, der Tag des Scans oder nichts.
-- **Wer die Datei bekommt, kann die Eigenschaften lesen.** Deshalb sind Tags am Anfang nicht dabei, mit einem Klick auf „Tags“ kommen sie in die Stichwörter.
+- Nach dem Einschalten sind die Felder noch leer. Trag ein, was du möchtest, eigenen Text oder Platzhalter, zum Beispiel `{Titel}` als Titel und `{Korrespondent}` als Verfasser. Ein leeres Feld wird weggelassen.
+- Das Erstelldatum bleibt leer, ist das Datum des Dokuments oder der Tag des Scans.
+- Bei „Programm“ steht Scan-Editor. Das lässt sich ändern oder leeren.
+- **Wer die Datei bekommt, kann die Eigenschaften lesen.**
 - Das gilt für gespeicherte PDFs und für die Kopie beim Senden. Das PDF für Paperless bleibt ohne, denn Paperless hat eigene Felder und erkennt Doppelte an gleichen Dateien.
 
 ## Postausgang
