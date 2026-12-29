@@ -91,7 +91,11 @@ partial class T
 
             Properties.On = true;
             pdf = await save();
-            Ok("switched on: nothing is filled in by itself", Shown(PropertiesIn(pdf)) == "Producer=Scan-Editor", Shown(PropertiesIn(pdf)));
+            Ok(
+                "switched on: nothing is filled in by itself",
+                Shown(PropertiesIn(pdf)) == "Producer=Scan-Editor",
+                Shown(PropertiesIn(pdf))
+            );
             Properties = Filled();
             Properties.Keywords = "{Tags}";
             pdf = await save();
@@ -172,10 +176,7 @@ partial class T
                     && p["CreationDate"] == "2024-12-16",
                 Shown(p)
             );
-            Ok(
-                "no name: the name of the file",
-                Filled().For(new Doc(), "Scan 1", true)["Title"] == "Scan 1"
-            );
+            Ok("no name: the name of the file", Filled().For(new Doc(), "Scan 1", true)["Title"] == "Scan 1");
 
             // A copy when sending: the PDF for Paperless must stay the same, or duplicates are not recognized
             string waiting = o + @"\waiting.pdf";
@@ -183,7 +184,8 @@ partial class T
             string name = Pdf.PutDown(waiting, z, "Kopie", new Dictionary<string, string> { { "Title", "ä" } });
             Ok(
                 "copy with properties, the original without",
-                Latin(waiting) == plain && PropertiesIn(Path.Combine(z, name))["Title"] == "ä"
+                Latin(waiting) == plain
+                    && PropertiesIn(Path.Combine(z, name))["Title"] == "ä"
                     && PropertiesIn(Path.Combine(z, name))["Producer"] == "Scan-Editor"
             );
             File.WriteAllText(waiting, "half");
@@ -303,7 +305,12 @@ partial class T
         var again = WithFile(ConfigFile).Properties;
         Ok(
             "applied and saved",
-            insert != null && !f.IsVisible && Properties.On && again.On && again.Author == "Erika" && again.Program == "Mein Archiv",
+            insert != null
+                && !f.IsVisible
+                && Properties.On
+                && again.On
+                && again.Author == "Erika"
+                && again.Program == "Mein Archiv",
             again.Author
         );
     }
