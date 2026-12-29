@@ -5,6 +5,7 @@ One section `## 1.2.3` per version, `## 1.2.3-beta.1` for a beta. The release us
 ## 1.4.0
 
 - **Separator sheets**: put a printed sheet between the documents of a stack, and the editor splits there by itself. The sheet and its back do not go into the PDF. Works with one and with both sides, and with opened PDFs. **Settings** → **Scanning** → **Separator sheet** opens it to print
+- **Separator sheets of your own**: scan one you already have, then **↻** on the page → **Use as separator sheet**. Recognized by its text, a barcode (Code 128, Code 39) or a QR code, for example “PATCHT”. All of them are listed in the settings
 
 ## 1.3.1
 

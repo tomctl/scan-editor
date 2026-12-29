@@ -2,6 +2,7 @@
 // Copyright (c) 2026 tomctl and contributors
 // The separator sheet: a page to print and put between the documents of a stack. Makes it as a PDF and recognizes it by its text
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -13,26 +14,97 @@ public static class SeparatorSheet
     const string Mark = "Scan-Editor  ·  Separator sheet";
     const int MostCharacters = 700; // the sheet has far fewer, also with what is misread from the half that is upside down
 
-    public static bool Is(string text)
+    // What is on sheets of the user's own, from the settings. The one above always counts. Never changed, only replaced
+    public static string[] Own = new string[0];
+
+    // codes = what barcodes and QR codes on the page contain, one per line, null = none
+    public static bool Is(string text, string codes = null)
     {
-        if (string.IsNullOrEmpty(text) || text.Length > MostCharacters)
+        if (Own.Any(x => Fits(x, text, codes)))
+            return true;
+        if (!LittleText(text))
             return false;
         string t = Letters(text);
         return t.Contains(Letters("Scan-Editor"))
             && (t.Contains(Letters("Separator sheet")) || t.Contains(Letters("Trennblatt")));
     }
 
+    public static bool LittleText(string text)
+    {
+        return !string.IsNullOrEmpty(text) && text.Length <= MostCharacters;
+    }
+
+    // A code must be exactly the same, then it does not matter what else is on the page. Text only counts as whole words, and only
+    // on pages with little text
+    public static bool Fits(string own, string text, string codes)
+    {
+        if (own.Trim() == "")
+            return false;
+        if (codes != null && codes.Split('\n').Any(x => x.Trim() == own.Trim()))
+            return true;
+        string letters = string.Concat(Similar(own).Where(char.IsLetterOrDigit));
+        return letters.Length >= 4
+            && LittleText(text)
+            && Regex.IsMatch(
+                Similar(text),
+                @"(?<![\p{L}\p{N}])" + string.Join(@"[^\p{L}\p{N}]*", letters.ToCharArray()) + @"(?![\p{L}\p{N}])"
+            );
+    }
+
+    // What the user will most likely want to recognize this sheet by. null = nothing on it is suitable
+    public static string Suggest(string text, string codes)
+    {
+        if (!string.IsNullOrEmpty(codes))
+            return codes.Split('\n')[0].Trim();
+        if (!LittleText(text))
+            return null;
+        var lines = text.Split('\n').Select(x => x.Trim()).Where(x => x.Count(char.IsLetterOrDigit) >= 4).ToArray();
+        return lines.FirstOrDefault(x => Regex.IsMatch(x, "trenn|separat|patch|neues|new ", RegexOptions.IgnoreCase))
+            ?? lines.FirstOrDefault();
+    }
+
+    // One per line, as in the settings
+    public static string[] Lines(string text)
+    {
+        return text.Split('\n', '\r', '\t').Select(x => x.Trim()).Where(x => x != "").Distinct().ToArray();
+    }
+
+    static string Similar(string text)
+    {
+        return Regex.Replace(text.ToLowerInvariant(), "[i1|]", "l").Replace('0', 'o');
+    }
+
     // Without spaces and what text recognition easily confuses
     static string Letters(string text)
     {
-        return Regex.Replace(Regex.Replace(Regex.Replace(text.ToLowerInvariant(), "[i1|]", "l"), "0", "o"), "[^a-z]", "");
+        return Regex.Replace(Similar(text), "[^a-z]", "");
     }
 
     // A4. Everything is on it twice, once upside down: so it does not matter which way round it goes into the feeder
-    public static void Write(string destinationPath)
+    // The first page is always the same one, then one for each of the user's own
+    public static void Write(string destinationPath, string[] own)
     {
-        string image = destinationPath + ".jpg";
         const int dpi = 150;
+        var images = new List<Tuple<string, int>>();
+        try
+        {
+            foreach (string header in new[] { Lang.T("SEPARATOR SHEET") }.Concat(own))
+            {
+                string image = destinationPath + "." + images.Count + ".jpg";
+                images.Add(Tuple.Create(image, dpi));
+                Draw(image, header, dpi);
+            }
+            Pdf.Write(images, destinationPath);
+        }
+        finally
+        {
+            foreach (var x in images)
+                File.Delete(x.Item1);
+        }
+    }
+
+    static void Draw(string image, string header, int dpi)
+    {
         using (var b = new GD.Bitmap(1240, 1754, GD.Imaging.PixelFormat.Format24bppRgb))
         {
             b.SetResolution(dpi, dpi);
@@ -42,7 +114,7 @@ public static class SeparatorSheet
                 g.TextRenderingHint = GD.Text.TextRenderingHint.AntiAlias;
                 for (int half = 0; half < 2; half++)
                 {
-                    Line(g, Lang.T("SEPARATOR SHEET"), 72, true, 200, 200);
+                    Line(g, header, 72, true, 200, 200);
                     Line(g, Mark, 26, false, 420, 80);
                     Line(
                         g,
@@ -59,14 +131,6 @@ public static class SeparatorSheet
                 }
             }
             Rotation.Jpeg(b, image);
-        }
-        try
-        {
-            Pdf.Write(new[] { Tuple.Create(image, dpi) }, destinationPath);
-        }
-        finally
-        {
-            File.Delete(image);
         }
     }
 

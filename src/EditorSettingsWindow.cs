@@ -670,7 +670,7 @@ public partial class Editor
             on => fresh.SetUpright = on
         );
         var sheet = new WrapPanel();
-        AddButton(sheet, Lang.T("Open to print"), null, OpenSeparatorSheet).Margin = new Thickness(0);
+        AddButton(sheet, Lang.T("Open to print"), null, () => OpenSeparatorSheet(fresh.SeparatorMarks)).Margin = new Thickness(0);
         BoxRow(box, Lang.T("Separator sheet"), sheet);
         BoxNotice(
             box,
@@ -679,6 +679,25 @@ public partial class Editor
             ),
             2
         ).Margin = new Thickness(PresetsLeft, 0, 0, 10);
+        var marks = new TextBox
+        {
+            Text = string.Join("\n", fresh.SeparatorMarks),
+            AcceptsReturn = true,
+            MinLines = 2,
+            MaxLines = 5,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            Padding = new Thickness(5, 4, 5, 4),
+        };
+        AutomationProperties.SetName(marks, Lang.T("Own separators"));
+        marks.TextChanged += (s, e) => fresh.SeparatorMarks = SeparatorSheet.Lines(marks.Text);
+        BoxRow(box, Lang.T("Own separators"), marks);
+        BoxNotice(
+            box,
+            Lang.T(
+                "For separator sheets you already have: what is on them, one per line. Text (at least 4 characters) or the content of a barcode or QR code. Easier: scan one, then “↻” on the page → “Use as separator sheet”."
+            ),
+            2
+        );
         // At the very bottom and with a fixed space: whether the scanner can do it may only be known later
         var both = BoxCheck(box, Lang.T("Scan both sides"), fresh.BothSides, on => fresh.BothSides = on);
         both.ToolTip = Lang.T("Front and back in one pass, blank pages do not go into the PDF. Off = front pages only");

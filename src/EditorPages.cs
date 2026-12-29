@@ -29,7 +29,9 @@ public partial class Editor
     // Read text for the suggestions, in the background; without text recognition there simply are none
     void ReadText(Page s)
     {
-        if (s.Omitted)
+        // A sheet with nothing but a small code looks blank
+        bool blank = s.Omitted;
+        if (blank && SeparatorSheet.Own.Length == 0)
             return;
         string image = s.Jpg;
         texts.Add(
@@ -38,10 +40,14 @@ public partial class Editor
             {
                 try
                 {
-                    string text = Suggestion.Read(image);
+                    string codes = ReadCodes(image);
+                    string text = SheetText(image, Suggestion.Read(image), codes);
+                    if (blank && !SeparatorSheet.Is(text, codes))
+                        return;
                     InWindow(() =>
                     {
                         s.Content = text;
+                        s.Codes = codes;
                         DrawSoon();
                         PageRead(s);
                     });
@@ -49,6 +55,44 @@ public partial class Editor
                 catch { }
             }
         );
+    }
+
+    // null = none. Takes a moment for each page, so only for those who have separator sheets of their own
+    static string ReadCodes(string image)
+    {
+        if (SeparatorSheet.Own.Length == 0)
+            return null;
+        try
+        {
+            var codes = Barcode.Read(image);
+            return codes.Length == 0 ? null : string.Join("\n", codes);
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    // A separator sheet of the user's own often has too few words to notice that it is upside down: then it is read that way, too
+    static string SheetText(string image, string text, string codes)
+    {
+        if (SeparatorSheet.Own.Length == 0 || !SeparatorSheet.LittleText(text) || SeparatorSheet.Is(text, codes))
+            return text;
+        string z = image + ".turned.jpg";
+        try
+        {
+            Rotation.Rotate(image, z, 180);
+            string turned = Suggestion.Read(z);
+            return SeparatorSheet.Is(turned) ? turned : text;
+        }
+        catch (Exception)
+        {
+            return text;
+        }
+        finally
+        {
+            File.Delete(z);
+        }
     }
 
     // Set upright and straighten in the background while the rest is still scanning. If something fails, the page stays as it is
@@ -66,11 +110,13 @@ public partial class Editor
             () =>
             {
                 string text = null;
+                string codes = toRead ? ReadCodes(s.Jpg) : null;
                 bool fresh = false;
                 if (toRead)
                     try
                     {
                         int g = Rotation.Status(s.Jpg, out text);
+                        text = SheetText(s.Jpg, text, codes);
                         if (g != 0)
                         {
                             Toggle(s, g);
@@ -106,7 +152,10 @@ public partial class Editor
                     if (b != null)
                         s.Image = b;
                     if (text != null)
+                    {
                         s.Content = text;
+                        s.Codes = codes;
+                    }
                     if (b != null || text != null)
                         DrawSoon();
                     if (!busy)
