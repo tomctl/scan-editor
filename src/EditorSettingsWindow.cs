@@ -482,6 +482,7 @@ public partial class Editor
         row(Lang.T("Author"), p.Author, t => p.Author = t);
         row(Lang.T("Subject"), p.Subject, t => p.Subject = t);
         row(Lang.T("Keywords"), p.Keywords, t => p.Keywords = t);
+        row(Lang.T("Program"), p.Program, t => p.Program = t);
         var buttonsFor = new Dictionary<string, Button>();
         BoxRow(
             details,
@@ -576,12 +577,13 @@ public partial class Editor
             title.Foreground = Hue(error == null ? "#1B2430" : "#B8323F");
             if (error != null)
                 return; // the last valid preview stays
-            var values = p.For(d, "Scan", Service.Url == "") ?? new Dictionary<string, string>();
-            values["Producer"] = "Scan-Editor";
+            var values =
+                p.For(d, "Scan", Service.Url == "")
+                ?? new Dictionary<string, string> { { "Producer", PdfProperties.OwnProgram } };
             foreach (var x in results)
             {
                 string value;
-                bool present = values.TryGetValue(x.Key, out value);
+                bool present = values.TryGetValue(x.Key, out value) && value != "";
                 if (present && x.Key == "CreationDate")
                     value = DateTime.Parse(value).ToString(Lang.DateFormat, System.Globalization.CultureInfo.InvariantCulture);
                 x.Value.Text = present ? value : Lang.T("empty");
