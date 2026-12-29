@@ -71,6 +71,7 @@ public class Page
     public string Text;
     public string Content;
     public string Codes; // what barcodes contain, one per line. Only read if the user has separator sheets of their own
+    public bool SeparatorOnce; // the user chose it as one, only this time
     string separatorFrom;
     string separatorCodes;
     string[] separatorOwn;
@@ -88,7 +89,7 @@ public class Page
                 separatorCodes = Codes;
                 separatorOwn = SeparatorSheet.Own;
             }
-            return separator;
+            return separator || SeparatorOnce;
         }
     }
     public int Stack; // stack: number for backs, otherwise 0

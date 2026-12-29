@@ -301,13 +301,16 @@ public partial class Editor
         {
             Source = sharp ? sharpImage : s.Image,
             Opacity = s.Omitted ? 0.35 : 1,
-            Cursor = Cursors.Hand,
-            ToolTip = Lang.T("View large and edit (Shift+F3)"),
-            VerticalAlignment = VerticalAlignment.Top,
+            Stretch = Stretch.Fill,
         };
         RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
-        image.MouseLeftButtonUp += (o, e) => PageLarge(listDoc);
-        content.Children.Add(image);
+        listText = new TextSelection(Cursors.Hand) { ToolTip = Lang.T("View large and edit (Shift+F3). Drag to select text") };
+        listText.Clicked += () => PageLarge(listDoc);
+        CopyMenu(listText);
+        var both = new Grid { Width = s.Image.PixelWidth, Height = s.Image.PixelHeight };
+        both.Children.Add(image);
+        both.Children.Add(listText);
+        content.Children.Add(new Viewbox { VerticalAlignment = VerticalAlignment.Top, Child = both });
         pageImageView.Child = content;
         // Only load the sharp image after a short pause, and on the side: tabbing through quickly stays smooth
         if (!sharp)
@@ -315,6 +318,7 @@ public partial class Editor
                 DispatcherPriority.ContextIdle,
                 new Action(async () => await LoadSharp(content, image, s.Jpg))
             );
+        Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(async () => await LoadListText(content, both, s.Jpg)));
     }
 
     // What can be done with the page beside the list. The caret stays in the row meanwhile
@@ -374,6 +378,21 @@ public partial class Editor
         var pages = listDoc == null || !previewOn ? new Page[0] : Shown(listDoc);
         if (listPage < pages.Length)
             SplitInList(pages[listPage]);
+    }
+
+    protected TextSelection listText;
+
+    // Only what is there already: tabbing through must not start reading
+    async Task LoadListText(UIElement content, Grid both, string jpg)
+    {
+        if (pageImageView.Child != content)
+            return;
+        var p = await Task.Run(() => PageText.Load(jpg));
+        if (pageImageView.Child != content || p == null)
+            return;
+        both.Width = p.Width; // the same proportions, so nothing moves
+        both.Height = p.Height;
+        listText.Page = p;
     }
 
     protected int SharpLoaded; // for the tests

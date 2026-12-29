@@ -531,7 +531,7 @@ public class Workspace
             .SkipWhile(x => x != sheet)
             .Skip(1)
             .Where(x => x.Source == sheet.Source && x != other)
-            .TakeWhile(x => !x.IsSeparator)
+            .TakeWhile(x => !x.IsSeparator || !x.Omitted) // kept by the user: a normal page
             .ToArray();
         var first = next.FirstOrDefault(x => !x.Omitted);
         if (first == null)
@@ -1006,6 +1006,7 @@ public class Workspace
             Text = x.Text,
             Inhalt = x.Content,
             Codes = x.Codes,
+            Trennblatt = x.SeparatorOnce,
             Nr = x.Number,
             Folge = x.Sequence,
             Paar = x.Pair,
@@ -1120,6 +1121,7 @@ public class Workspace
                 Text = x.Text ?? "",
                 Content = x.Inhalt,
                 Codes = x.Codes,
+                SeparatorOnce = x.Trennblatt,
                 Number = x.Nr,
                 Sequence = x.Folge,
                 Pair = x.Paar,

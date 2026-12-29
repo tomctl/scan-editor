@@ -139,6 +139,16 @@ public class PageText
         toY = Height / 2.0 + dx * Math.Sin(a) + dy * Math.Cos(a);
     }
 
+    // The other way round
+    public void FromImage(double x, double y, out double toX, out double toY)
+    {
+        double a = Angle * Math.PI / 180;
+        double dx = x - Width / 2.0;
+        double dy = y - Height / 2.0;
+        toX = Width / 2.0 + dx * Math.Cos(a) + dy * Math.Sin(a);
+        toY = Height / 2.0 - dx * Math.Sin(a) + dy * Math.Cos(a);
+    }
+
     // First beside it, then swap: whoever reads meanwhile never gets half of it
     static void Put(string file, string text)
     {

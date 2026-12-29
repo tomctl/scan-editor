@@ -9,6 +9,7 @@ using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using System.Windows;
 using GD = System.Drawing;
 
 partial class T
@@ -154,6 +155,45 @@ partial class T
             .ToArray();
     }
 
+    // Large view and the preview beside the list
+    async Task SelectText(Page[] pages, string o)
+    {
+        var f = OpenPreview(pages[0]);
+        f.UpdateLayout();
+        var text = Children<TextSelection>(f).Single();
+        await WaitFor(() => text.HasText);
+        Ok("large view: nothing selected yet", text.Text == "");
+        var p = PageText.Load(pages[0].Jpg);
+        Func<string, double, Point> at = (word, part) =>
+        {
+            var w = Find(p, word);
+            double x;
+            double y;
+            p.ToImage(w.X + w.Width * part, w.Y + w.Height / 2, out x, out y);
+            return new Point(x, y);
+        };
+        text.Drag(at("Betreff", 0.1), at("Nebenkostenabrechnung", 0.9));
+        Ok("  drag over words", text.Text == "Betreff: Nebenkostenabrechnung", text.Text);
+        Ok("  as large as the picture", text.ActualWidth == p.Width && text.ActualHeight == p.Height, text.ActualWidth);
+        f.UpdateLayout();
+        Photo(f, o + @"\z-text.png");
+        text.Drag(at("Datum", 0.5), at("2023", 0.5));
+        Ok("  over several lines", text.Text.Contains("16.12.2024\r\nBetreff"), text.Text);
+        text.SelectAllText();
+        Ok("  everything", text.Text.StartsWith("Erika") && text.Text.Split('\n').Length == p.Lines.Count, text.Text);
+        text.Drag(new Point(5, 5), new Point(7, 7));
+        CopyText(text.Text);
+        Ok("  a click is not dragging, copied", Copied.StartsWith("Erika"));
+        f.Close();
+        SetView(true);
+        await WaitFor(() => listText != null && listText.HasText);
+        listText.Drag(at("Betreff", 0.1), at("Nebenkostenabrechnung", 0.9));
+        Ok("preview beside the list, too", listText.Text == "Betreff: Nebenkostenabrechnung", listText.Text);
+        UpdateLayout();
+        Photo(this, o + @"\z-textlist.png");
+        SetView(false);
+    }
+
     async Task SearchableTest(string o)
     {
         await Finale(async () =>
@@ -202,6 +242,7 @@ partial class T
                 Ok("  nothing of it is visible", Math.Abs(PageImage.Dark(o + @"\back.jpg") - before) < 0.1 * before);
             }
             Undo();
+            await SelectText(pages, o);
 
             // By hand: rotated, and saved right away
             Rotate(pages[0], 180, null);

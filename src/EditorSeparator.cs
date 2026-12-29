@@ -6,6 +6,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
 
 public partial class Editor
 {
@@ -85,15 +87,65 @@ public partial class Editor
         return true;
     }
 
-    // The sheet the user already has: from now on it separates, here in its document at once
-    public async Task UseAsSeparator(Page sheet)
+    // Sheets the user already has. One: also every equal one in its document, on request from now on always. Several: just these
+    public async Task UseAsSeparator(Page[] chosen)
     {
-        if (IsScanning || busy)
+        if (IsScanning || busy || chosen.Length == 0)
             return;
+        if (chosen.Length > 1)
+        {
+            foreach (var s in chosen)
+                s.SeparatorOnce = true;
+            SeparateAt(chosen);
+            return;
+        }
+        var sheet = chosen[0];
         var pages = workspace.DocOf(sheet).Pages.ToArray();
-        var codes = new string[pages.Length];
         string text = sheet.Content;
-        // Also those of the others: the same sheet may be in there several times
+        var codes = await CodesOf(pages, () => text = text ?? Suggestion.Read(sheet.Jpg));
+        if (codes == null || workspace.DocOf(sheet) == null)
+            return;
+        sheet.Content = text;
+        string found = codes[sheet];
+        string own = null;
+        if (!SeparatorSheet.Is(text, found) && SeparatorSheet.Suggest(text, found) != null)
+        {
+            bool always;
+            if (!NewSeparator(text, found, out own, out always))
+                return;
+            if (always)
+                own = null;
+        }
+        // Without text and code, for example only a picture, there is nothing to find equal ones by
+        foreach (var x in codes)
+            if (x.Key == sheet || own != null && SeparatorSheet.Fits(own, x.Key.Content, x.Value))
+                x.Key.SeparatorOnce = true;
+        SeparateAt(pages.Where(x => x.IsSeparator).ToArray());
+    }
+
+    // New ones from the settings also apply to what is already open. Whoever typed something wrong notices it here
+    protected async Task SeparateOpen(string[] added)
+    {
+        var pages = Docs.Where(d => !d.IsSent && d.OnTheWay == null).SelectMany(d => d.Pages).ToArray();
+        if (IsScanning || busy || pages.Length == 0 || await CodesOf(pages, () => { }) == null)
+            return;
+        var fresh = pages
+            .Where(x =>
+                workspace.DocOf(x) != null
+                && added.Any(own => SeparatorSheet.Fits(own, x.Content, x.Codes))
+                && !(x.Omitted && sheetsSeen.Contains(x))
+            )
+            .ToArray();
+        if (fresh.Length > 0)
+            SeparateAt(fresh);
+        else if (!texts.Pending(pages))
+            Report(Lang.T("None of the new separators was found on the open pages."), true);
+    }
+
+    // What the barcodes of these pages contain. null = did not work
+    async Task<Dictionary<Page, string>> CodesOf(Page[] pages, Action also)
+    {
+        var codes = new string[pages.Length];
         bool done = await Work(
             Lang.T("Looking for text and codes …"),
             () =>
@@ -112,59 +164,48 @@ public partial class Editor
                         catch (Exception) { } // then it has none
                     }
                 );
-                text = text ?? Suggestion.Read(sheet.Jpg);
+                also();
             }
         );
-        if (!done || workspace.DocOf(sheet) == null)
-            return;
-        string found = codes[Array.IndexOf(pages, sheet)];
-        if (!SeparatorSheet.Is(text, found) && !NewSeparator(text, found))
-            return;
+        if (!done)
+            return null;
         for (int i = 0; i < pages.Length; i++)
             pages[i].Codes = string.IsNullOrEmpty(codes[i]) ? null : codes[i];
-        sheet.Content = text;
+        return pages.ToDictionary(x => x, x => x.Codes);
+    }
+
+    // Leave these out and split after them, as one step
+    void SeparateAt(Page[] sheets)
+    {
         Remember(Lang.T("Split at separator sheets"));
         sheetStep = null; // undo brings the sheets back, too
-        var sheets = pages.Where(x => x.IsSeparator && workspace.DocOf(x) != null).ToArray();
+        int count = 0;
         foreach (var s in sheets)
         {
             sheetsSeen.Remove(s);
-            LeaveOutSheet(s);
+            if (LeaveOutSheet(s))
+                count++;
         }
         sheetStep = workspace.Elapsed.Peek();
         int before = Docs.Count;
         SplitAtSheets();
+        selected.ExceptWith(sheets);
         Unsaved = true;
         Draw();
         Report(
-            Lang.N("{0} separator sheet left out", "{0} separator sheets left out", sheets.Length)
+            Lang.N("{0} separator sheet left out", "{0} separator sheets left out", count)
                 + ", "
                 + Lang.N("split {0} time", "split {0} times", Docs.Count - before)
         );
     }
 
-    // Asks what to recognize it by. false = nothing was changed
-    bool NewSeparator(string text, string codes)
+    // Asks what to recognize it by, and for how long. false = cancelled
+    bool NewSeparator(string text, string codes, out string own, out bool always)
     {
-        string own = SeparatorSheet.Suggest(text, codes);
-        if (own == null)
-        {
-            Notice(
-                Lang.T(
-                    "This page cannot be a separator sheet\n\nIt needs a barcode, a QR code or a few words, and without a code only little text. Otherwise letters would be taken for one, too."
-                )
-            );
-            return false;
-        }
+        own = SeparatorSheet.Suggest(text, codes);
         for (; ; )
         {
-            own = Prompt(
-                Lang.T("Recognize separator sheets by this?"),
-                Lang.T(
-                    "Every page with this text or code separates from now on and is left out. So choose something that is on no letter. You can change it under “Settings” → “Scanning”."
-                ),
-                own
-            );
+            own = AskSeparator(own, out always);
             if (own == null)
                 return false;
             own = own.Trim();
@@ -176,6 +217,8 @@ public partial class Editor
                 )
             );
         }
+        if (!always)
+            return true;
         SeparatorSheet.Own = SeparatorSheet.Own.Concat(new[] { own }).Distinct().ToArray();
         try
         {
@@ -184,6 +227,55 @@ public partial class Editor
         catch (IOException) { } // again when closing
         catch (UnauthorizedAccessException) { }
         return true;
+    }
+
+    // null = cancelled
+    protected virtual string AskSeparator(string value, out bool always)
+    {
+        StackPanel content;
+        WrapPanel buttons;
+        var window = SeparatorWindow(value, out content, out buttons);
+        bool ok = window.ShowDialog() == true;
+        always = "always".Equals(window.Tag);
+        return ok ? content.Children.OfType<TextBox>().Single().Text : null;
+    }
+
+    protected Window SeparatorWindow(string value, out StackPanel content, out WrapPanel buttons)
+    {
+        var window = Window("Scan-Editor", out content, out buttons);
+        window.Width = 520;
+        Heading(
+            content,
+            Lang.T("Use as separator sheet"),
+            Lang.T(
+                "The editor recognizes the sheet by this text or by the content of its code. Every page with it separates and is left out, so choose something that is on no letter.\n\n“Only this time” applies to this document, “Always” also to everything you scan or open later. You can change that under “Settings” → “Scanning”."
+            )
+        );
+        var field = new TextBox
+        {
+            Text = value,
+            Padding = new Thickness(5),
+            Margin = new Thickness(0, 10, 0, 0),
+        };
+        content.Children.Insert(2, field);
+        AsMainButton(AddButton(buttons, Lang.T("Only this time"), null, () => window.DialogResult = true));
+        AddButton(
+            buttons,
+            Lang.T("Always"),
+            null,
+            () =>
+            {
+                window.Tag = "always";
+                window.DialogResult = true;
+            }
+        );
+        AddButton(buttons, Lang.T("Cancel"), null, () => { }).IsCancel = true;
+        window.Loaded += (s, e) =>
+        {
+            field.Focus();
+            field.SelectAll();
+        };
+        return window;
     }
 
     // In the PDF program it can be printed as often as needed, or saved

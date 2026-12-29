@@ -28,10 +28,24 @@ partial class T : Editor
     public static Queue<string> Text = new Queue<string>();
 
     public string Suggested; // what was in the field
+    public bool Always = true;
 
-    public override string Prompt(string a, string b, string value)
+    protected override string AskSeparator(string value, out bool always)
     {
         Suggested = value;
+        always = Always;
+        return Text.Dequeue();
+    }
+
+    public string Copied = ""; // never into the real clipboard
+
+    protected override void CopyText(string text)
+    {
+        Copied = text;
+    }
+
+    public override string Prompt(string a, string b)
+    {
         return Text.Dequeue();
     }
 

@@ -34,9 +34,15 @@ public partial class Editor
         var space = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(8, 0, 8, 2) };
         DockPanel.SetDock(space, Dock.Top);
         content.Children.Add(space);
-        var image = new Image { Margin = new Thickness(10) };
+        // Both as large as the image in dots, so the text lies exactly on it, and then fitted into the window together
+        var image = new Image { Stretch = Stretch.Fill };
         RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.HighQuality);
-        content.Children.Add(image);
+        var text = new TextSelection(null);
+        var both = new Grid();
+        both.Children.Add(image);
+        both.Children.Add(text);
+        content.Children.Add(new Viewbox { Margin = new Thickness(10), Child = both });
+        CopyMenu(text);
         Button splitButton = null;
         Button removeButton = null;
         Button straightenButton = null;
@@ -55,7 +61,21 @@ public partial class Editor
         Action show = () =>
         {
             var d = Docs.First(x => x.Pages.Contains(s));
-            image.Source = PageImage.Load(s.Jpg, 0);
+            var source = PageImage.Load(s.Jpg, 0);
+            image.Source = source;
+            both.Width = source.PixelWidth;
+            both.Height = source.PixelHeight;
+            string jpg = s.Jpg;
+            text.Page = null;
+            // Almost always already read, otherwise it takes a moment
+            Task.Run(() => PageText.Of(jpg))
+                .ContinueWith(t =>
+                    InWindow(() =>
+                    {
+                        if (s.Jpg == jpg && window.IsVisible | !window.IsLoaded)
+                            text.Page = t.Result;
+                    })
+                );
             image.Opacity = s.Omitted ? 0.35 : 1;
             splitButton.IsEnabled = Splittable(d, s);
             previousButton.IsEnabled = !IsScanning && Neighbor(s, -1) != null;
@@ -157,6 +177,14 @@ public partial class Editor
                 turnPage(1);
                 e.Handled = true;
             }
+            if ((e.Key == Key.C || e.Key == Key.A) && Keyboard.Modifiers == ModifierKeys.Control)
+            {
+                e.Handled = true;
+                if (e.Key == Key.A)
+                    text.SelectAllText();
+                else
+                    CopyText(text.Text);
+            }
             if (e.Key == Key.T && !e.IsRepeat && Keyboard.Modifiers != ModifierKeys.Alt)
             {
                 e.Handled = true;
@@ -172,5 +200,32 @@ public partial class Editor
         show();
         Show(window);
         return window;
+    }
+
+    void CopyMenu(TextSelection text)
+    {
+        text.MouseRightButtonUp += (o, e) =>
+        {
+            e.Handled = true;
+            var menu = Menu(null);
+            var copy = MenuEntry(menu, Lang.T("Copy"), () => CopyText(text.Text));
+            copy.InputGestureText = Lang.T("Ctrl+C");
+            copy.IsEnabled = text.Text != "";
+            var all = MenuEntry(menu, Lang.T("Select all text"), text.SelectAllText);
+            all.InputGestureText = Lang.T("Ctrl+A");
+            all.IsEnabled = text.HasText;
+            menu.IsOpen = true;
+        };
+    }
+
+    protected virtual void CopyText(string text)
+    {
+        if (text == "")
+            return;
+        try
+        {
+            Clipboard.SetDataObject(text, true);
+        }
+        catch (System.Runtime.InteropServices.COMException) { } // another program is using it right now
     }
 }

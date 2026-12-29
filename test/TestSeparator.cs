@@ -358,6 +358,9 @@ partial class T
     }
 
     // With sheets the user already had: only a tiny code, a code with a lot of text, only text
+    StackPanel askContent;
+    WrapPanel askButtons;
+
     async Task OwnSheets(string o)
     {
         var codes = MadeCodes(o);
@@ -405,22 +408,22 @@ partial class T
             Sequence()
         );
         Text.Enqueue(null);
-        await UseAsSeparator(Docs[0].Pages[1]);
+        await UseAsSeparator(new[] { Docs[0].Pages[1] });
         Ok("suggests the code", Suggested == "ASN00123", Suggested);
         Ok("  cancelled: nothing changed", Sequence() == "1v,2v,3v,4v,5v" && SeparatorSheet.Own.Length == 0, Sequence());
         Last = "";
         Text.Enqueue("not on it");
         Text.Enqueue("ASN00123");
-        await UseAsSeparator(Docs[0].Pages[1]);
+        await UseAsSeparator(new[] { Docs[0].Pages[1] });
         Ok("  something that is not on the page is refused", Last.StartsWith("Das wurde auf der Seite nicht gefunden"), Last);
         Ok("one click: splits at every one of them", Sequence() == "1v,-2v | 3v,-4v | 5v", Sequence());
         Ok("  says so", status.Text == "2 Trennblätter weggelassen, 2-mal getrennt", status.Text);
         Undo();
         Ok("  one undo for everything", Sequence() == "1v,2v,3v,4v,5v", Sequence());
-        await UseAsSeparator(Docs[0].Pages[1]);
+        await UseAsSeparator(new[] { Docs[0].Pages[1] });
         Ok("  again, now without asking", Sequence() == "1v,-2v | 3v,-4v | 5v", Sequence());
         Text.Enqueue(null);
-        await UseAsSeparator(Docs[0].Pages[0]);
+        await UseAsSeparator(new[] { Docs[0].Pages[0] });
         Ok("clicked on a letter by mistake: cancel", SeparatorSheet.Own.Length == 1 && Docs.Count == 3, Sequence());
         Last = "";
         CodePage(o + @"\o4.jpg", g => g.FillEllipse(GD.Brushes.Black, 500, 500, 900, 900));
@@ -428,13 +431,59 @@ partial class T
         Put(o, "o4");
         await ScanFeeder();
         await AllRead();
-        await UseAsSeparator(Docs[0].Pages[0]);
-        Ok("only a picture: says why not", Last.StartsWith("Diese Seite geht nicht als Trennblatt"), Last);
+        await UseAsSeparator(new[] { Docs[0].Pages[0] });
+        Ok("only a picture: this one page, without asking", Docs[0].Pages[0].Omitted && Docs[0].Pages[0].IsSeparator, Last);
+
+        // Only this time, for equal sheets in this document
+        SeparatorSheet.Own = new string[0];
+        Always = false;
+        Newer("s");
+        Put(o, "b1", "o2", "b3", "o2", "b4");
+        await ScanFeeder();
+        await AllRead();
+        Text.Enqueue("ASN00123");
+        Ok(
+            "right click on the page",
+            Pick(DocMenu(null, Docs[0], Docs[0].Pages[1]), "Als Trennblatt verwenden")
+                && !Pick(DocMenu(null, Docs[0]), "Als Trennblatt verwenden")
+        );
+        await WaitFor(() => Docs.Count > 1);
+        Ok("only this time: every equal one here", Sequence() == "1v,-2v | 3v,-4v | 5v", Sequence());
+        Ok("  nothing is remembered", SeparatorSheet.Own.Length == 0, SeparatorSheet.Own.Length);
+        await Task.Delay(100);
+        Newer("s");
+        Put(o, "b1", "o2", "b3", "o2", "b4", "b2");
+        await ScanFeeder();
+        await AllRead();
+        Ok("  the next scan stays whole", Docs.Count == 1, Sequence());
+        await UseAsSeparator(new[] { Docs[0].Pages[1], Docs[0].Pages[4] });
+        Ok("several selected: just these", Sequence() == "1v,-2v | 3v,4v,-5v | 6v", Sequence());
+        Undo();
+        Ok("  undo", Sequence() == "1v,2v,3v,4v,5v,6v", Sequence());
+        SeparatorSheet.Own = new[] { "128" };
+        await SeparateOpen(SeparatorSheet.Own);
+        Ok(
+            "typed something that is not there: says so",
+            status.Text.StartsWith("Keins der neuen Kennzeichen") && Docs.Count == 1,
+            status.Text
+        );
+        SeparatorSheet.Own = new[] { "ASN00123" };
+        await SeparateOpen(SeparatorSheet.Own);
+        Ok("new in the settings: also on open pages", Sequence() == "1v,-2v | 3v,-4v | 5v,6v", Sequence());
+        Always = true;
+        var ask = SeparatorWindow("PATCHT", out askContent, out askButtons);
+        Show(ask);
+        ask.UpdateLayout();
+        Photo(ask, o + @"\n8.png");
+        ask.Close();
 
         // Settings: several, one per line
         var w = OpenSettings(SectionScanning);
         var field = Children<TextBox>(w).First(x => System.Windows.Automation.AutomationProperties.GetName(x) == "Kennzeichen");
         Ok("settings: what was learned is there", field.Text == "ASN00123", field.Text);
+        field.Text = "ASN00123\r\n128";
+        Ok("  too short for text: says so", Shows(w, "„128“ ist als Text zu kurz"));
+        Photo(w, o + @"\n9.png");
         field.Text = "ASN00123\r\n Nächster Vorgang \r\n\r\nPATCHT";
         Photo(w, o + @"\n7.png");
         opened = null;

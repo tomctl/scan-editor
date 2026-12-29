@@ -74,12 +74,12 @@ Getrennt wird, sobald der Text des Blatts gelesen ist, manchmal erst kurz nach d
 
 Ein leeres Blatt geht nicht, weil leere Rückseiten genauso aussehen.
 
-**Du hast schon Trennblätter?** Scanne eins, klick an der Seite auf „↻“ und wähle „Als Trennblatt verwenden“. Der Editor schlägt vor, woran er es erkennt, und trennt das Dokument gleich an jedem solchen Blatt. Die nächsten Stapel trennt er von selbst.
+**Du hast schon Trennblätter?** Scanne eins oder öffne es als PDF, dann Rechtsklick auf die Seite → „Als Trennblatt verwenden“. Der Editor schlägt vor, woran er es erkennt, und trennt das Dokument gleich an jedem solchen Blatt. „Nur dieses Mal“ belässt es dabei, mit „Immer“ trennt er auch die nächsten Stapel von selbst. Markierst du vorher mehrere Seiten, gilt es genau für diese.
 
-- Erkannt wird es an einem **Strichcode** (Code 128, Code 39), einem **QR-Code** oder am **Text**. Codes müssen genau stimmen. Text zählt nur auf Seiten mit wenig Text und ab 4 Zeichen.
+- Erkannt wird es an einem **Strichcode** (Code 128, Code 39), einem **QR-Code** oder am **Text**. Bei Codes zählt der Inhalt, nicht die Art, und er muss genau stimmen. Text zählt nur auf Seiten mit wenig Text und ab 4 Zeichen.
 - Nimm etwas, das auf keinem Brief steht: Was als Trennblatt erkannt wird, kommt nicht ins PDF.
-- „Einstellungen“ → „Scannen“ → „Kennzeichen“ zeigt alle, eins je Zeile. Du kannst sie dort auch eintippen, zum Beispiel `PATCHT`. „Zum Drucken öffnen“ hat dann für jedes eine Seite mit seinem Text.
-- Bilder und Logos allein werden nicht erkannt.
+- „Einstellungen“ → „Scannen“ → „Kennzeichen“ zeigt alle, eins je Zeile. Du kannst sie dort auch eintippen, zum Beispiel `PATCHT`; was schon offen ist, wird dann auch nach den neuen durchsucht. „Zum Drucken öffnen“ hat dann für jedes eine Seite mit seinem Text.
+- Bilder und Logos allein werden nicht erkannt. „Als Trennblatt verwenden“ gilt dann nur für diese eine Seite.
 
 ## Rückseiten
 

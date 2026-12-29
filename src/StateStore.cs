@@ -17,6 +17,7 @@ public class SavedState
         public string Text;
         public string Inhalt;
         public string Codes; // missing in states of older versions
+        public bool Trennblatt; // likewise
         public string Quelle;
         public string Vorher;
         public string Gescannt;

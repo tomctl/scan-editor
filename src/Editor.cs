@@ -641,6 +641,7 @@ public partial class Editor : Window
             );
         DocMenuItem(menu, "\uE8C6", Lang.T("Split before each"), true, SplitHere).ToolTip =
             Lang.T("Each of these pages becomes the first page of a new document") + " (" + Lang.T("Ctrl+T") + ")";
+        SeparatorMenuItem(menu, a, !IsScanning && !busy);
         DocMenuItem(menu, "\uE721", Lang.T("Select pages") + " …", true, SelectByRule).ToolTip = RuleTip();
         DocMenuItem(menu, "\uE8CB", Lang.T("Reverse order"), Reversible(a), InvertSelection).ToolTip = Lang.T(
             "The selected pages in reverse order, each document on its own"
@@ -795,6 +796,20 @@ public partial class Editor : Window
             return;
         }
         bool inField = Keyboard.FocusedElement is TextBox;
+        if (
+            e.Key == Key.C
+            && Keyboard.Modifiers == ModifierKeys.Control
+            && asList
+            && previewOn
+            && listText != null
+            && listText.Text != ""
+            && !(inField && ((TextBox)Keyboard.FocusedElement).SelectionLength > 0)
+        )
+        {
+            e.Handled = true; // the caret stays in the row, but the text beside it is marked
+            CopyText(listText.Text);
+            return;
+        }
         int target = e.Key >= Key.NumPad1 && e.Key <= Key.NumPad9 ? e.Key - Key.NumPad1 : e.Key - Key.D1;
         if (
             Keyboard.Modifiers == ModifierKeys.Control

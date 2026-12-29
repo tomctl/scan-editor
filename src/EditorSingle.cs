@@ -107,10 +107,17 @@ public partial class Editor
     }
 
     // What is only needed sometimes. below = null: at the mouse
-    protected ContextMenu DocMenu(UIElement below, Doc d)
+    protected ContextMenu DocMenu(UIElement below, Doc d, Page page = null)
     {
         var menu = Menu(below);
         bool calmly = !IsScanning && !busy;
+        if (page != null && d.Pages.Contains(page) && !(page.IsSeparator && page.Omitted))
+        {
+            // Right click on one of several selected pages means all of them
+            var pages = selected.Contains(page) ? Selection : new[] { page };
+            SeparatorMenuItem(menu, pages, calmly && !d.IsSent);
+            menu.Items.Add(new Separator());
+        }
         if (Service.Ready)
         {
             bool saveThem = !savesSingle;
@@ -165,6 +172,24 @@ public partial class Editor
             : workspace.Interleavable(d.Pages);
     }
 
+    // The one beside the list
+    Page ShownPage(Doc d)
+    {
+        var pages = d == listDoc && previewOn ? Shown(d) : new Page[0];
+        return listPage < pages.Length ? pages[listPage] : null;
+    }
+
+    void SeparatorMenuItem(ContextMenu menu, Page[] pages, bool works)
+    {
+        DocMenuItem(
+            menu,
+            "\uE8C6",
+            pages.Length == 1 ? Lang.T("Use as separator sheet") : Lang.T("Use as separator sheets"),
+            works,
+            async () => await UseAsSeparator(pages)
+        ).ToolTip = Lang.T("A new document starts after it, and the sheet itself is left out");
+    }
+
     MenuItem DocMenuItem(ContextMenu menu, string icon, string text, bool works, Action action)
     {
         var menuItem = MenuEntry(
@@ -197,7 +222,7 @@ public partial class Editor
             e.Handled = true;
             if (before != null)
                 before();
-            DocMenu(null, d).IsOpen = true;
+            DocMenu(null, d, asList ? ShownPage(d) : pageUnderMouse).IsOpen = true;
         };
     }
 

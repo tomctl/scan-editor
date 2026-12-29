@@ -29,6 +29,12 @@ public static class SeparatorSheet
             && (t.Contains(Letters("Separator sheet")) || t.Contains(Letters("Trennblatt")));
     }
 
+    // for text. A code may be shorter
+    public static bool LongEnough(string own)
+    {
+        return own.Count(char.IsLetterOrDigit) >= 4;
+    }
+
     public static bool LittleText(string text)
     {
         return !string.IsNullOrEmpty(text) && text.Length <= MostCharacters;
@@ -43,7 +49,7 @@ public static class SeparatorSheet
         if (codes != null && codes.Split('\n').Any(x => x.Trim() == own.Trim()))
             return true;
         string letters = string.Concat(Similar(own).Where(char.IsLetterOrDigit));
-        return letters.Length >= 4
+        return LongEnough(own)
             && LittleText(text)
             && Regex.IsMatch(
                 Similar(text),

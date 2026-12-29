@@ -85,7 +85,7 @@ public partial class Editor
             MenuEntry(menu, Lang.T("Rotate right"), () => Rotate(insteadOf, 90, null));
             MenuEntry(menu, Lang.T("Rotate left"), () => Rotate(insteadOf, 270, null));
             if (!insteadOf.IsSeparator || !insteadOf.Omitted)
-                MenuEntry(menu, Lang.T("Use as separator sheet"), async () => await UseAsSeparator(insteadOf));
+                MenuEntry(menu, Lang.T("Use as separator sheet"), async () => await UseAsSeparator(new[] { insteadOf }));
             menu.Items.Add(new Separator());
         }
         if (!NoFeeder)

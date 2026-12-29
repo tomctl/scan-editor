@@ -248,19 +248,14 @@ public partial class Editor
         DialogWindow(t, "OK", null).ShowDialog();
     }
 
-    public virtual string Prompt(string title, string text, string value = "")
+    public virtual string Prompt(string title, string text)
     {
         StackPanel content;
         WrapPanel buttons;
         var window = Window("Scan-Editor", out content, out buttons);
         window.Width = 480;
         Heading(content, title, text);
-        var field = new TextBox
-        {
-            Text = value,
-            Padding = new Thickness(5),
-            Margin = new Thickness(0, 10, 0, 0),
-        };
+        var field = new TextBox { Padding = new Thickness(5), Margin = new Thickness(0, 10, 0, 0) };
         content.Children.Insert(2, field);
         AsMainButton(AddButton(buttons, "OK", null, () => window.DialogResult = true));
         AddButton(buttons, Lang.T("Cancel"), null, () => { }).IsCancel = true;
