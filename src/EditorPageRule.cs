@@ -107,16 +107,22 @@ public partial class Editor
         };
         var every = numberField(Lang.T("Every how many pages"), pageRule.Every);
         var first = numberField(Lang.T("From page"), pageRule.First);
-        var words = new TextBox
-        {
-            Text = pageRule.Words,
-            Padding = new Thickness(5),
-            Margin = new Thickness(22, 8, 0, 4),
-        };
+        var words = new TextBox { Text = pageRule.Words, Padding = new Thickness(5) };
         AutomationProperties.SetName(words, Lang.T("By words in the text"));
+        var how = new ComboBox
+        {
+            ItemsSource = new[] { Lang.T("Start of word"), Lang.T("Whole word"), Lang.T("Anywhere"), Lang.T("Regex") },
+            SelectedIndex = (int)pageRule.How,
+            Width = 130,
+            Margin = new Thickness(8, 0, 0, 0),
+        };
+        AutomationProperties.SetName(how, Lang.T("How to search"));
+        var wordRow = new DockPanel { Margin = new Thickness(22, 8, 0, 4) };
+        DockPanel.SetDock(how, Dock.Right);
+        wordRow.Children.Add(how);
+        wordRow.Children.Add(words);
         var example = new TextBlock
         {
-            Text = Lang.T("For example: invoice number, insur*. One of them is enough, * stands for any ending"),
             FontSize = 12,
             Foreground = Hue("#5B6472"),
             TextWrapping = TextWrapping.Wrap,
@@ -129,7 +135,7 @@ public partial class Editor
             TextWrapping = TextWrapping.Wrap,
             MinHeight = 38, // two lines, so the buttons do not jump
         };
-        foreach (var x in new UIElement[] { byNumber, numbers, byWords, words, example, result, hint })
+        foreach (var x in new UIElement[] { byNumber, numbers, byWords, wordRow, example, result, hint })
             box.Children.Add(x);
 
         Action<Action> after = action =>
@@ -150,6 +156,10 @@ public partial class Editor
 
         Action show = () =>
         {
+            example.Text =
+                pageRule.How == PageRule.Search.Regex
+                    ? Lang.T("For example: {0}. With (?-i) in front, capitals matter", @"\bRE-?\d{4,}")
+                    : Lang.T("For example: invoice number, insurance. One of them is enough");
             int pages = RulePages(docs).Length;
             string error = pageRule.Error();
             result.Text = error != null ? error : Lang.N("{0} page fits", "{0} pages fit", pages);
@@ -169,6 +179,7 @@ public partial class Editor
             pageRule.Every = int.TryParse(every.Text.Trim(), out n) ? n : 0;
             pageRule.First = int.TryParse(first.Text.Trim(), out n) ? n : 0;
             pageRule.Words = words.Text;
+            pageRule.How = (PageRule.Search)how.SelectedIndex;
             show();
         };
         // Whoever types into a field means it
@@ -184,6 +195,11 @@ public partial class Editor
         belongsTo(every, byNumber);
         belongsTo(first, byNumber);
         belongsTo(words, byWords);
+        how.SelectionChanged += (s, e) =>
+        {
+            byWords.IsChecked = true;
+            changed();
+        };
         byNumber.Checked += (s, e) => changed();
         byWords.Checked += (s, e) => changed();
         show();

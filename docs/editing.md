@@ -26,7 +26,7 @@ With large stacks, the program finds the pages itself: at the top right, the arr
 ![Select pages: by number or by words in the text](../assets/en/select.png)
 
 - **By number:** for example every 2nd page, if every letter has two pages.
-- **By words in the text:** for example `invoice number, insur*`. One of them is enough, `*` stands for any ending.
+- **By words in the text:** for example `invoice number, insurance`. One of them is enough. Beside it you choose how to search: **Start of word** (`insur` finds “insurance”), **Whole word**, **Anywhere** (`voice` finds “invoice”) or **Regex** for everything else, for example `invoice\s+no\.?\s*\d+`. Capitals do not matter. In a regex they do with `(?-i)` in front.
 
 **Split before them** starts a new document at each page found, **Select them** only selects them.
 

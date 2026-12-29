@@ -8,6 +8,7 @@ One section `## 1.2.3` per version, `## 1.2.3-beta.1` for a beta. The release us
 - **Separator sheets of your own**: right-click such a page → **Use as separator sheet**, only this time or always. Recognized by its text, a barcode (Code 128, Code 39) or a QR code, for example “PATCHT”. All of them are listed in the settings
 - **Searchable text in saved PDFs**: words can be found, selected and copied in PDF programs. PDFs sent to Paperless stay as they are, it reads the text itself
 - **Copy text**: select it with the mouse in the large view or the preview beside the list
+- **Select pages** by words: the beginning of a word is enough, pages are found while you type. Or choose **Whole word**, **Anywhere** or **Regex** beside it
 - PDF properties: the fields are empty when you switch them on, nothing is filled in by itself any more. If they were already on, everything stays as it was
 - PDF properties: **Program** can be changed or left empty, too
 

@@ -26,7 +26,7 @@ Bei großen Stapeln findet das Programm die Seiten selbst: rechts oben der Pfeil
 ![Seiten markieren: nach Anzahl oder nach Wörtern im Text](../assets/de/select.png)
 
 - **Nach Anzahl:** zum Beispiel jede 2. Seite, wenn jeder Brief zwei Seiten hat.
-- **Nach Wörtern im Text:** zum Beispiel `Rechnungsnummer, Versicher*`. Eins davon reicht, `*` steht für jede Endung.
+- **Nach Wörtern im Text:** zum Beispiel `Rechnungsnummer, Versicherung`. Eins davon reicht. Daneben wählst du, wie gesucht wird: „Wortanfang“ (`Gehalts` findet „Gehaltsabrechnung“), „Ganzes Wort“, „Irgendwo“ (`abrechnung` findet „Gehaltsabrechnung“) oder „Regex“ für alles andere, zum Beispiel `Rechnung\s+Nr\.?\s*\d+`. Groß oder klein ist egal. Im Regex zählt es, wenn `(?-i)` davor steht.
 
 „Davor trennen“ beginnt bei jeder gefundenen Seite ein neues Dokument, „Markieren“ wählt sie nur aus.
 
