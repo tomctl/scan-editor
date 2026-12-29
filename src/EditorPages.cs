@@ -38,7 +38,10 @@ public partial class Editor
             {
                 try
                 {
-                    string text = Suggestion.Read(image);
+                    PageText words;
+                    string text = Suggestion.Read(image, out words);
+                    if (words != null)
+                        words.Save(image);
                     InWindow(() =>
                     {
                         s.Content = text;
@@ -70,7 +73,8 @@ public partial class Editor
                 if (toRead)
                     try
                     {
-                        int g = Rotation.Status(s.Jpg, out text);
+                        PageText words;
+                        int g = Rotation.Status(s.Jpg, out text, out words);
                         if (g != 0)
                         {
                             Toggle(s, g);
@@ -78,6 +82,8 @@ public partial class Editor
                             if (straight && g != 180)
                                 straighten = true;
                         }
+                        if (words != null)
+                            words.Save(s.Jpg);
                     }
                     catch { }
                 if (straighten)

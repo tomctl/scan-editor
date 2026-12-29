@@ -68,16 +68,28 @@ public class Suggestion
     // With the German recognition, it can also read English well enough to notice it. Then again with the English one, if Windows has it
     public static string Read(string image)
     {
-        string text = Read(image, true, "de-DE");
+        PageText words;
+        return Read(image, out words);
+    }
+
+    // words = the same with the places in the image, null = Windows cannot read text
+    public static string Read(string image, out PageText words)
+    {
+        string text = Read(image, true, out words, "de-DE");
         if (!EnglishLetters.Is(text))
             return text;
-        string english = Read(image, false, "en-US", "en-GB", "en-AU", "en-CA", "en-IN");
-        return Readable(english) >= Readable(text) ? english : text;
+        PageText englishWords;
+        string english = Read(image, false, out englishWords, "en-US", "en-GB", "en-AU", "en-CA", "en-IN");
+        if (Readable(english) < Readable(text))
+            return text;
+        words = englishWords;
+        return english;
     }
 
     // orOther: rather another language than none. Empty = Windows cannot do any of them
-    static string Read(string image, bool orOther, params string[] languages)
+    static string Read(string image, bool orOther, out PageText words, params string[] languages)
     {
+        words = null;
         Type ocr = WinRt.TypeOf("Media.Ocr.OcrEngine");
         Type dec = WinRt.TypeOf("Graphics.Imaging.BitmapDecoder");
         Type bmp = WinRt.TypeOf("Graphics.Imaging.SoftwareBitmap");
@@ -115,6 +127,7 @@ public class Suggestion
             )
             {
                 var r = WinRt.WaitFor(WinRt.Call(ocr, "RecognizeAsync", m, b), resultType);
+                words = Places(r, resultType, b, bmp);
                 var z = WinRt.TypeOf("Media.Ocr.OcrLine").GetProperty("Text");
                 return string.Join(
                     "\n",
@@ -124,6 +137,41 @@ public class Suggestion
                 );
             }
         }
+    }
+
+    static PageText Places(object result, Type resultType, object image, Type imageType)
+    {
+        var line = WinRt.TypeOf("Media.Ocr.OcrLine").GetProperty("Words");
+        var word = WinRt.TypeOf("Media.Ocr.OcrWord");
+        var text = word.GetProperty("Text");
+        var place = word.GetProperty("BoundingRect");
+        Func<object, string, double> side = (box, name) => Convert.ToDouble(box.GetType().GetProperty(name).GetValue(box, null));
+        Func<object, System.Collections.Generic.IEnumerable<object>> each = x =>
+            ((System.Collections.IEnumerable)x).Cast<object>();
+        return new PageText
+        {
+            Width = (int)imageType.GetProperty("PixelWidth").GetValue(image, null),
+            Height = (int)imageType.GetProperty("PixelHeight").GetValue(image, null),
+            Angle = Convert.ToDouble(resultType.GetProperty("TextAngle").GetValue(result, null) ?? 0.0),
+            Lines = each(resultType.GetProperty("Lines").GetValue(result, null))
+                .Select(l =>
+                    each(line.GetValue(l, null))
+                        .Select(w =>
+                        {
+                            var box = place.GetValue(w, null);
+                            return new PageText.Word
+                            {
+                                Text = (string)text.GetValue(w, null),
+                                X = side(box, "X"),
+                                Y = side(box, "Y"),
+                                Width = side(box, "Width"),
+                                Height = side(box, "Height"),
+                            };
+                        })
+                        .ToArray()
+                )
+                .ToList(),
+        };
     }
 
     // How many different common words occur? Text that is upside down gives almost none

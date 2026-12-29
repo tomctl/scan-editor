@@ -92,7 +92,7 @@ Forgot to turn it over? The editor usually notices from the text when the front 
 
 Click **Open PDF** or drag PDFs into the window. Each one becomes its own document, blank pages do not go into the new PDF.
 
-Existing PDFs are turned into images (300 dpi). Selectable text is lost, Paperless reads it again.
+Existing PDFs are turned into images (300 dpi). Selectable text is lost, it is read again when saving or by Paperless.
 
 **Does a PDF belong to another document?**
 

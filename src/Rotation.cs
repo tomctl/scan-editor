@@ -35,7 +35,14 @@ public static class Rotation
     // By how many degrees must the page be rotated to be readable? 0 if in doubt. text = content of the page afterwards
     public static int Status(string file, out string text)
     {
-        text = Suggestion.Read(file);
+        PageText words;
+        return Status(file, out text, out words);
+    }
+
+    // words = where they are afterwards
+    public static int Status(string file, out string text, out PageText words)
+    {
+        text = Suggestion.Read(file, out words);
         int current = Suggestion.Readable(text);
         int best = 0;
         int points = 0;
@@ -45,10 +52,11 @@ public static class Rotation
         {
             string z = file + "." + g + ".jpg";
             string t;
+            PageText turned;
             try
             {
                 Rotate(file, z, g);
-                t = Suggestion.Read(z);
+                t = Suggestion.Read(z, out turned);
             }
             finally
             {
@@ -60,6 +68,7 @@ public static class Rotation
                 best = g;
                 points = p;
                 text = t;
+                words = turned;
             }
             if (points >= 6)
                 break;
@@ -89,6 +98,7 @@ public static class Rotation
                     g.DrawImage(b, new GD.Rectangle(0, 0, b.Width, b.Height), 0, 0, b.Width, b.Height, GD.GraphicsUnit.Pixel);
                 }
                 Jpeg(z, destinationPath);
+                PageText.Straightened(file, destinationPath, w);
                 return true;
             }
         }

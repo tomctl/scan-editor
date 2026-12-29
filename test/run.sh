@@ -11,7 +11,7 @@
 # No real scanner, no real Paperless: a fake scanner and a throwaway Paperless on localhost, port 18086 (second run 19086 and so on).
 cd "$(dirname "$0")"; source windows.sh
 # What runs side by side, | separates: all at once overloads the PC, then the time is not enough. "post" on its own, or the throwaway Paperless gets too slow
-ALL="files scan1 scan2 feeder separator separatorfeeder devices name state connection bulk language translated saved beta list single suggestion | append drag patterns counter folder properties straight rotation outbox outboxwindow update settings reset report selection | post"
+ALL="files scan1 scan2 feeder separator separatorfeeder devices name state connection bulk language translated saved beta list single suggestion | append drag patterns counter folder properties searchable straight rotation outbox outboxwindow update settings reset report selection | post"
 claim_run; PORT=$((18 + RUN))086; C=dtest-$RUN
 [ $# = 0 ] && { a=0; while read -r parts; do ./run.sh $parts < /dev/null || a=1; done < <(tr "|" "\n" <<< "$ALL"); exit $a; }
 PARTS=$*
