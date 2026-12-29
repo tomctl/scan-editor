@@ -26,7 +26,7 @@ With large stacks, the program finds the pages itself: at the top right, the arr
 ![Select pages: by number or by words in the text](../assets/en/select.png)
 
 - **By number:** for example every 2nd page, if every letter has two pages.
-- **By words in the text:** for example `invoice number, insur*`. One of them is enough, `*` stands for any ending.
+- **By words in the text:** for example `invoice number, insurance`. One of them is enough. Beside it you choose how to search: **Start of word** (`insur` finds “insurance”), **Whole word**, **Anywhere** (`voice` finds “invoice”) or **Regex** for everything else, for example `invoice\s+no\.?\s*\d+`. Capitals do not matter. In a regex they do with `(?-i)` in front.
 
 **Split before them** starts a new document at each page found, **Select them** only selects them.
 
@@ -50,6 +50,7 @@ The top then shows what you can do with the selection, for example **Rotate**, *
 - **Sort by hand:** drag the page to the right place with the mouse, also into another document. If several are selected, all of them come along.
 - **Reverse the order:** select pages, then **⋯** → **Reverse order** at the top.
 - **Own document:** select pages, also from several documents, then **Into one document** at the top. **Into single documents** next to it turns every page into one.
+- **Copy text:** in the large view or the preview beside the list, drag over the text with the mouse, then Ctrl+C or right-click.
 - **View large:** click the page. There you can also turn pages, split, leave out, rotate, straighten and move the page by one place.
 - **Rotate and straighten:** **↻** at the page. Crooked pages are straightened while scanning if this is on under **Settings** → **Scanning**.
 - **Leave out:** **✕** at the page or Del. The page stays visible in pale and does not go into the PDF, **Keep** brings it back. Shift+Del deletes it completely.

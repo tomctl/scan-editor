@@ -84,6 +84,8 @@ public partial class Editor
             MenuEntry(menu, Lang.T("Turn upside down"), () => Rotate(insteadOf, 180, null));
             MenuEntry(menu, Lang.T("Rotate right"), () => Rotate(insteadOf, 90, null));
             MenuEntry(menu, Lang.T("Rotate left"), () => Rotate(insteadOf, 270, null));
+            if (!insteadOf.IsSeparator || !insteadOf.Omitted)
+                MenuEntry(menu, Lang.T("Use as separator sheet"), async () => await UseAsSeparator(new[] { insteadOf }));
             menu.Items.Add(new Separator());
         }
         if (!NoFeeder)
@@ -134,6 +136,7 @@ public partial class Editor
             Splittable(d, s),
             s.Image,
             s.Omitted,
+            s.IsSeparator,
             size.Value,
             IsScanning,
             s == newest,
@@ -303,7 +306,10 @@ public partial class Editor
             field.Children.Add(
                 new TextBlock
                 {
-                    Text = s.Dark < PageImage.EmptyLimit ? Lang.T("empty\nwill be left out") : Lang.T("will be left out"),
+                    Text =
+                        s.IsSeparator ? Lang.T("Separator sheet\nwill be left out")
+                        : s.Dark < PageImage.EmptyLimit ? Lang.T("empty\nwill be left out")
+                        : Lang.T("will be left out"),
                     TextAlignment = TextAlignment.Center,
                     TextWrapping = TextWrapping.Wrap,
                     HorizontalAlignment = HorizontalAlignment.Center,

@@ -45,6 +45,7 @@ More pictures are in the [guides](#guides).
 **Sort and split**
 - Drag pages to the right place with the mouse, also into another document and several at once
 - Split with ✂ between two pages, or many at once: for example before every 2nd page or before certain words
+- Or put [separator sheets](docs/scanning.md#separator-sheets) into the stack: the program splits there by itself, also with your own ones with a barcode or QR code
 - Rotate, leave out, join, rescan a bad page, or insert something anywhere
 - Almost everything can be undone, and open pages even survive a crash
 
@@ -57,7 +58,7 @@ More pictures are in the [guides](#guides).
 - Send to Paperless in the background while you go on working. If a document is already there, the program asks
 - After an outage or a restart it continues on its own, a log shows what was sent and when
 - Several Paperless servers to switch between
-- Or save as PDF, without any Paperless. Title and date can go into the PDF itself
+- Or save as PDF, without any Paperless. The text in it can be searched and copied, title and date can go into the PDF itself
 
 **Private:** the text is only read on your own PC.
 
@@ -81,7 +82,7 @@ No scanner at hand? **Open PDF** lets you try everything.
 
 - **Keep the paper** until you have checked the documents in Paperless.
 - **Scanners:** the only real device tested so far is an HP. Other makers, and scanning both sides in one pass, have only been simulated so far. [Tell us](https://github.com/tomctl/scan-editor/issues/new?template=feedback.yml) how it works for you.
-- **Existing PDFs** are turned into images (300 dpi) when you open them. Selectable text is lost, Paperless reads it again.
+- **Existing PDFs** are turned into images (300 dpi) when you open them. Selectable text is lost, it is read again for saved PDFs and by Paperless.
 - **Suggestions** work for English and German letters. Windows needs the text recognition for that language.
 - **Built with AI:** the program and its guides were written with a lot of help from AI. Automatic tests check every change.
 

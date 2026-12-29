@@ -259,7 +259,11 @@ public partial class Editor
         content.Children.Insert(2, field);
         AsMainButton(AddButton(buttons, "OK", null, () => window.DialogResult = true));
         AddButton(buttons, Lang.T("Cancel"), null, () => { }).IsCancel = true;
-        window.Loaded += (s, e) => field.Focus();
+        window.Loaded += (s, e) =>
+        {
+            field.Focus();
+            field.SelectAll();
+        };
         return window.ShowDialog() == true ? field.Text : null;
     }
 

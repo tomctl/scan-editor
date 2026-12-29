@@ -17,7 +17,7 @@ For large archives, and for everybody who wants to set names and suggestions the
 The fastest way through a large archive:
 
 1. Open several PDFs at once, or scan stack after stack.
-2. Split with ✂, or [many at once](editing.md#split-many-at-once) with Ctrl+F: every so many pages or before certain words.
+2. Split with ✂, or [many at once](editing.md#split-many-at-once) with Ctrl+F: every so many pages or before certain words. With [separator sheets](scanning.md#separator-sheets) in the stack this happens by itself.
 3. Press Ctrl+E to set names by pattern, plus correspondent, type and tags.
 4. Press Ctrl+L to check the titles in the list (the names without Paperless), Enter jumps to the next one. Or press Ctrl+Enter to send and go to the next.
 5. Send the rest. This runs in the background, go on with the next stack.

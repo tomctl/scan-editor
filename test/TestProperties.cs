@@ -86,12 +86,21 @@ partial class T
             string pdf = await save();
             string plain = Latin(pdf);
             string expected = o + @"\plain.pdf";
-            Pdf.Write(Docs[0].Visible.Select(x => Tuple.Create(x.Jpg, x.Dpi)).ToList(), expected);
+            Pdf.Write(
+                Docs[0].Visible.Select(x => Tuple.Create(x.Jpg, x.Dpi)).ToList(),
+                expected,
+                Docs[0].Visible.Select(x => PageText.Of(x.Jpg)).ToArray()
+            );
             Ok("off: the file as always", plain == Latin(expected) && PropertiesIn(pdf) == null);
 
             Properties.On = true;
             pdf = await save();
-            Ok("tags are private: only if wanted", !PropertiesIn(pdf).ContainsKey("Keywords"), Shown(PropertiesIn(pdf)));
+            Ok(
+                "switched on: nothing is filled in by itself",
+                Shown(PropertiesIn(pdf)) == "Producer=Scan-Editor",
+                Shown(PropertiesIn(pdf))
+            );
+            Properties = Filled();
             Properties.Keywords = "{Tags}";
             pdf = await save();
             string all = Shown(PropertiesIn(pdf));
@@ -122,7 +131,14 @@ partial class T
                     && all.EndsWith("|Title=2024 Miete"),
                 all
             );
-            Properties = new PdfProperties { On = true };
+            Properties.Program = "";
+            Ok("program empty: left out", !PropertiesIn(await save()).ContainsKey("Producer"));
+            Properties.Program = "Archiv {Jahr} ä";
+            pdf = await save();
+            Ok("program changed", PropertiesIn(pdf)["Producer"] == "Archiv 2024 ä", Shown(PropertiesIn(pdf)));
+            using (var file = new PdfReader(pdf))
+                Ok("  Windows opens it", file.Count == 1, file.Count);
+            Properties = Filled();
             RememberedValues.Take(1);
             Docs[0].Title = "Akte {Zähler}";
             pdf = await save();
@@ -153,7 +169,9 @@ partial class T
                 },
             };
             without.RenewSuggestion(new string[0], new string[0], new string[0], true);
-            var p = new PdfProperties { On = true, Keywords = "{Tags}" }.For(without, "x", true);
+            var filled = Filled();
+            filled.Keywords = "{Tags}";
+            var p = filled.For(without, "x", true);
             Ok(
                 "without Paperless from the rules",
                 p["Author"] == "Stadtwerke"
@@ -162,10 +180,7 @@ partial class T
                     && p["CreationDate"] == "2024-12-16",
                 Shown(p)
             );
-            Ok(
-                "no name: the name of the file",
-                new PdfProperties { On = true }.For(new Doc(), "Scan 1", true)["Title"] == "Scan 1"
-            );
+            Ok("no name: the name of the file", Filled().For(new Doc(), "Scan 1", true)["Title"] == "Scan 1");
 
             // A copy when sending: the PDF for Paperless must stay the same, or duplicates are not recognized
             string waiting = o + @"\waiting.pdf";
@@ -173,7 +188,9 @@ partial class T
             string name = Pdf.PutDown(waiting, z, "Kopie", new Dictionary<string, string> { { "Title", "ä" } });
             Ok(
                 "copy with properties, the original without",
-                Latin(waiting) == plain && PropertiesIn(Path.Combine(z, name))["Title"] == "ä"
+                Latin(waiting) == plain
+                    && PropertiesIn(Path.Combine(z, name))["Title"] == "ä"
+                    && PropertiesIn(Path.Combine(z, name))["Producer"] == "Scan-Editor"
             );
             File.WriteAllText(waiting, "half");
             Ok(
@@ -184,8 +201,30 @@ partial class T
         });
     }
 
+    static PdfProperties Filled()
+    {
+        return new PdfProperties
+        {
+            On = true,
+            Title = "{Titel}",
+            Author = "{Korrespondent}",
+            Subject = "{Typ}",
+            Date = PdfProperties.DateText,
+        };
+    }
+
     static void PropertiesConfig()
     {
+        // Switched on with an older version, where unchanged fields are not in the file
+        var old = PdfProperties.Read(new Dictionary<string, string> { { "pdfeigenschaften", "1" }, { "pdfautor", "" } });
+        Ok(
+            "already on before 1.4.0: stays as it was",
+            old.Title == "{Titel}"
+                && old.Author == ""
+                && old.Subject == "{Typ}"
+                && old.Date == PdfProperties.DateText
+                && old.Program == "Scan-Editor"
+        );
         var config = new Dictionary<string, string> { { "ordner", "x" } };
         new PdfProperties().Write(config);
         Ok("nothing in the settings file as long as nothing is changed", config.Count == 1);
@@ -194,7 +233,8 @@ partial class T
             On = true,
             Author = "",
             Title = " {Name} ",
-            Date = PdfProperties.DateEmpty,
+            Date = PdfProperties.DateScan,
+            Program = "",
         }.Write(config);
         var p = PdfProperties.Read(config);
         Ok(
@@ -202,13 +242,14 @@ partial class T
             p.On
                 && p.Author == ""
                 && p.Title == "{Name}"
-                && p.Subject == "{Typ}"
-                && p.Date == PdfProperties.DateEmpty
-                && config.Count == 5,
+                && p.Subject == ""
+                && p.Date == PdfProperties.DateScan
+                && p.Program == ""
+                && config.Count == 8,
             string.Join("|", config)
         );
         config["pdfdatum"] = "neuer";
-        Ok("unknown value from a newer version", PdfProperties.Read(config).Date == PdfProperties.DateText);
+        Ok("unknown value from a newer version", PdfProperties.Read(config).Date == PdfProperties.DateEmpty);
         p.Title = "{Nr}";
         Ok("unknown placeholder", p.Error() != null && p.Error().Contains("{Nr}"));
         p.Title = "{Titel";
@@ -231,8 +272,19 @@ partial class T
         on.IsChecked = true;
         f.UpdateLayout();
         Ok(
-            "on: fields and preview of the open document",
-            field("Verfasser").IsVisible && Has(f, "Mietvertrag") && Has(f, "Müller & Söhne")
+            "on: the fields are empty, only the program is there",
+            new[] { "Titel", "Verfasser", "Thema", "Stichwörter" }.All(x => field(x).Text == "")
+                && field("Programm").Text == "Scan-Editor"
+                && !Has(f, "Mietvertrag")
+        );
+        Photo(f, o + @"\z-properties-empty.png");
+        field("Titel").Text = "{Titel}";
+        field("Verfasser").Text = "{Korrespondent}";
+        field("Programm").Text = "Mein Archiv";
+        f.UpdateLayout();
+        Ok(
+            "filled in: preview of the open document",
+            field("Verfasser").IsVisible && Has(f, "Mietvertrag") && Has(f, "Müller & Söhne") && Has(f, "Mein Archiv")
         );
         Photo(f, o + @"\z-properties.png");
         field("Verfasser").Text = "{Nr}";
@@ -257,7 +309,12 @@ partial class T
         var again = WithFile(ConfigFile).Properties;
         Ok(
             "applied and saved",
-            insert != null && !f.IsVisible && Properties.On && again.On && again.Author == "Erika",
+            insert != null
+                && !f.IsVisible
+                && Properties.On
+                && again.On
+                && again.Author == "Erika"
+                && again.Program == "Mein Archiv",
             again.Author
         );
     }

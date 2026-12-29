@@ -39,8 +39,12 @@ The source code is in `src/`:
 | `BulkEdit.cs`, `Remembered.cs` | Change many documents at once, placeholders; recently used patterns and folders, counter |
 | `Suggestion.cs`, `Period.cs`, `FileNames.cs` | Text recognition and suggestions; what a bill is for; titles and file names |
 | `PageRule.cs` | Finds pages by number or by words |
+| `SeparatorSheet.cs` | Makes the separator sheet and recognizes it, also those of the user |
+| `Barcode.cs`, `QrCode.cs` | Read barcodes and QR codes from a page |
 | `Presets.cs` | What suggestions are made with: patterns, fixed values, rules |
 | `Pdf.cs`, `PdfReader.cs`, `PdfProperties.cs` | Create PDFs; open existing ones; title, author and more inside saved ones |
+| `TextSelection.cs` | Select and copy the text on the picture of a page |
+| `PageText.cs`, `PdfText.cs` | Words of a page and their places; the invisible text and its font in saved PDFs |
 | `Rotation.cs`, `PageImage.cs` | Straighten pages and set them upright; load images, detect blank pages |
 | `StateStore.cs` | Continuous backup of the current state |
 | `AppVersion.cs`, `Version.cs`, `BetaBackup.cs` | Compare version numbers; own number; backup before a beta |

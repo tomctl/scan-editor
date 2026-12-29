@@ -27,6 +27,23 @@ partial class T : Editor
     public static Queue<bool> Answer = new Queue<bool>();
     public static Queue<string> Text = new Queue<string>();
 
+    public string Suggested; // what was in the field
+    public bool Always = true;
+
+    protected override string AskSeparator(string value, out bool always)
+    {
+        Suggested = value;
+        always = Always;
+        return Text.Dequeue();
+    }
+
+    public string Copied = ""; // never into the real clipboard
+
+    protected override void CopyText(string text)
+    {
+        Copied = text;
+    }
+
     public override string Prompt(string a, string b)
     {
         return Text.Dequeue();
@@ -840,6 +857,10 @@ partial class T : Editor
                 await t.DevicesTest(a[0]);
             else if (a[1] == "feeder")
                 await t.FeederTest(a[0]);
+            else if (a[1] == "barcodes")
+                BarcodeTest(a[0]);
+            else if (a[1] == "separator" || a[1] == "separatorfeeder" || a[1] == "separatorown")
+                await t.SeparatorTest(a[0], a[1] == "separatorfeeder", a[1] == "separatorown");
             else if (a[1] == "append" || a[1] == "drag")
                 await t.AppendTest(a[0], a[1] == "drag");
             else if (a[1] == "post")
@@ -850,6 +871,8 @@ partial class T : Editor
                 await t.CounterTest(a[0]);
             else if (a[1] == "properties")
                 await t.PropertiesTest(a[0]);
+            else if (a[1] == "searchable")
+                await t.SearchableTest(a[0]);
             else if (a[1] == "folder")
                 await t.FolderTest(a[0]);
             else if (a[1] == "name")

@@ -51,9 +51,15 @@ public static class Pdf
                 {
                     source.CopyTo(f);
                     long info = f.Position;
+                    string program;
+                    if (!properties.TryGetValue("Producer", out program)) // from the outbox of an older version
+                        program = PdfProperties.OwnProgram;
                     string text =
-                        "3 0 obj\n<</Producer(Scan-Editor)"
-                        + string.Concat(properties.Select(x => "/" + x.Key + PropertyValue(x.Key, x.Value)))
+                        "3 0 obj\n<<"
+                        + (program == "" ? "" : "/Producer" + PropertyValue("Producer", program))
+                        + string.Concat(
+                            properties.Where(x => x.Key != "Producer").Select(x => "/" + x.Key + PropertyValue(x.Key, x.Value))
+                        )
                         + ">>\nendobj\n";
                     text +=
                         "xref\n3 1\n"
@@ -87,8 +93,11 @@ public static class Pdf
 
     // The JPEG files go in unchanged, so without loss of quality. pages: file and dpi.
     // No creation date: equal pages give the same file, this is how Paperless recognizes duplicates
-    public static void Write(IList<Tuple<string, int>> pages, string destinationPath)
+    // texts: the words of each page, invisible behind the image; null = without, also for a single page
+    public static void Write(IList<Tuple<string, int>> pages, string destinationPath, IList<PageText> texts = null)
     {
+        Func<int, bool> hasText = i => texts != null && texts[i] != null && texts[i].Lines.Count > 0;
+        int font = 4 + pages.Count * 3;
         if (pages.Count == 0)
             throw new Exception(Lang.T("The document has no pages."));
         using (var f = File.Create(destinationPath))
@@ -103,6 +112,12 @@ public static class Pdf
             {
                 place.Add(f.Position);
                 from(place.Count + " 0 obj\n" + t);
+            };
+            Action<byte[]> whole = b =>
+            {
+                start("");
+                f.Write(b, 0, b.Length);
+                from("\nendobj\n");
             };
             from("%PDF-1.4\n%");
             f.Write(new byte[] { 0xE2, 0xE3, 0xCF, 0xD3, 10 }, 0, 5);
@@ -126,16 +141,24 @@ public static class Pdf
                 int n = 4 + i * 3;
                 string gr = Figure(w * p) + " " + Figure(h * p);
                 string content = "q " + Figure(w * p) + " 0 0 " + Figure(h * p) + " 0 0 cm /B Do Q";
+                byte[] withText = hasText(i)
+                    ? PdfText.Stream(PdfText.Ascii(content + "\n" + PdfText.Commands(texts[i], p)), "")
+                    : null;
                 start(
                     "<</Type/Page/Parent 2 0 R/MediaBox[0 0 "
                         + gr
                         + "]/Resources<</XObject<</B "
                         + (n + 2)
-                        + " 0 R>>>>/Contents "
+                        + " 0 R>>"
+                        + (withText != null ? "/Font<</T " + font + " 0 R>>" : "")
+                        + ">>/Contents "
                         + (n + 1)
                         + " 0 R>>\nendobj\n"
                 );
-                start("<</Length " + content.Length + ">>stream\n" + content + "\nendstream\nendobj\n");
+                if (withText == null)
+                    start("<</Length " + content.Length + ">>stream\n" + content + "\nendstream\nendobj\n");
+                else
+                    whole(withText);
                 start(
                     "<</Type/XObject/Subtype/Image/Width "
                         + w
@@ -150,6 +173,9 @@ public static class Pdf
                 f.Write(d, 0, d.Length);
                 from("\nendstream\nendobj\n");
             }
+            if (Enumerable.Range(0, pages.Count).Any(hasText))
+                foreach (var b in PdfText.Font(font))
+                    whole(b);
             long x = f.Position;
             from(
                 "xref\n0 "

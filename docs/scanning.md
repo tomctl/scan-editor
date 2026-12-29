@@ -6,6 +6,7 @@
 
 - [Does my printer work?](#does-my-printer-work)
 - [Scan the feeder](#scan-the-feeder)
+- [Separator sheets](#separator-sheets)
 - [Back pages](#back-pages)
 - [Open PDFs](#open-pdfs)
 - [Quality](#quality)
@@ -61,6 +62,25 @@ Scanning both sides in one pass has only been tested with a simulated scanner so
 
 While the feeder is running, **Split up right away** is next to **Stop**: every sheet becomes its own document, what is already there and every further one. Front and back stay together. You can already enter names meanwhile. **Stop splitting up** ends it, for example for a letter with several pages; with the next scan it is off again.
 
+## Separator sheets
+
+For a stack with many documents: put a separator sheet between them, and the editor splits there by itself.
+
+1. **Settings** → **Scanning** → **Separator sheet** → **Open to print**. Print it a few times, one-sided. The sheets can be used again and again.
+2. Put one between two documents. It does not matter which way round, the printed side faces the same way as the front pages.
+3. Scan as usual, also with back pages or from a PDF.
+
+The split comes as soon as the text of the sheet has been read, sometimes a moment after scanning. The sheet and its back stay visible in pale but do not go into the PDF. **Undo** takes back all these splits at once.
+
+A blank sheet does not work, because blank back pages look the same.
+
+**Do you already have separator sheets?** Scan one or open it as a PDF, right-click the page and choose **Use as separator sheet**. The editor suggests what to recognize it by, and splits the document at every such sheet right away. **Only this time** leaves it at that, with **Always** the next stacks split by themselves. If you select several pages first, it applies to just these.
+
+- It is recognized by a **barcode** (Code 128, Code 39), a **QR code** or its **text**. What counts is the content of a code, not its kind, and it must match exactly. Text only counts on pages with little text, at least 4 characters.
+- Choose something that is on no letter: pages that are recognized as separator sheets do not go into the PDF.
+- **Settings** → **Scanning** → **Own separators** lists them, one per line. You can also type them in there, for example `PATCHT`; what is already open is then searched for the new ones, too. **Open to print** then has a page for each of them, with its text.
+- Pictures and logos alone are not recognized. **Use as separator sheet** then applies to this one page.
+
 ## Back pages
 
 Turn the stack over as a whole, do not re-sort it, and click **Scan back pages**.
@@ -79,7 +99,7 @@ Forgot to turn it over? The editor usually notices from the text when the front 
 
 Click **Open PDF** or drag PDFs into the window. Each one becomes its own document, blank pages do not go into the new PDF.
 
-Existing PDFs are turned into images (300 dpi). Selectable text is lost, Paperless reads it again.
+Existing PDFs are turned into images (300 dpi). Selectable text is lost, it is read again when saving or by Paperless.
 
 **Does a PDF belong to another document?**
 

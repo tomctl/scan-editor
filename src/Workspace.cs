@@ -472,6 +472,110 @@ public class Workspace
             d.Pages.Insert(d.Pages.IndexOf(previous) + 1, s);
     }
 
+    // ---------- Separator sheets ----------
+
+    // Front or back of the same sheet, null = not there or unknown
+    Page OtherSide(Page s)
+    {
+        var m = Regex.Match(s.Text ?? "", @"^Blatt (\d+) (vorne|hinten)$");
+        if (!m.Success || s.Source == "")
+            return null;
+        string text = "Blatt " + m.Groups[1].Value + (m.Groups[2].Value == "vorne" ? " hinten" : " vorne");
+        return Pages.FirstOrDefault(x => x.Source == s.Source && x.Text == text);
+    }
+
+    // The sheet and its back do not go into the PDF. They stay in place, otherwise the backs would no longer match.
+    // false = does not count
+    public bool LeaveOutSheet(Page sheet)
+    {
+        if (DocOf(sheet).IsSent || DocOf(sheet).OnTheWay != null)
+            return false;
+        var other = OtherSide(sheet);
+        // Second pass: on the back of a printed front it only appears if the stack was not turned over
+        if (sheet.Stack > 0 && other != null && !other.Omitted)
+            return false;
+        sheet.Omitted = true;
+        if (other != null)
+            other.Omitted = true;
+        var d = DocOf(sheet);
+        int i = Docs.IndexOf(d);
+        if (d.Visible.Length > 0)
+            return true;
+        // was already split off: do not leave a document without content
+        if (i > 0 && Docs[i - 1].Pages.Last().Source == sheet.Source)
+            Docs[i - 1].Pages.AddRange(d.Pages);
+        else if (i + 1 < Docs.Count && Docs[i + 1].Pages[0].Source == sheet.Source)
+            Docs[i + 1].Pages.InsertRange(0, d.Pages);
+        else
+            return true;
+        Docs.RemoveAt(i);
+        return true;
+    }
+
+    // Back of a sheet that is already recognized: leave it out, whatever is on it
+    public void LeaveOutBack(Page s)
+    {
+        var other = OtherSide(s);
+        if (other != null && other.IsSeparator && other.Omitted)
+            s.Omitted = true;
+    }
+
+    // A new document starts after the sheet. false = nothing comes after it yet. before runs if something is split, fresh = the new one
+    public bool SplitAfterSheet(Page sheet, Action before, out Doc fresh)
+    {
+        fresh = null;
+        if (DocOf(sheet) == null)
+            return true; // deleted or taken back
+        var other = OtherSide(sheet);
+        var next = Pages
+            .SkipWhile(x => x != sheet)
+            .Skip(1)
+            .Where(x => x.Source == sheet.Source && x != other)
+            .TakeWhile(x => !x.IsSeparator || !x.Omitted) // kept by the user: a normal page
+            .ToArray();
+        var first = next.FirstOrDefault(x => !x.Omitted);
+        if (first == null)
+            return false;
+        // The front may be blank and its back printed. In PDFs a blank page after the sheet is rather its back
+        if (Regex.IsMatch(sheet.Text ?? "", @"^Blatt \d+ "))
+            first = next[0];
+        var d = DocOf(first);
+        if (d != DocOf(sheet) || d.IsSent || d.OnTheWay != null || d.Pages.TakeWhile(x => x != first).All(x => x.Omitted))
+            return true;
+        before();
+        Split(first);
+        fresh = Docs[Docs.IndexOf(d) + 1];
+        return true;
+    }
+
+    // For sheets that are only recognized after the step: taking it back must not bring them back
+    public static void LeaveOutIn(Step step, Page sheet)
+    {
+        foreach (var x in step.Docs)
+        {
+            int i = Array.IndexOf(x.Pages, sheet);
+            if (i >= 0)
+                x.Omitted[i] = true;
+        }
+    }
+
+    // Makes a step look as if these documents had not been split off yet
+    public static void JoinIn(Step step, ICollection<Doc> fresh)
+    {
+        for (int i = step.Docs.Count - 1; i > 0; i--)
+        {
+            var x = step.Docs[i];
+            var p = step.Docs[i - 1];
+            if (!fresh.Contains(x.Doc) || x.Pages[0].Source != p.Pages.Last().Source)
+                continue;
+            p.Pages = p.Pages.Concat(x.Pages).ToArray();
+            p.Omitted = p.Omitted.Concat(x.Omitted).ToArray();
+            p.Text = p.Text.Concat(x.Text).ToArray();
+            p.NoDuplicate = p.NoDuplicate.Concat(x.NoDuplicate).ToArray();
+            step.Docs.RemoveAt(i);
+        }
+    }
+
     public void NewNumbers()
     {
         int number = 0;
@@ -901,6 +1005,8 @@ public class Workspace
             Pdf = x.Pdf,
             Text = x.Text,
             Inhalt = x.Content,
+            Codes = x.Codes,
+            Trennblatt = x.SeparatorOnce ? true : (bool?)null,
             Nr = x.Number,
             Folge = x.Sequence,
             Paar = x.Pair,
@@ -1014,6 +1120,8 @@ public class Workspace
                 Pdf = x.Pdf,
                 Text = x.Text ?? "",
                 Content = x.Inhalt,
+                Codes = x.Codes,
+                SeparatorOnce = x.Trennblatt == true,
                 Number = x.Nr,
                 Sequence = x.Folge,
                 Pair = x.Paar,

@@ -482,6 +482,7 @@ public partial class Editor
         row(Lang.T("Author"), p.Author, t => p.Author = t);
         row(Lang.T("Subject"), p.Subject, t => p.Subject = t);
         row(Lang.T("Keywords"), p.Keywords, t => p.Keywords = t);
+        row(Lang.T("Program"), p.Program, t => p.Program = t);
         var buttonsFor = new Dictionary<string, Button>();
         BoxRow(
             details,
@@ -576,12 +577,13 @@ public partial class Editor
             title.Foreground = Hue(error == null ? "#1B2430" : "#B8323F");
             if (error != null)
                 return; // the last valid preview stays
-            var values = p.For(d, "Scan", Service.Url == "") ?? new Dictionary<string, string>();
-            values["Producer"] = "Scan-Editor";
+            var values =
+                p.For(d, "Scan", Service.Url == "")
+                ?? new Dictionary<string, string> { { "Producer", PdfProperties.OwnProgram } };
             foreach (var x in results)
             {
                 string value;
-                bool present = values.TryGetValue(x.Key, out value);
+                bool present = values.TryGetValue(x.Key, out value) && value != "";
                 if (present && x.Key == "CreationDate")
                     value = DateTime.Parse(value).ToString(Lang.DateFormat, System.Globalization.CultureInfo.InvariantCulture);
                 x.Value.Text = present ? value : Lang.T("empty");
@@ -669,6 +671,46 @@ public partial class Editor
             fresh.SetUpright,
             on => fresh.SetUpright = on
         );
+        var sheet = new WrapPanel();
+        AddButton(sheet, Lang.T("Open to print"), null, () => OpenSeparatorSheet(fresh.SeparatorMarks)).Margin = new Thickness(0);
+        BoxRow(box, Lang.T("Separator sheet"), sheet);
+        BoxNotice(
+            box,
+            Lang.T(
+                "Put one between the documents of a stack: the editor splits there by itself and leaves the sheet out. Can be used again and again."
+            ),
+            2
+        ).Margin = new Thickness(PresetsLeft, 0, 0, 10);
+        var marks = new TextBox
+        {
+            Text = string.Join("\n", fresh.SeparatorMarks),
+            AcceptsReturn = true,
+            MinLines = 2,
+            MaxLines = 5,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            Padding = new Thickness(5, 4, 5, 4),
+        };
+        AutomationProperties.SetName(marks, Lang.T("Own separators"));
+        BoxRow(box, Lang.T("Own separators"), marks);
+        string help = Lang.T(
+            "For separator sheets you already have: what is on them, one per line. Text (at least 4 characters) or the content of a barcode or QR code, not its kind. Easier: right-click such a page → “Use as separator sheet”."
+        );
+        var notice = BoxNotice(box, help, 2);
+        Action check = () =>
+        {
+            string tooShort = fresh.SeparatorMarks.FirstOrDefault(x => !SeparatorSheet.LongEnough(x));
+            notice.Text =
+                tooShort == null
+                    ? help
+                    : Lang.T("“{0}” is too short for text, it only counts if it is exactly the content of a code.", tooShort);
+            notice.Foreground = Hue(tooShort == null ? "#5B6472" : "#B8323F");
+        };
+        marks.TextChanged += (s, e) =>
+        {
+            fresh.SeparatorMarks = SeparatorSheet.Lines(marks.Text);
+            check();
+        };
+        check();
         // At the very bottom and with a fixed space: whether the scanner can do it may only be known later
         var both = BoxCheck(box, Lang.T("Scan both sides"), fresh.BothSides, on => fresh.BothSides = on);
         both.ToolTip = Lang.T("Front and back in one pass, blank pages do not go into the PDF. Off = front pages only");
@@ -858,6 +900,7 @@ public partial class Editor
             return;
         settingsSection = section ?? settingsSection;
         string languageBefore = language;
+        var separators = SeparatorSheet.Own;
         bool applied = ShowSettings();
         if (ToReset != Resettable.Nothing)
         {
@@ -871,6 +914,9 @@ public partial class Editor
                 ChangeLanguage();
             if (can == null)
                 await AskCapabilities();
+            var added = SeparatorSheet.Own.Except(separators).ToArray();
+            if (added.Length > 0)
+                await SeparateOpen(added);
         }
         await LoadConnections();
     }

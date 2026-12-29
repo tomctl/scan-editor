@@ -16,6 +16,8 @@ public class SavedState
         public string Pdf;
         public string Text;
         public string Inhalt;
+        public string Codes; // missing in states of older versions
+        public bool? Trennblatt; // likewise, null = no
         public string Quelle;
         public string Vorher;
         public string Gescannt;

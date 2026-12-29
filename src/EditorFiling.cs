@@ -14,7 +14,7 @@ public partial class Editor
     // only = null: everything there is
     public async Task Save(ICollection<Doc> only = null)
     {
-        if (!CanFile(only))
+        if (!CanFile(only) || only == null && SheetsMissing())
             return;
         DrawIfDue();
         var what = Docs.Where(d => d.Pages.Any(x => !x.Omitted) && (only == null || only.Contains(d))).ToList();
@@ -55,7 +55,7 @@ public partial class Editor
                     if (!Directory.Exists(TargetFolder))
                         throw new Exception(Lang.T("Save folder not found: {0}", TargetFolder));
                     for (int i = 0; i < task.Count; i++)
-                        BuildPdf(task[i].Pages, Path.Combine(Folder, "fertig" + i + ".pdf"));
+                        BuildPdf(task[i].Pages, Path.Combine(Folder, "fertig" + i + ".pdf"), true);
                     for (int i = 0; i < task.Count; i++)
                     { // only copy when all are finished
                         ab.Add(
@@ -87,9 +87,14 @@ public partial class Editor
             ShowFolder();
     }
 
-    static void BuildPdf(Page[] s, string destinationPath)
+    // searchable: only for saving. Paperless reads the text itself and recognizes duplicates by equal files
+    protected static void BuildPdf(Page[] s, string destinationPath, bool searchable)
     {
-        Pdf.Write(s.Select(x => Tuple.Create(x.Jpg, x.Dpi)).ToList(), destinationPath);
+        Pdf.Write(
+            s.Select(x => Tuple.Create(x.Jpg, x.Dpi)).ToList(),
+            destinationPath,
+            searchable ? s.Select(x => PageText.Of(x.Jpg)).ToArray() : null
+        );
     }
 
     // true = connected, lists loaded
@@ -158,7 +163,7 @@ public partial class Editor
     // only = null: everything there is
     public async Task Send(ICollection<Doc> only = null)
     {
-        if (!CanFile(only))
+        if (!CanFile(only) || only == null && SheetsMissing())
             return;
         DrawIfDue();
         if (Service.Lists == null)
@@ -264,7 +269,7 @@ public partial class Editor
                 {
                     for (int i = 0; i < outboxView.Count; i++)
                     {
-                        BuildPdf(pages[i], Outbox.PdfOf(outboxView[i]));
+                        BuildPdf(pages[i], Outbox.PdfOf(outboxView[i]), false);
                         string where = Lang.T("Putting into the outbox: {0} of {1}", i + 1, outboxView.Count);
                         InWindow(() => Report(where));
                     }

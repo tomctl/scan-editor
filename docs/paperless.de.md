@@ -46,12 +46,15 @@ Ist „Speichern“ der große Knopf oder kein Paperless eingerichtet, wird hier
 
 **Ordner für PDFs:** Der kleine Pfeil neben „Speichern“ zeigt die letzten Ordner und „Anderer Ordner …“. Der gewählte bleibt. Fehlt er, zum Beispiel ein USB-Stick, fragt der Editor nach einem anderen, und nichts geht verloren.
 
+**Durchsuchbarer Text:** In gespeicherten PDFs kannst du den Text suchen, markieren und kopieren. Er liegt unsichtbar über den Seiten, so wie ihn die Texterkennung von Windows gelesen hat, Lesefehler sind also möglich. PDFs für Paperless und die Kopie beim Senden bleiben ohne, denn Paperless liest den Text selbst und erkennt Doppelte an gleichen Dateien.
+
 **Titel, Datum und mehr in der PDF-Datei selbst:** „Einstellungen“ → „Speichern“ → „PDF-Eigenschaften“. Andere Programme zeigen sie dann, zum Beispiel unter „Eigenschaften“.
 
 - Am Anfang ist das aus, dann steht im PDF nur, dass es mit Scan-Editor gemacht wurde. Die Vorschau zeigt immer, was in der Datei steht.
-- Titel, Verfasser und Thema werden mit Titel, Korrespondent und Typ gefüllt. Mit Platzhaltern änderst du das. Ein leeres Feld wird weggelassen.
-- Als Erstelldatum kommt das Datum des Dokuments hinein, der Tag des Scans oder nichts.
-- **Wer die Datei bekommt, kann die Eigenschaften lesen.** Deshalb sind Tags am Anfang nicht dabei, mit einem Klick auf „Tags“ kommen sie in die Stichwörter.
+- Nach dem Einschalten sind die Felder noch leer. Trag ein, was du möchtest, eigenen Text oder Platzhalter, zum Beispiel `{Titel}` als Titel und `{Korrespondent}` als Verfasser. Ein leeres Feld wird weggelassen.
+- Das Erstelldatum bleibt leer, ist das Datum des Dokuments oder der Tag des Scans.
+- Bei „Programm“ steht Scan-Editor. Das lässt sich ändern oder leeren.
+- **Wer die Datei bekommt, kann die Eigenschaften lesen.**
 - Das gilt für gespeicherte PDFs und für die Kopie beim Senden. Das PDF für Paperless bleibt ohne, denn Paperless hat eigene Felder und erkennt Doppelte an gleichen Dateien.
 
 ## Postausgang

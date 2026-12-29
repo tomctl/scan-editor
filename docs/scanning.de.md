@@ -6,6 +6,7 @@
 
 - [Geht mein Drucker?](#geht-mein-drucker)
 - [Einzug scannen](#einzug-scannen)
+- [Trennblätter](#trennblätter)
 - [Rückseiten](#rückseiten)
 - [PDFs öffnen](#pdfs-öffnen)
 - [Qualität](#qualität)
@@ -61,6 +62,25 @@ Das beidseitige Scannen in einem Durchgang ist bisher nur mit einem nachgemachte
 
 Solange der Einzug läuft, steht neben „Anhalten“ „Direkt aufteilen“: Jedes Blatt wird ein eigenes Dokument, was schon da ist und jedes weitere. Vorder- und Rückseite bleiben zusammen. Namen kannst du dabei schon vergeben. „Nicht mehr aufteilen“ beendet es, zum Beispiel für einen Brief mit mehreren Seiten; beim nächsten Scan ist es wieder aus.
 
+## Trennblätter
+
+Für einen Stapel mit vielen Dokumenten: Leg ein Trennblatt dazwischen, dann trennt der Editor dort von selbst.
+
+1. „Einstellungen“ → „Scannen“ → „Trennblatt“ → „Zum Drucken öffnen“. Ein paar Mal einseitig drucken. Die Blätter lassen sich immer wieder verwenden.
+2. Je eins zwischen zwei Dokumente legen. Wie herum, ist egal, nur die bedruckte Seite zeigt dorthin, wo auch die Vorderseiten hinzeigen.
+3. Wie gewohnt scannen, auch mit Rückseiten oder aus einem PDF.
+
+Getrennt wird, sobald der Text des Blatts gelesen ist, manchmal erst kurz nach dem Scannen. Das Blatt und seine Rückseite bleiben blass sichtbar, kommen aber nicht ins PDF. „Rückgängig“ nimmt alle diese Trennungen auf einmal zurück.
+
+Ein leeres Blatt geht nicht, weil leere Rückseiten genauso aussehen.
+
+**Du hast schon Trennblätter?** Scanne eins oder öffne es als PDF, dann Rechtsklick auf die Seite → „Als Trennblatt verwenden“. Der Editor schlägt vor, woran er es erkennt, und trennt das Dokument gleich an jedem solchen Blatt. „Nur dieses Mal“ belässt es dabei, mit „Immer“ trennt er auch die nächsten Stapel von selbst. Markierst du vorher mehrere Seiten, gilt es genau für diese.
+
+- Erkannt wird es an einem **Strichcode** (Code 128, Code 39), einem **QR-Code** oder am **Text**. Bei Codes zählt der Inhalt, nicht die Art, und er muss genau stimmen. Text zählt nur auf Seiten mit wenig Text und ab 4 Zeichen.
+- Nimm etwas, das auf keinem Brief steht: Was als Trennblatt erkannt wird, kommt nicht ins PDF.
+- „Einstellungen“ → „Scannen“ → „Kennzeichen“ zeigt alle, eins je Zeile. Du kannst sie dort auch eintippen, zum Beispiel `PATCHT`; was schon offen ist, wird dann auch nach den neuen durchsucht. „Zum Drucken öffnen“ hat dann für jedes eine Seite mit seinem Text.
+- Bilder und Logos allein werden nicht erkannt. „Als Trennblatt verwenden“ gilt dann nur für diese eine Seite.
+
 ## Rückseiten
 
 Den Stapel als Ganzes umdrehen, nicht umsortieren, und „Rückseiten scannen“ anklicken.
@@ -79,7 +99,7 @@ Umdrehen vergessen? Der Editor merkt es meist am Text, wenn nochmal die Vorderse
 
 „PDF öffnen“ anklicken oder PDFs ins Fenster ziehen. Jedes wird ein eigenes Dokument, leere Seiten kommen nicht ins neue PDF.
 
-Vorhandene PDFs werden dabei zu Bildern (300 dpi). Markierbarer Text geht verloren, Paperless liest ihn beim Einlesen neu.
+Vorhandene PDFs werden dabei zu Bildern (300 dpi). Markierbarer Text geht verloren, er wird für gespeicherte PDFs und von Paperless neu gelesen.
 
 **Gehört ein PDF zu einem anderen Dokument?**
 
