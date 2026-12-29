@@ -45,6 +45,7 @@ Mehr Bilder gibt es in den [Anleitungen](#anleitungen).
 **Sortieren und trennen**
 - Seiten mit der Maus an die richtige Stelle ziehen, auch in ein anderes Dokument und mehrere auf einmal
 - Mit ✂ zwischen zwei Seiten trennen, oder viele auf einmal: zum Beispiel vor jeder 2. Seite oder vor bestimmten Wörtern
+- Oder [Trennblätter](docs/scanning.de.md#trennblätter) in den Stapel legen: Dort trennt das Programm von selbst, auch bei eigenen mit Strichcode oder QR-Code
 - Drehen, weglassen, verbinden, eine schlechte Seite nachscannen oder an jeder Stelle etwas einfügen
 - Fast alles lässt sich rückgängig machen, und offene Seiten überstehen sogar einen Absturz
 
@@ -57,7 +58,7 @@ Mehr Bilder gibt es in den [Anleitungen](#anleitungen).
 - An Paperless senden, im Hintergrund, während du weiterarbeitest. Gibt es ein Dokument dort schon, fragt das Programm nach
 - Nach einem Ausfall oder Neustart geht es von selbst weiter, ein Protokoll zeigt, was wann gesendet wurde
 - Mehrere Paperless, zwischen denen du umschaltest
-- Oder als PDF speichern, ganz ohne Paperless. Titel und Datum können dabei mit in die PDF-Datei
+- Oder als PDF speichern, ganz ohne Paperless. Der Text darin lässt sich suchen und kopieren, Titel und Datum können mit in die PDF-Datei
 
 **Privat:** Der Text wird nur auf deinem PC gelesen.
 
@@ -81,7 +82,7 @@ Kein Scanner zur Hand? Mit „PDF öffnen“ kannst du alles ausprobieren.
 
 - **Heb das Papier auf**, bis du die Dokumente in Paperless geprüft hast.
 - **Scanner:** Mit einem echten Gerät getestet ist bisher nur ein HP, andere Hersteller und das Scannen beider Seiten in einem Durchgang bisher nur simuliert. [Sag gern Bescheid](https://github.com/tomctl/scan-editor/issues/new?template=feedback.yml), wie es bei dir läuft.
-- **Vorhandene PDFs** werden beim Öffnen zu Bildern (300 dpi). Markierbarer Text geht dabei verloren, Paperless liest ihn beim Einlesen neu.
+- **Vorhandene PDFs** werden beim Öffnen zu Bildern (300 dpi). Markierbarer Text geht dabei verloren, er wird für gespeicherte PDFs und von Paperless neu gelesen.
 - **Vorschläge** gibt es für deutsche und englische Briefe. Dafür braucht Windows die Texterkennung für die jeweilige Sprache.
 - **Mit KI entwickelt:** Programm und Anleitungen sind mit viel Hilfe von KI entstanden. Automatische Tests prüfen jede Änderung.
 

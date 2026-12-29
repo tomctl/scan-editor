@@ -24,6 +24,29 @@ partial class T
         return best;
     }
 
+    // 500 documents with two pages each, with and without searchable text in turns, so a slow moment hits both
+    static void SaveMany(Page[] pages, string o)
+    {
+        var plain = new Stopwatch();
+        var searchable = new Stopwatch();
+        for (int i = 0; i < 500; i++)
+        {
+            var two = new[] { pages[i % pages.Length], pages[(i + 1) % pages.Length] };
+            for (int k = 0; k < 2; k++)
+            {
+                bool text = (i + k) % 2 == 0;
+                var clock = text ? searchable : plain;
+                clock.Start();
+                BuildPdf(two, o + @"\many" + i % 10 + ".pdf", text);
+                clock.Stop();
+            }
+        }
+        Console.WriteLine(
+            "500 documents, save: " + plain.ElapsedMilliseconds + " ms, searchable " + searchable.ElapsedMilliseconds + " ms"
+        );
+        Ok("searchable text hardly slows down saving", searchable.ElapsedMilliseconds < plain.ElapsedMilliseconds + 5000);
+    }
+
     void Redraw()
     {
         Draw();
@@ -43,6 +66,8 @@ partial class T
             Console.WriteLine("Load, 24 pages: " + clock.ElapsedMilliseconds + " ms");
             await WaitFor(() => Docs[0].Pages.All(s => s.Omitted || s.Content != null && s.Checked));
             Console.WriteLine("until everything is read: " + clock.ElapsedMilliseconds + " ms");
+
+            await Task.Run(() => SaveMany(Docs[0].Visible, o));
 
             // 72 pages in 12 documents, all with text of their own
             var all = Docs[0].Pages.ToList();
