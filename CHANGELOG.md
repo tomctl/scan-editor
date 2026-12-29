@@ -2,7 +2,7 @@
 
 One section `## 1.2.3` per version, `## 1.2.3-beta.1` for a beta. The release uses it as its text.
 
-## 1.4.0
+## 1.3.2
 
 - PDF properties: the fields are empty when you switch them on, nothing is filled in by itself any more. If they were already on, everything stays as it was
 - PDF properties: **Program** can be changed or left empty, too
