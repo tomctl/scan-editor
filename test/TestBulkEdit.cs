@@ -122,9 +122,8 @@ public partial class T
                     .All(x => x)
             );
             Width = 1240;
-            await Task.Delay(200);
-            Ok(
-                "wide: title beside the name, joining on the same line",
+            // how long the window takes depends on what else is running
+            Func<bool> beside = () =>
                 titleFields
                     .Zip(
                         nameFields,
@@ -132,8 +131,10 @@ public partial class T
                             Math.Abs(x.TranslatePoint(new Point(), y).Y) < 1 && x.TranslatePoint(new Point(), y).X > y.ActualWidth
                     )
                     .All(x => x)
-                    && ConnectButtons().All(x => nameFields.Any(y => Math.Abs(x.TranslatePoint(new Point(), y).Y) < 1))
-            );
+                && ConnectButtons().All(x => nameFields.Any(y => Math.Abs(x.TranslatePoint(new Point(), y).Y) < 1));
+            for (int i = 0; i < 50 && !beside(); i++)
+                await Task.Delay(100);
+            Ok("wide: title beside the name, joining on the same line", beside());
             Photo(this, o + @"\ew.png");
             var tagsBefore = Docs[2].Tags.ToArray();
             Docs[2].Tags.AddRange(Enumerable.Range(1, 6).Select(x => "Langes Schlagwort " + x));
