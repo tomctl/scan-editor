@@ -4,7 +4,6 @@
 
 [![Version](https://img.shields.io/github/v/release/tomctl/scan-editor?sort=semver&label=Version)](https://github.com/tomctl/scan-editor/releases)
 [![Checks](https://github.com/tomctl/scan-editor/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/tomctl/scan-editor/actions/workflows/check.yml)
-[![Downloads](https://img.shields.io/github/downloads/tomctl/scan-editor/Scan-Editor.exe?label=Downloads&displayAssetName=false)](https://github.com/tomctl/scan-editor/releases)
 ![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-green)](LICENSE)
 
